@@ -2,11 +2,13 @@
 
 Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a race. They are defined as **root-level** properties in the race JSON.
 
-### 🛡️ Prefix Rule
-To distinguish these flags from [[Mechanic]] categories, you **MUST** use the `creraces:` prefix for every flag listed on this page.
-
 > [!IMPORTANT]
-> Any root-level key **without** a colon (e.g., `passive`) is interpreted as a **Category** for modular mechanics. Using unprefixed keys for flags like `can_fly` is considered "Legacy" and can cause discovery conflicts.
+> Races **MUST** use the `creraces:` prefix for all engine flags (passives). Unprefixed keys will be treated by the engine as categories.
+
+> [!TIP]
+> **Namespace Separation**: 
+> - `creraces:flag_name` -> Engine Passive (handled by `RaceManager`)
+> - `custom_category` -> Modular Traits (handled by `TraitRegistry`)
 
 ---
 
