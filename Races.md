@@ -9,7 +9,7 @@ To maintain a clean architecture and avoid logic conflicts, the engine uses a si
 | Key Format | Purpose | Usage |
 | :--- | :--- | :--- |
 | **Prefixed** (`creraces:`) | **Metadata & Flags** | Identity, Stats, Behavioral Flags ([[Passives]]) |
-| **Unprefixed** (no colon) | **Mechanic Categories** | Containers for modular components ([[Mechanic-Catalog]]) |
+| **Unprefixed** (no colon) | **Mechanic Categories** | Containers for modular components ([[Traits]]) |
 
 > [!IMPORTANT]
 > Any root-level key **without** a colon (e.g., `passive`) is interpreted as a **Category** for modular mechanics. Using unprefixed keys for flags like `can_fly` is considered **incorrect** and can cause discovery conflicts.
