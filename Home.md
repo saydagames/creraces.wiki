@@ -2,6 +2,9 @@
 
 Welcome to the CreRaces Engine Wiki. This documentation provides a comprehensive guide to defining races, abilities, traits and more within the CreRaces engine.
 
+> [!IMPORTANT]
+> Races **MUST** use the `creraces:` prefix for all engine flags (passives). Unprefixed keys will be treated by the engine as categories.
+
 ## 📖 Documentation Index
 
 ### Core Architecture
