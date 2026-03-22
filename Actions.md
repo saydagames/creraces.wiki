@@ -1,6 +1,6 @@
 # Actions
 
-Actions are the "verbs" of the engine—they perform changes to the world, the player, or entities. They are primarily used inside [[Mechanic-Catalog]] components like `on_tick` or `on_hurt`.
+Actions are the "verbs" of the engine—they perform changes to the world, the player, or entities. They are primarily used inside [[Traits]] components like `on_tick` or `on_hurt`.
 
 ## ⚙️ Generic Parameters
 Every action supports these optional parameters:
