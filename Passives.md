@@ -2,9 +2,6 @@
 
 Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a race. They are defined as **root-level** properties in the race JSON.
 
-> [!IMPORTANT]
-> Races **MUST** use the `creraces:` prefix for all engine flags (passives). Unprefixed keys will be treated by the engine as categories.
-
 > [!TIP]
 > **Namespace Separation**: 
 > - `creraces:flag_name` -> Engine Passive (handled by `RaceManager`)
