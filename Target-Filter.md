@@ -1,0 +1,53 @@
+# Target Filter
+
+Target Filters allow you to precisely define who is affected by an [[Actions|Action]] or [[Mechanic-Catalog|Mechanic]]. They are used in AoE actions, auras, and entity conditions.
+
+> [!NOTE]
+> Target Filters follow the global [[Home#🧩-Discovery-Rule|Discovery Rule]].
+
+---
+
+## Technical Format
+Filters are defined as a list of strings within a `targets` key.
+
+```json
+"targets": ["enemies", "!self"]
+```
+
+## Logic
+Categories are evaluated in two steps:
+1. **Deny Rules**: Any category prefixed with `!` is immediately blocked (takes precedence).
+2. **Allow Rules**: If not denied, the entity must belong to at least one allowed category.
+
+### Default Behavior
+If the `targets` key is missing, the engine uses **Context-Aware Defaults** to balance safety and convenience:
+- **Single-Target Buffs & Visuals**: `["enemies", "self"]` (e.g., `apply_effect` with radius 0, `modify_resource`, `spawn_particles`).
+- **AOE & Damage Actions**: `["enemies"]` (e.g., `aoe`, `damage`, `beam`, `apply_effect` with radius > 0).
+
+---
+
+## Filter Categories
+
+### Standard Selectors
+- `all`: (Category) Matches every living entity in range.
+- `self`: (Category) The player or entity that triggered the effect.
+- `allies`: (Category) Entities on the same team as the caster (including the caster themselves).
+- `enemies`: (Category) Entities that can be hurt by the caster (includes neutral mobs).
+- `players`: (Category) Filters for player entities only.
+- `mobs`: (Category) Filters for non-player living entities.
+
+### Operators
+- `!`: (Prefix) Negates the following category. If a target matches a negated category, they are excluded even if they match an allowed one.
+
+---
+
+## Usage Examples
+- **Damage Everyone Except Allies**: `["all", "!allies"]`
+- **Friendly Healing (including self)**: `["allies"]`
+- **Enemies Only (no self-damage)**: `["enemies"]`
+- **Enemy Players Only**: `["players", "!allies"]`
+
+---
+> [!NOTE]
+> Allied status is determined by the `RaceTeamManager`. Generally, vanilla teams and specific race-based alliances are respected.
+
