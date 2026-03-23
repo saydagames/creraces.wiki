@@ -1,0 +1,75 @@
+# Creating Your First Race
+
+This guide walks you through the process of defining a custom race in CreRaces. All races are defined as JSON files located in `data/creraces/races/`.
+
+---
+
+## 1. Minimal Configuration
+A basic race requires at least a name and a resource type.
+
+```json
+{
+  "creraces:name": "race.creraces.human.name",
+  "creraces:resource_type": "NONE"
+}
+```
+
+---
+
+## 2. Core Stats & Scaling
+Fine-tune the baseline power and physical scale of your race.
+
+- `creraces:scale`: (Object/Double) Adjusts the physical size of the player. See [[Scaling]] for advanced configuration.
+- `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Baseline engine stats (Ability Power, Attack Damage, Haste, Crit).
+- `creraces:resource_type`: Defines the energy system used. Available types: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
+- `creraces:max_resource`: Sets the maximum capacity of the resource bar.
+
+---
+
+## 3. UI & Personalization
+Customize how the race appears in the selection screens.
+
+### Dimensions
+Fine-tune the placement of splash art and name textures:
+- `creraces:splash_x/y/w/h`: Position and size of the featured splash art.
+- `creraces:name_tex_x/y/w/h`: Position and size of the name texture boxes.
+
+### Discovery
+Link your race to this wiki or other external resources:
+- `creraces:wiki_page`: The wiki slug (URL segment) for the in-game documentation browser.
+- `creraces:remote_description`: CSS selector used to scrape the description from the wiki page.
+- `creraces:remote_passive`: Configuration for scraping passive ability documentation.
+
+---
+
+## 4. Starting Configuration
+Define what a player receives upon choosing this race:
+- `creraces:starting_abilities`: A list of ability IDs granted immediately.
+- `creraces:starting_items`: A list of item IDs granted immediately.
+- `creraces:customization`: Definitions for the Mirror GUI (hair styles, colors, etc.). See [[Customization]].
+
+---
+
+## Example: Kitsune Pattern
+The Kitsune is a classic example of a resource-heavy race with custom traits.
+
+```json
+{
+  "creraces:name": "race.creraces.kitsune.name",
+  "creraces:resource_type": "MANA",
+  "creraces:base_ap": 10,
+  "kitsune_traits": [
+    { 
+      "id": "kitsune_health",
+      "type": "creraces:attribute_modifier",
+      "attribute": "minecraft:generic.max_health",
+      "value": { "base": 20.0 },
+      "operation": "addition"
+    }
+  ],
+  "creraces:starting_abilities": ["creraces:foxfire"]
+}
+```
+
+> [!TIP]
+> Use the [[Traits]] documentation to explore more components you can add to your race.

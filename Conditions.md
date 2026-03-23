@@ -18,6 +18,9 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 
 ## Player State
 
+- `creraces:race_equals`: Checks if the player is a specific race.
+  - `race`: (String) Single race ID (e.g., `creraces:elf`).
+  - `races`: (List) Multiple race IDs. Returns true if the player is any of these.
 - `creraces:morphed` / `creraces:spirit` / `creraces:flying`: Checks binary states.
   - `value`: (Boolean) Expected state. Default: `true`.
 - `creraces:sneaking` / `creraces:on_ground` / `creraces:is_burning`: Checks movement or status.
@@ -37,15 +40,20 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 ## Resources & Variables
 
 - `creraces:resource_level`: Checks numerical player stats.
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `stacks`, `coins`, `soul`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `stacks`, `coins`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
   - `value`: ([[Scaling]])
-- `creraces:state`: Checks a persistent state variable.
-  - `state`: (String) State ID or `slot`.
+- `creraces:state_equals` / `creraces:state`: Checks a persistent state variable.
+  - `state` / `ability`: (String) State ID or `self`.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `==`.
   - `value`: ([[Scaling]])
+- `creraces:customization_equals`: Checks if a customization variable matches specific values.
+  - `id`: (String) Customization ID (supports `race` and `gstate` aliases).
+  - `values`: (List) List of accepted string values.
+- `creraces:has_customization`: Checks if a customization variable is set and non-zero.
+  - `id`: (String) Customization ID.
 - `creraces:cooldown`: Checks current ability cooldowns.
-  - `id` / `ability`: (String) Ability ID.
+  - `id` / `state` / `ability`: (String) Ability ID.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `<=`.
   - `value`: ([[Scaling]])
 - `creraces:entity_data`: Checks NBT/persistent data on the entity.
@@ -70,17 +78,21 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]])
   - `use_interaction_pos`: (Boolean) Base offset on right-clicked block. Default: `true`.
   - `absolute`: (Boolean) If true, uses offsets as absolute world coordinates. Default: `false`.
+- `creraces:is_position`: Checks if the interaction/player position is at exact coordinates.
+  - `x` / `y` / `z`: ([[Scaling]]) Target block coordinates.
 
 ---
 
 ## Presence & Targets
 
+- `creraces:entity`: Checks the type of the target entity.
+  - `type`: (String) Entity ID (e.g., `minecraft:zombie`).
 - `creraces:has_effect`: Presence of mob effects.
   - `effect`: (String) Mob effect ID.
   - `amplifier`: ([[Scaling]]) Minimum required level.
   - `use_target`: (Boolean) Check target instead of player.
 - `creraces:distance`: Spatial gap between player and point or target.
-  - `range`: ([[Scaling]]) Max distance allowed.
+  - `range` / `max`: ([[Scaling]]) Max distance allowed.
   - `x` / `y` / `z`: ([[Scaling]]) Target coordinates.
 - `creraces:has_entities`: Proximity check for other entities.
   - `radius`: ([[Scaling]])
@@ -97,3 +109,6 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:item_interaction`: Returns `true` if the player is holding the specified item in either hand.
   - `item`: (String) ID.
 - `creraces:is_smeltable`: Returns `true` if the item in the player's main hand can be smelted.
+
+---
+*For execution logic, see [[Actions]].*

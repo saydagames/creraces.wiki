@@ -1,3 +1,5 @@
+# Traits
+
 Traits are modular components that provide specific behaviors to a race. Unlike [[Passives]], which are simple binary flags, Traits are objects with configurable parameters.
 
 > [!NOTE]
@@ -8,11 +10,12 @@ Traits are modular components that provide specific behaviors to a race. Unlike 
 ## Action Triggers
 These traits execute [[Actions]] when specific events occur.
 
-- `creraces:on_tick`: Executes [[Actions]] repeatedly.
+- `creraces:on_tick`: Executes [[Actions]] repeatedly based on an interval.
   - `interval`: ([[Scaling]]) Ticks between activations. Default: `20`.
   - `actions`: (List) [[Actions]] to execute.
   - `on_fail`: (List) Optional [[Actions]] to execute once when the condition becomes false.
   - `condition`: ([[Conditions]]) Optional requirement.
+- `creraces:periodic`: Base for periodic traits (Domain, Tether). Usually not used directly in JSON but defines the `interval` behavior.
 - `creraces:on_hit` / `creraces:on_kill`: Triggered when attacking or killing a living entity.
   - `actions`: (List)
   - `bypass_safety`: (Boolean) Default: `false`. If true, ignores PvP/Team protection.
@@ -29,6 +32,8 @@ These traits execute [[Actions]] when specific events occur.
 - `creraces:on_ability_use`: Triggered when the player activates any ability.
   - `actions`: (List)
   - `condition`: ([[Conditions]])
+- `creraces:on_death`: Triggers when the player dies.
+- `creraces:on_respawn`: Triggers when the player respawns.
 
 ---
 
@@ -43,20 +48,37 @@ These traits execute [[Actions]] when specific events occur.
   - `effect`: (String) Mob effect ID.
   - `amplifier`: ([[Scaling]])
   - `resource`: (String) `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
-  - `drain_rate`: ([[Scaling]]) Per tick.
-  - `duration`: ([[Scaling]]) Refresh interval.
-  - `on_fail`: (List) Actions if out of resources.
+  - `drain_rate`: ([[Scaling]]) Amount to drain per tick.
+  - `duration`: ([[Scaling]]) Refresh interval/Effect duration.
+  - `exhaustion_cooldown`: (String) Cooldown ID to trigger on resource depletion.
+  - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
+  - `on_fail`: (List) Actions to execute if resources run out or condition fails.
 - `creraces:attribute_modifier`: Provides attribute bonuses.
   - `attribute`: (String) Registry ID (e.g., `minecraft:generic.max_health`).
   - `amount`: ([[Scaling]])
   - `operation`: `ADDITION`, `MULTIPLY_BASE`, `MULTIPLY_TOTAL`.
   - `condition`: ([[Conditions]])
 - `creraces:flight`: Allows player flight with resource consumption.
-  - `resource`: (String) Default: `NONE`. Resource type to drain (e.g., `MANA`). If `NONE`, flight is free.
-  - `drain_rate`: ([[Scaling]]) Default: `0`. Amount to drain per tick. Use `0` for free flight.
-  - `force_fly`: (Boolean) Default: `false`.
+  - `resource`: (String) Default: `NONE`. Resource type to drain.
+  - `drain_rate`: ([[Scaling]]) Default: `0`. Amount to drain per tick.
+  - `force_fly`: (Boolean) Default: `false`. If true, player is forced into flight mode.
   - `soggy_wings`: (Boolean) Default: `false`. Disabled in rain/water if true.
+  - `exhaustion_cooldown`: (String) Cooldown ID to trigger on resource depletion.
+  - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
+  - `on_fail`: (List) Actions to execute on resource exhaustion.
   - `condition`: ([[Conditions]])
+- `creraces:domain`: Applies actions in an area around the player periodically.
+  - `radius`: ([[Scaling]]) Size of the domain.
+  - `interval`: ([[Scaling]]) Ticks between pulses.
+  - `actions`: (List) Actions applied to the player and entities in range.
+  - `condition`: ([[Conditions]])
+- `creraces:tether`: Creates a visual and logical link to a specific target type.
+  - `target`: (String) Entity ID or `#tag` to target (e.g., `minecraft:cow`).
+  - `radius`: ([[Scaling]]) Search radius for targets.
+  - `interval`: ([[Scaling]]) Ticks between action pulses.
+  - `texture`: (String) Asset path for the tether line.
+  - `width`: (Float) Thickness of the tether line.
+  - `actions`: (List) Actions applied to the tethered target.
 
 ---
 
@@ -67,7 +89,7 @@ These traits execute [[Actions]] when specific events occur.
   - `actions`: (List)
   - `condition`: ([[Conditions]])
 - `creraces:item_interaction`: Triggers actions when right-clicking with an item.
-  - `item`: (String) ID.
+  - `item`: (String) ID or `#tag`.
   - `actions`: (List)
   - `consume`: (Boolean) If true, removes one item from stack.
   - `condition`: ([[Conditions]])
@@ -76,14 +98,13 @@ These traits execute [[Actions]] when specific events occur.
   - `neutral_buoyancy`: (Boolean) Prevents sinking in water.
 - `creraces:food_multiplier` / `creraces:damage_multiplier`: Scaling for mechanics.
   - `multiplier`: ([[Scaling]])
+  - `condition`: ([[Conditions]]) (For Damage Multiplier).
 
 ---
 
-## Cosmetics
+## Cosmetics & Misc
 
 - `creraces:addon`: Attaches a visual model from Twilight Lib.
   - `addon_id`: (String)
   - `tint`: (String) Optional Hex color.
-  - `permanent`: (Boolean) If true, cannot be removed in the mirror GUI.
-  - `config`: (String) Config group (default: `race_addons`).
   - `condition`: ([[Conditions]])

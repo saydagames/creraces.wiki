@@ -5,7 +5,7 @@ The Scaling system allows numeric parameters (damage, duration, radius, etc.) to
 ## Basic Formula
 
 The engine calculates the final value using the following logic:
-`Final Value = base + (Stat_1 * Factor_1) + (Stat_2 * Factor_2) + ...`
+`Final Value = Base + (Stat_1 * Factor_1) + (Stat_2 * Factor_2) + ...`
 
 > [!NOTE]
 > Scaling Values follow the global [[Engine Formatting Standards|Home]] standards.
@@ -14,113 +14,85 @@ The engine calculates the final value using the following logic:
 
 ## JSON Formats
 
-Many properties in the engine (damage, duration, radius) use the `ScalingValue` system. This allows values to change dynamically based on player attributes, resource levels, or target stats.
+Scaling values can be defined in three ways depending on the complexity required:
 
-### Simple Number (Double)
-
-A fixed value.
-
+### 1. Constant (Double)
+A fixed, non-scaling value.
 ```json
 "radius": 5.0
 ```
 
-### Stat Key (String)
-
-Inherits the value of the specified stat directly (factor = 1.0).
-
+### 2. Stat Shortcut (String)
+Directly inherits the value of a specific stat (equivalent to a base of 0 and factor of 1.0).
 ```json
-"power": "ap"
+"damage": "creraces:ap"
 ```
 
-### Complex Object
-
-Allows for base values, multipliers, and multiple scaling components.
-
+### 3. Scaling Object
+The most powerful format, allowing for multiple sources, math, and bounds.
 ```json
 "damage": {
   "base": 5.0,
-  "scales_with": "ap",
+  "scales_with": "creraces:ap",
   "factor": 1.5,
   "use_target": false,
   "scaling": {
-    "max_hp": 0.1,
-    "target_armor": -0.5
-  }
+    "creraces:max_health": 0.1,
+    "minecraft:generic.armor": -0.5
+  },
+  "math": "round",
+  "min": 0.0,
+  "max": 100.0
 }
 ```
 
-- **`use_target`**: (Boolean) If `true`, the `scales_with` stat is evaluated for the target entity instead of the player.
+---
 
-### Advanced Math & Bounding
+## Configuration Fields
 
-You can apply mathematical operations and bounds to the final calculated value.
-
-```json
-"damage": {
-  "base": 10.0,
-  "scales_with": "ap",
-  "math": "sqrt",
-  "min": 1.0,
-  "max": 50.0
-}
-```
-
-- **`math`**: (Optional) Operation applied to the final result of the calculation.
-  - `round`: Rounds to the nearest integer.
-  - `floor`: Rounds down.
-  - `ceil`: Rounds up.
-  - `sqrt`: Square root.
-  - `abs`: Absolute value.
-- **`min`**: (Optional) Minimum allowed value.
-- **`max`**: (Optional) Maximum allowed value.
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `base` | Double | The starting value before any scaling is applied. |
+| `scales_with` | String | The primary stat key to scale from. |
+| `factor` | Double | Multiplier applied to the `scales_with` stat. Default: `1.0`. |
+| `use_target` | Boolean | If `true`, evaluates the primary stat on the target instead of the player. |
+| `scaling` | Map | A collection of extra stats and their factors: `{"stat": factor}`. |
+| `scales` | Array | A list of explicit scaling components: `[{"stat": "ap", "factor": 1.0, "use_target": true}]`. |
+| `math` | String | Operation applied to the *final* result: `round`, `floor`, `ceil`, `sqrt`, `abs`. |
+| `min` / `max` | Double | Clamps the final value within this range. |
 
 ---
 
-## Available Stat Keys
+## Stat Keys & Prefixes
 
-For a full list of available RPG stats (AP, AD, AH, etc.) and how they resolve across libraries, see the dedicated **[[Attributes]]** page.
+The engine supports several categories of stats. If a key doesn't have a prefix, it defaults to a vanilla Attribute ID (e.g., `generic.luck`).
 
-### RPG Shorthands
-
-The following shortcuts are available and resolve to player attributes:
-- `ap`: Ability Power
-- `ad`: Attack Damage
-- `ah` / `haste`: Ability Haste (Capped at `40.0`)
-- `crit` / `cr`: Crit Rate
-- `pen`: Armor Penetration
-- `hp` / `health`: Current health
-- `max_hp` / `max_health`: Maximum health
-- `armor`: Defense value
-- `mr` / `movement` / `speed`: Movement speed
-
-### Dynamic Resources (`var:`)
-
-Check current resource levels:
-- `var:mana`, `var:energy`, `var:grit`, `var:rage`, `var:karma`, `var:soul`, `var:stacks`, `var:coins`
-
-### Persistent States (`state:`)
-
-Check the numeric value of a persistent state variable:
-- `state:<id>`: Replaces with the current numeric value of a persistent state. Use `state:self` inside an ability to reference its own state. Example: `state:creraces:ability_name`.
-  - **Context**: Only works within actions/traits executed by an `Ability`.
-
-### Persistent Customization (`custom:`)
-
-Pull values from persistent player choices:
-- `custom:strength_level`: Evaluates a numeric customization choice.
-
----
-
-## Additional Scaling Components
-
-Inside the complex object, you can add multiple scales using either the `scaling` map or the `scales` array.
-
-- **`scaling` (Map)**: `{"stat_key": factor}`
-- **`scales` (Array)**: `[{"stat": "key", "factor": 1.0, "use_target": true}]`
-- **Loose Keys**: Any additional key in the root of the scaling object (except `base`, `factor`, etc.) that contains a number is treated as a scaling component.
-
-- **`use_target`**: (Boolean) When used inside a `scales` array element, evaluation swaps to the target for that specific component.
+### RPG Attributes
+These keys resolve to specialized attributes from the CreRaces engine.
+- `creraces:ap` / `creraces:ability_power`: Magic scaling.
+- `creraces:ad` / `creraces:attack_damage`: Physical scaling.
+- `creraces:ah` / `creraces:ability_haste`: Cooldown reduction (Capped at `40.0`).
+- `creraces:crit` / `creraces:crit_rate`: Critical hit probability.
+- `creraces:armor_shred`: Penetration value.
+- `creraces:health`: Current health of the entity.
+- `creraces:max_health`: Maximum health of the entity.
 
 > [!TIP]
-> **Attribute Fallback**: Any namespaced ID (e.g., `minecraft:generic.luck`) can be used as a stat key. If the engine doesn't recognize a shortcut, it will attempt to find a registered Attribute with that ID.
-> **Note**: Percent-based attributes (like Crit Rate or Luck) are automatically multiplied by 100 for consistency in JSON files.
+> **Percent Normalization**: Attributes that represent percentages (like Crit Rate or Luck) are automatically multiplied by 100 before being used in the formula.
+
+### Dynamic Resources (`var:`)
+Resolves to the player's current internal resource levels.
+- `var:mana`, `var:energy`, `var:grit`, `var:rage`, `var:karma`, `var:soul`, `var:stacks`, `var:coins`.
+- `var:gstate`: Returns the numeric index of the player's current cosmetic gender state.
+
+### Persistent States (`state:`)
+Reference the numeric value of an ability's persistent state variable.
+- `state:self`: References the persistent state of the ability currently executing the action.
+- `state:<ability_id>`: References a specific ability's state (e.g., `state:creraces:fireball`).
+
+### Customization Variables (`custom:`)
+Pull numeric values from the player's persistent customization choices.
+- `custom:<key>`: Replaces with the value stored in the customization key (parsed as a Double).
+
+---
+*For logic tests using these values, see [[Conditions]].*

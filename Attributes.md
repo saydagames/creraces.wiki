@@ -20,35 +20,36 @@ The engine includes a built-in "Routing" system to ensure compatibility with maj
 ## Attribute Catalog
 
 ### RPG Stats (Core)
-- `creraces:ability_power`: (Attribute) Increases the effectiveness of magical/special abilities. Shortcuts: `creraces:ap`.
-- `creraces:attack_damage`: (Attribute) Increases physical damage. Each point increases vanilla attack damage by 1% (multiplicative). Shortcuts: `creraces:ad`.
-- `creraces:ability_haste`: (Attribute) Reduces ability cooldowns. Configurable cap: `40.0`.
-- `creraces:crit_rate`: (Attribute) Chance for critical strikes/effects. Shortcuts: `creraces:crit`.
+- `creraces:ability_power`: Increases the effectiveness of magical/special abilities. Shortcuts: `creraces:ap`. Range: `0.0 - 100.0` (Internal).
+- `creraces:attack_damage`: Increases physical damage. Each point increases vanilla attack damage by 1% (multiplicative). Shortcuts: `creraces:ad`. Range: `0.0 - 100.0` (Internal).
+- `creraces:ability_haste`: Reduces ability cooldowns. Configurable cap: `40.0`. Range: `0.0 - 10.0` (Internal).
+- `creraces:crit_rate`: Chance for critical strikes/effects. Shortcuts: `creraces:crit`. Range: `0.0 - 10.0` (Internal).
 
 ### Resources
 Manage the capacity of racial resource bars.
-- `creraces:max_mana`: (Attribute) Maximum mana capacity.
-- `creraces:max_energy`: (Attribute) Maximum energy capacity.
-- `creraces:max_rage`: (Attribute) Maximum rage capacity.
-- `creraces:max_grit`: (Attribute) Maximum grit capacity.
+- `creraces:max_energy`: Maximum energy capacity.
+- `creraces:max_rage`: Maximum rage capacity.
+- `creraces:max_grit`: Maximum grit capacity.
 
 ### Regeneration & Decay
 Control how quickly resources recover or drain over time.
-- `creraces:mana_regeneration`: (Attribute) Flat mana regained per second.
-- `creraces:energy_regeneration`: (Attribute) Flat energy regained per second.
-- `creraces:rage_decay`: (Attribute) Rate at which rage decreases when out of combat.
-- `creraces:grit_decay`: (Attribute) Rate at which grit decreases over time.
+- `creraces:mana_regeneration`: Flat mana regained per second. Default: `0.1`.
+- `creraces:energy_regeneration`: Flat energy regained per second. Default: `0.25`.
+- `creraces:rage_decay`: Rate at which rage decreases when out of combat. Default: `0.25`.
+- `creraces:grit_decay`: Rate at which grit decreases over time. Default: `0.25`.
 
 ### Combat & Vitality
-- `creraces:healing_received`: (Attribute) Multiplier for all incoming healing (e.g., 0.6 = 40% reduction).
-- `creraces:magic_resist`: (Attribute) Flat value that reduces incoming magical damage.
-- `creraces:armor_pierce`: (Attribute) Flat value that bypasses a portion of target armor.
-- `creraces:magic_pierce`: (Attribute) Flat value that bypasses a portion of target magic resistance.
-- `creraces:armor_shred`: (Attribute) Percentage reduction applied to the target's total armor.
-- `creraces:magic_shred`: (Attribute) Percentage reduction applied to the target's magic resistance.
+- `creraces:healing_received`: Multiplier for all incoming healing (e.g., 0.6 = 40% reduction).
+- `creraces:magic_resist`: Flat value that reduces incoming magical damage.
+- `creraces:armor_pierce`: Flat value that bypasses a portion of target armor.
+- `creraces:magic_pierce`: Flat value that bypasses a portion of target magic resistance.
+- `creraces:armor_shred`: Percentage reduction applied to the target's total armor. Range: `0.0 - 1.0`.
+- `creraces:magic_shred`: Percentage reduction applied to the target's magic resistance. Range: `0.0 - 1.0`.
+- `minecraft:generic.armor`: Vanilla armor value. Reduces incoming physical damage.
+- `minecraft:generic.armor_toughness`: Vanilla armor toughness. Reduces the effectiveness of high-damage attacks against armor.
 
 ### Special
-- `creraces:double_jump`: (Attribute) Internally tracks available multi-jump counts.
+- `creraces:double_jump`: Internally tracks available multi-jump counts.
 
 ### Entity Keywords
 These are non-attribute values resolved directly from the entity state:

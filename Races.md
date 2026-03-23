@@ -1,6 +1,6 @@
 # Races
 
-Races are defined via JSON files in `data/creraces/races/`.
+Races are defined via JSON files in `data/creraces/races/`. They serve as the central configuration for player identity, baseline stats, and available [[Traits]].
 
 > [!NOTE]
 > Races follow the global [[Engine Formatting Standards|Home]].
@@ -10,129 +10,46 @@ Races are defined via JSON files in `data/creraces/races/`.
 ## 1. Prefixed Metadata & Identity
 
 ### Identity & Branding
-- `creraces:name`: (Translatable) Display name.
-- `creraces:description`: (Translatable) Flavor text.
+- `creraces:name`: (Translatable) Display name of the race.
+- `creraces:description`: (Translatable) Flavor text or summary of the race.
 - `creraces:icon`: Texture path (e.g., `minecraft:textures/item/diamond.png`).
 - `creraces:portrait`: Background portrait for the selection screen.
-- `creraces:splash`: Featured splash art.
-- `creraces:bg_texture`: Background texture for the GUI.
-- `creraces:name_texture`: Optional texture for the race title.
+- `creraces:splash`: Featured splash art displayed in the GUI.
+- `creraces:bg_texture`: Background texture for the race selection menu.
+- `creraces:name_texture`: Optional texture overlay for the race title.
 
 ### Logic & Inheritance
-- `creraces:parent_race`: Inherits all fields/mechanics from another race ID. Must be fully namespaced.
+- `creraces:parent_race`: Inherits all fields/mechanics from another race ID. Ideal for sub-races.
 - `creraces:index`: (Double) Sorting index for the selection menu.
-- `creraces:difficulty`: Star rating (1-5).
-- `creraces:gstate`: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
+- `creraces:difficulty`: Difficulty rating (1-5) shown in the UI.
+- `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
 
 ### Special Identity Flags
-- `creraces:is_spirit`: (Boolean) Enables Spirit Realm mechanics.
-- `creraces:is_tiny`: (Boolean) Adjusts hitbox/camera for small races.
-- `creraces:stacks_affect_resource`: (Boolean) Stacks system influence.
+- `creraces:is_spirit`: (Boolean) Enables Spirit Realm interactions.
+- `creraces:is_tiny`: (Boolean) Adjusts hitbox and camera height for small races.
+- `creraces:stacks_affect_resource`: (Boolean) Whether the Stacks system influences the resource bar.
 
 ---
 
-## 2. Core Stats & Scaling
-These define the baseline power and resource systems.
+## 2. Technical Reference
+For a step-by-step guide on building a race from scratch, see the **[[Creating-Your-First-Race]]** tutorial.
 
-- `creraces:scale`: (Object/Double) See [[Scaling]].
-- `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Core Stats.
-- `creraces:resource_type`: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, `NONE`.
+### Core Configuration
+- `creraces:scale`: Global size modifier. See [[Scaling]].
+- `creraces:resource_type`: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
 - `creraces:max_resource`: Capacity.
+- `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Engine stats.
+
+### UI & Documentation
+- `creraces:splash_x/y/w/h` / `creraces:name_tex_x/y/w/h`: Selection screen dimensions.
+- `creraces:wiki_page` / `creraces:remote_description` / `creraces:remote_passive`: Wiki integration.
+
+### Mechanics & Traits
+- `creraces:passives`: Environmental behavioral flags. See [[Passives]].
+- `creraces:starting_abilities` / `creraces:starting_items`: Initial gear/powers.
+- `creraces:customization`: Mirror GUI definitions. See [[Customization]].
+- `creraces:race_defaults`: Sub-race specific customization defaults.
 
 ---
-
-## 3. UI Customization (Dimensions)
-Fine-tune where splash art and name textures appear in the selection screen.
-
-- `creraces:splash_x/y/w/h`: Position and size of the splash art.
-- `creraces:name_tex_x/y/w/h`: Position and size of the name texture boxes.
-
----
-
-## 4. Discovery & Documentation
-Connects the in-game GUI to external resources.
-
-- `creraces:wiki_page`: Wiki slug for the documentation browser.
-- `creraces:remote_description`: Selector for external descriptions.
-- `creraces:remote_passive`: Configuration for external passive docs.
-
----
-
-## 5. Starting Configuration
-- `creraces:starting_abilities`: (List) IDs of abilities granted upon selection.
-- `creraces:starting_items`: (List) IDs of items granted upon selection.
-- `creraces:customization`: (List) Definitions for the Mirror GUI.
-
----
-
-## Example: Kitsune Pattern
-Note how engine configuration is prefixed, while trait arrays use arbitrary custom names.
-
-```json
-{
-  "creraces:name": "race.creraces.kitsune.name",
-  "creraces:resource_type": "MANA",
-  "creraces:can_fly": false,
-  "kitsune_attributes": [
-    { 
-      "id": "kitsune_health",
-      "type": "creraces:attribute_modifier",
-      "attribute": "minecraft:generic.max_health",
-      "value": { "base": 20.0 },
-      "operation": "addition"
-    }
-  ],
-  "creraces:starting_abilities": ["creraces:foxfire"]
-}
-```
-
-View the available trait components in the [[Traits]] documentation.
-
----
-
-## 3. UI Customization (Dimensions)
-Fine-tune where splash art and name textures appear in the selection screen.
-
-- `creraces:splash_x/y/w/h`: Position and size of the splash art.
-- `creraces:name_tex_x/y/w/h`: Position and size of the name texture boxes.
-
----
-
-## 4. Discovery & Documentation
-Connects the in-game GUI to external resources.
-
-- `creraces:wiki_page`: Wiki slug for the documentation browser.
-- `creraces:remote_description`: Selector for external descriptions.
-- `creraces:remote_passive`: Configuration for external passive docs.
-
----
-
-## 5. Starting Configuration
-- `creraces:starting_abilities`: (List) IDs of abilities granted upon selection.
-- `creraces:starting_items`: (List) IDs of items granted upon selection.
-- `creraces:customization`: (List) Definitions for the Mirror GUI.
-
----
-
-## Example: Kitsune Pattern
-Note how engine configuration is prefixed, while trait arrays use arbitrary custom names.
-
-```json
-{
-  "creraces:name": "race.creraces.kitsune.name",
-  "creraces:resource_type": "MANA",
-  "creraces:can_fly": false,
-  "kitsune_attributes": [
-    { 
-      "id": "kitsune_health",
-      "type": "creraces:attribute_modifier",
-      "attribute": "minecraft:generic.max_health",
-      "value": { "base": 20.0 },
-      "operation": "addition"
-    }
-  ],
-  "creraces:starting_abilities": ["creraces:foxfire"]
-}
-```
 
 View the available trait components in the [[Traits]] documentation.
