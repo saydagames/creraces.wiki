@@ -2,15 +2,11 @@
 
 Welcome to the CreRaces Engine Wiki. This documentation provides a comprehensive guide to defining races, abilities, traits and more within the CreRaces engine.
 
-## 🧩 Categories & Identity Rules
+## 🧩 The Standard
 
-To maintain a clean architecture and prevent logic conflicts, the engine uses a specific naming convention for JSON **Keys** and **Values**.
+The CreRaces engine uses the `creraces:` prefix to identify **Engine Components**, such as metadata, [[Passives]], and built-in flags. This ensures a clean separation between core engine logic and user-defined data. Any [[Traits]] used within any **Engine Components** MUST be namespaced (e.g. `creraces:dash`).
 
-| Context | Purpose | Key Rule | Value Rule (Identity) |
-| :--- | :--- | :--- | :--- |
-| **Root Level** | **Engine Metadata** | `creraces:` prefix (e.g. `creraces:name`) | Namespaced (e.g. `creraces:dash`) |
-| **Root Level** | **Categories** | **Unprefixed** (e.g. `utility`, `combat`) | N/A |
-| **Nested Logic** | **Logic Properties** | **Unprefixed** (e.g. `type`, `chance`, `value`) | Namespaced (e.g. `creraces:dash`) |
+Any root-level key that is **unprefixed** is automatically treated as a **Category**. This allows the engine to discover and load modular traits from custom collections (e.g., `utility` or `combat_traits`) to better keep track of logic.
 
 ---
 
