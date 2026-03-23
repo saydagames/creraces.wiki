@@ -3,7 +3,7 @@
 Races are defined via JSON files in `data/creraces/races/`.
 
 > [!NOTE]
-> Races follow the global [[🧩-Engine-Formatting-Standards|Home]].
+> Races follow the global [[Home#-engine-formatting-standards|Engine Formatting Standards]].
 
 ---
 
