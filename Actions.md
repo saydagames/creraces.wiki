@@ -22,12 +22,19 @@ Every action supports these optional parameters:
   - `condition`: ([[Conditions]]) The test to perform.
   - `if_true`: (List) [[Actions]] to execute if successful.
   - `if_false`: (List) [[Actions]] to execute if failed.
-- `creraces:cancel`: Aborts the current action pipeline. Useful inside a `creraces:conditional` to stop further effects.
+- `creraces:cancel`: Aborts the current action pipeline. If used in an ability, returning `false` suppresses resource costs and cooldowns.
+- `creraces:set_cooldown`: Manually sets the cooldown for an ability.
+  - `ability`: (String) Ability ID (e.g., `creraces:smackdown`).
+  - `value`: ([[Scaling]]) Duration in ticks. Default: `100`.
+- `creraces:clear_cooldowns`: Instantly resets all of the player's ability cooldowns.
 - `creraces:toggle_state` / `creraces:set_state`: Modifies persistent variable states (often used for abilities).
   - `state`: (String) State ID or `slot`.
-  - `value`: ([[Scaling]]) Target value.
-  - `operation`: (String) `set`, `add`. Default: `set`.
+  - `value`: ([[Scaling]]) Target value (for `set_state`).
+  - `operation`: (String) `set`, `add`, `multiply`. Default: `set`.
+  - `mode`: (String) Capture mode: `STATIC`, `POS_X/Y/Z`, `BLOCK_X/Y/Z`, `TARGET_X/Y/Z`, `TARGET_BLOCK_X/Y/Z`. Default: `STATIC`.
+  - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Coordinate offsets for capture modes.
   - `on_value` / `off_value`: (Scaling) Used by `toggle_state` to determine which value to flip to.
+  - `on_enable` / `on_disable`: (List) Actions executed during state transitions in `toggle_state`.
 - `creraces:bind`: Forcefully binds an ability to a slot.
   - `slot`: (String) `a1`, `a2`, `a3`, `a4`, `a5`.
   - `ability`: (String) The ability ID to bind.
@@ -43,30 +50,42 @@ Every action supports these optional parameters:
 - `creraces:spawn_particles`: Spawns visual effects.
   - `particle`: (String) Particle ID.
   - `count`: ([[Scaling]])
-  - `dx/dy/dz`: ([[Scaling]]) Velocity or offset depending on particle.
+  - `dx/dy/dz`: ([[Scaling]]) Velocity or offset.
   - `spread`: ([[Scaling]]) Fallback for dx/dy/dz if not specified.
   - `speed`: ([[Scaling]])
+  - `spin`: ([[Scaling]]) Global rotation speed.
   - `targets`: (List) Defaults to `["enemies", "self"]`. See [[Target-Filter]].
-- `creraces:play_sound` / `creraces:stop_sound`: Audio effects.
+  - `pattern`: (Object) Optional geometric layout:
+    - `type`: `circle`, `sphere`, or `helix`.
+    - `radius`: ([[Scaling]])
+    - `count`: ([[Scaling]]) Points in the pattern.
+    - `axis`: (String) `X`, `Y`, or `Z` (for circle).
+    - `height` / `rotations`: ([[Scaling]]) (for helix).
+- `creraces:play_sound`: Audio playback at entity location.
   - `sound`: (String) Sound ID.
-  - `source`: (String) `master`, `music`, `record`, `weather`, `block`, `hostile`, `neutral`, `player`, `ambient`, `voice`.
-  - `volume`: ([[Scaling]]) Default: `1.0`.
-  - `pitch`: ([[Scaling]]) Default: `1.0`.
+  - `volume` / `pitch`: ([[Scaling]]) Default: `1.0`.
+  - `use_target`: (Boolean) If true, plays at target instead of player.
+- `creraces:stop_sound`: Stops a specific sound.
+  - `sound`: (String) Sound ID.
+  - `source`: (String) Registry ID (e.g., `player`, `ambient`).
 - `creraces:beam`: Visual line effect between player and targets.
   - `duration`: ([[Scaling]]) Ticks.
+  - `length`: ([[Scaling]]) Max distance. (Subject to `BEAM_MAX_LENGTH` config).
   - `radius`: ([[Scaling]]) Width of the beam.
-  - `drain`: ([[Scaling]]) Amount to subtract from `resource` per tick.
-  - `resource`: (String) `mana`, `energy`, etc.
-  - `color`: (String) Hex color (e.g., `#FF0000`).
+  - `drain_rate`: ([[Scaling]]) Amount to subtract from resource per tick.
+  - `color`: (List) RGBA values as floats (e.g., `[1.0, 0.0, 0.0, 1.0]` for red).
+  - `sync_interval`: (Int) Ticks between client syncs. Default: `2`.
   - `actions`: (List) Actions to perform on entities hit by the beam.
 - `creraces:tether`: Creates a persistent visual link.
   - `duration`: ([[Scaling]]) Ticks.
   - `distance`: ([[Scaling]]) Max length before breaking.
   - `interval`: (Int) Ticks between `interval_actions`.
+  - `width`: ([[Scaling]]) Thickness of the link.
+  - `texture`: (String) Resource path.
   - `interval_actions`: (List) Actions performed while tethered.
   - `break_actions` / `complete_actions`: (List) Triggered when tether ends.
 - `creraces:item_animation`: Triggers a visual item use animation.
-  - `hand`: (String) `mainhand`, `offhand`.
+  - `item`: (String) Registry ID of the item to animate.
 
 ---
 
@@ -75,38 +94,49 @@ Every action supports these optional parameters:
 - `creraces:apply_effect` / `creraces:remove_effect`: Mob effects.
   - `effect`: (String) Mob effect ID. (Single effect mode)
   - `effects`: (List) List of objects containing `effect`, `duration`, and `amplifier`. (Plural effect mode)
-  - `duration`: ([[Scaling]]) Ticks.
-  - `amplifier`: ([[Scaling]])
-  - `ambient` / `visible`: (Boolean)
+  - `duration`: ([[Scaling]]) Ticks. Default: `200`.
+  - `amplifier`: ([[Scaling]]) Default: `0`.
+  - `ambient` / `visible`: (Boolean) Default: `true`.
   - `radius`: ([[Scaling]]) AoE radius.
-  - `targets`: See [[Target-Filter]].
+  - `targets`: Default: `["enemies", "self"]` (if radius 0), else `["enemies"]`. See [[Target-Filter]].
   - `increment_amplifier`: (Boolean) If true, adds the new amplifier to the existing one.
 - `creraces:dash`: Mobility boost.
-  - `power`: ([[Scaling]]) Strength of the dash.
-  - `direction`: (String) `forward`, `backward`, `look`, `up`, `down`.
-  - `y_multiplier`: ([[Scaling]]) Multiplier for Y component.
-  - `y_boost`: ([[Scaling]]) Additive Y boost.
+  - `power`: ([[Scaling]]) Strength of the dash. Default: `1.0`.
+  - `direction`: (String) `forward`, `backward`, `look`, `up`, `down`. Default: `forward`.
+  - `y_multiplier`: ([[Scaling]]) Multiplier for Y component in horizontal dashes. Default: `0.0`.
+  - `y_boost`: ([[Scaling]]) Additive Y boost. Default: `0.0`.
   - `reset_fall`: (Boolean) Resets fall distance.
 - `creraces:apply_velocity`: Forced movement.
   - `x` / `y` / `z`: ([[Scaling]]) Velocity components.
-  - `mode`: (String) `push`, `pull`, `default`.
+  - `mode`: (String) `push`, `pull`, `default`. Default: `default`.
   - `strength`: ([[Scaling]]) Intensity factor for `push`/`pull`.
   - `relative`: (Boolean) Applied as forward velocity relative to look direction.
   - `absolute`: (Boolean) Sets velocity instead of adding it.
-  - `use_target`: (Boolean) Applies to target instead of player.
-- `creraces:damage` / `creraces:heal`: Health modification.
-  - `amount`: ([[Scaling]])
-  - `damage_type`: (String) `minecraft:magic`, `minecraft:fireworks`, etc.
+  - `use_target`: (Boolean) Applies to target instead of player. Default: `true`.
+- `creraces:damage`: Health modification.
+  - `amount`: ([[Scaling]]) Default: `1.0`.
+  - `damage_type`: (String) Registry ID (e.g., `minecraft:magic`). Default: `minecraft:player_attack`.
+  - `knockback`: ([[Scaling]]) Intensity factor.
+  - `source`: (String) Damage source entity: `self`, `target`. Default: `self`.
+  - `fire_duration`: ([[Scaling]]) Seconds on fire.
+  - `heal_amount`: ([[Scaling]]) Amount to heal the *player* when damage is dealt.
+  - `stack_effect`: (String) Mob effect ID to check for bonus damage.
+  - `damage_per_stack`: ([[Scaling]]) Extra damage per level of `stack_effect`.
+  - `disable_knockback`: (Boolean) If true, prevents vanilla knockback.
   - `targets`: See [[Target-Filter]].
-- `creraces:launch_projectile`: Fires an entity.
-  - `projectile`: (String) Entity ID.
-  - `damage`: ([[Scaling]])
+- `creraces:heal`: Restores health to the **player**.
+  - `amount`: ([[Scaling]])
+- `creraces:launch_projectile`: Fires an entity from the player.
+  - `projectile`: (String) `minecraft:arrow`, `creraces:harpy_feather`, or `feather`.
+  - `damage`: ([[Scaling]]) Base damage.
   - `speed`: ([[Scaling]])
   - `inaccuracy`: ([[Scaling]])
-- `creraces:disable_shield`: Disables a player's shield.
-  - `duration`: ([[Scaling]])
-- `creraces:set_on_fire`: Applies fire.
-  - `duration`: ([[Scaling]]) Seconds.
+- `creraces:disable_shield`: Adds a shield cooldown to a target player.
+  - `duration`: ([[Scaling]]) Ticks. Default: `60`.
+- `creraces:set_on_fire`: Applies fire to the target or player.
+  - `duration`: ([[Scaling]]) Seconds. Default: `5`.
+- `creraces:recall_projectiles`: Recalls owned projectiles (e.g., feathers) back to the player.
+  - `radius`: ([[Scaling]]) Search radius. Default: `64.0`.
 
 ---
 
@@ -116,65 +146,95 @@ Every action supports these optional parameters:
   - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `stacks`, `coins`, `health`, `food`, `air`, `custom:<key>`.
   - `value`: ([[Scaling]])
   - `operation`: (String) `add`, `set`.
+  - `use_target`: (Boolean) If true, applies to target. Default: `false`.
+  - `fail_if_insufficient`: (Boolean) If true, returns `false` if the resulting resource would be negative. Default: `false`.
 - `creraces:give_item` / `creraces:drop_item` / `creraces:consume_item`: Item handling.
   - `item`: (String) Item ID.
   - `amount`: ([[Scaling]])
-- `creraces:steal_item`: Inventory theft.
-  - `chance`: ([[Scaling]]) Success rate.
-  - `slot`: (String) `mainhand`, `offhand`, `random`.
-- `creraces:smelt_item`: Instantly smelts main hand item.
+  - **Note**: `give_item` drops the item at the player's feet if their inventory is full.
+- `creraces:steal_item`: Inventory theft from target player.
+  - `chance`: ([[Scaling]]) Success rate. Default: `0.5`.
+  - `slot`: (String) `mainhand`, `offhand`, `random`. Default: `random`.
+- `creraces:smelt_item`: Instantly smelts the item in the player's main hand based on vanilla furnace recipes.
 - `creraces:place_block` / `creraces:break_blocks`: Block modification.
-  - `block`: (String) ID.
-  - `radius`: ([[Scaling]]) (For break)
-  - `offset_x/y/z`: (Scaling)
-  - `overwrite`: (Boolean) (For place)
-- `creraces:remove_block`: Silent block removal.
+  - `block`: (String) ID (for place).
+  - `radius`: ([[Scaling]]) Area of effect (for break). Max: `10`.
+  - `drop_items`: (Boolean) Whether broken blocks drop as items. Default: `true`.
+  - `offset_x/y/z`: ([[Scaling]])
+  - `overwrite`: (Boolean) If true, replaces existing blocks. Default: `false`.
+  - `use_target` / `use_target_block`: (Boolean) Position source. Default: `false`.
+- `creraces:remove_block`: Silent block removal (no particles/sounds).
   - `x/y/z`: ([[Scaling]]) Relative offset.
   - `use_target`: (Boolean) Offset from target instead of player.
-  - `use_target_block`: (Boolean) Offset from interact_pos.
+  - `use_target_block`: (Boolean) Offset from `interact_pos` (e.g., block right-click).
 
 ---
 
 ## World & Dimension
 
 - `creraces:summon_entity` / `creraces:mass_summon`: Entity spawning.
-  - `entity`: (String) ID.
-  - `count` / `min_count` / `max_count`: ([[Scaling]])
-  - `range`: ([[Scaling]]) Max horizontal randomization radius.
-  - `use_raycast`: (Boolean) Places entity at block surface player is looking at.
-  - `ray_range`: ([[Scaling]]) Max distance for raycast.
-  - `use_target`: (Boolean) Spawns at target entity position if not raycasting.
-  - `offset_y`: ([[Scaling]]) Additional vertical offset.
-  - `pool`: (List) Weighted list of entities for `mass_summon`.
-  - `tame`: (Boolean) Tames the entity to the player.
-- `creraces:enter_pocket` / `creraces:expand_pocket`: Racial pocket dimensions.
-  - `dimension` / `structure`: (ResourceLocation)
-  - `cost`: ([[Scaling]])
-  - `limit`: ([[Scaling]])
-  - `faces`: (Mapping) Defines expansion structures per direction.
+  - `entity`: (String) ID (for summon).
+  - `count` / `min_count` / `max_count`: ([[Scaling]]) Default: `1` to `3`.
+  - `range`: ([[Scaling]]) Random horizontal offset. Default: `6.0`.
+  - `use_raycast`: (Boolean) Spawns at the block surface the player is looking at.
+  - `ray_range`: ([[Scaling]]) Max raycast distance. Default: `10.0`.
+  - `use_target`: (Boolean) Spawns at target entity position.
+  - `offset_y`: ([[Scaling]]) Vertical adjustment.
+  - `pool`: (List) Weighted list of objects: `{ "entity": "id", "weight": 10 }`.
+  - `tame`: (Boolean) Tames the entity to the player (for `summon_entity`).
+  - `mark_as_servant`: (Boolean) Persistent attribution to player (for `mass_summon`). Default: `true`.
+- `creraces:aoe`: Executes nested actions on nearby entities.
+  - `radius`: ([[Scaling]]) Default: `5.0`. Max: `100.0`.
+  - `targets`: Default: `["enemies"]`. See [[Target-Filter]].
+  - `required_effect` / `not_effect`: (String) Filter by mob effect.
+  - `fail_if_empty`: (Boolean) If true, action returns `false` if no targets were hit.
+  - `actions`: (List) [[Actions]] to execute on each target.
+- `creraces:morph`: Transforms the player into an entity (requires Twilight Lib).
+  - `entity_type`: (String) Entity ID. Leave empty/null to clear morph.
+  - `scale`: ([[Scaling]]) Pehkui scale modifier. Default: `1.0`.
+- `creraces:change_size`: Instantly applies a physical scale change.
+  - `scale`: (Object) Scaling factors for `width` and `height`.
+  - `use_target`: (Boolean) If true, applies to target instead of player.
+- `creraces:teleport`: Warps the player to specific coordinates.
+  - `x` / `y` / `z`: ([[Scaling]])
+  - `dimension`: (String) Dimension ID (e.g., `minecraft:the_nether`).
+  - `dimension_key`: (String) Customization key containing a dimension ID.
 - `creraces:enter_spirit_realm`: Toggles ethereal state.
-  - `radius`: ([[Scaling]]) If set, pulls nearby entities too.
-- `creraces:sleep`: Forcibly puts the player to sleep.
-  - `set_spawn`: (Boolean) Update respawn point.
+  - `radius`: ([[Scaling]]) If set, pulls nearby players into the realm with you.
+- `creraces:enter_pocket` / `creraces:expand_pocket`: Racial pocket dimensions.
+  - `dimension` / `structure`: (String) Structure or dimension ID.
+  - `cost`: ([[Scaling]]) Resource cost.
+  - `limit`: ([[Scaling]]) Max room expansions.
+  - `faces`: (Mapping) Defines expansion structures per direction.
+- `creraces:sleep`: Forcibly puts the player to sleep without a bed.
+  - `set_spawn`: (Boolean) If true, updates the player's respawn point. Default: `false`.
 
 ---
 
 ## Utility & Meta
 
-- `creraces:command`: Command execution.
-  - `command`: (String) Supports `@s` (self) and `@t` (target).
-  - `as_op`: (Boolean) Runs with op bypass.
-  - `at_entity`: (Boolean) Runs at location.
-- `creraces:message`: Chat/Hotbar messages.
-  - `text`: (String) Supports `&` color codes.
-  - `actionbar`: (Boolean) Show above hotbar instead of chat.
-- `creraces:open_gui`: Opens a container or menu.
-  - `gui`: (String) `crafting`, `enderchest`, `inventory`, `race_selection`, `skill_wheel`, `team_menu`, `mirror`.
-  - `radius`: (Scaling) For block-based UIs.
-- `creraces:modify_entity_data` / `creraces:set_customization`: NBT or customization modification.
-  - `key`: (String) NBT or Customization key.
-  - `value`: (Scaling or String) Value to set.
+- `creraces:command`: Executes a server-side command.
+  - `command`: (String) Supports `@s` (player UUID) and `@t` (target UUID).
+  - `as_op`: (Boolean) Escalates permission ONLY if the player is already an operator.
+  - `at_entity`: (Boolean) Runs command at the player's current location.
+- `creraces:message`: Sends chat or hotbar notifications.
+  - `text`: (String) Supports `&` color codes or translation keys.
+  - `actionbar`: (Boolean) If true, shows above hotbar instead of in chat.
+- `creraces:open_gui`: Opens a container or special menu.
+  - `gui`: (String) `inventory`, `crafting`, `enderchest`, `chest`, `barrel`, `anvil`, `furnace`, `smoker`, `blast_furnace`, `loom`, `cartography`, `grindstone`, `stonecutter`, `mirror`, `skill_wheel`, `race_selection`.
+  - `radius`: ([[Scaling]]) Scan radius for block-based GUIs. Default: `4.0`.
+- `creraces:modify_entity_data`: Modifies persistent NBT data on an entity.
+  - `key`: (String) Data key.
+  - `value`: ([[Scaling]])
   - `operation`: `SET`, `ADD`, `REMOVE`, `MULTIPLY`.
+  - `use_target`: (Boolean) If true, modifies target instead of player.
+- `creraces:set_customization`: Modifies customization variables.
+  - `key`: (String) Variable ID.
+  - `value`: (String) Value to set.
+  - `mode`: (String) `STATIC`, `POS_X/Y/Z`, `BLOCK_X/Y/Z`, `TARGET_X/Y/Z`, `TARGET_BLOCK_X/Y/Z`, `REMOVE`.
+  - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Coordinate offsets for position modes.
+- `creraces:toggle_minibuild`: Toggles the player's "small build" visual mode.
+- `creraces:display_resource`: Forces a UI refresh of the player's primary resource. (Mainly internal).
 
 ---
 *For logic control, see [[Conditions]].*
