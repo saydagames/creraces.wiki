@@ -2,10 +2,8 @@
 
 Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a race. They are defined as **root-level** properties in the race JSON.
 
-> [!TIP]
-> **Namespace Separation**: 
-> - `creraces:flag_name` -> Engine Passive (handled by `RaceManager`)
-> - `custom_category` -> Modular Traits (handled by `TraitRegistry`)
+> [!NOTE]
+> Passives follow the global [[Engine Formatting Standards|Home]].
 
 ---
 
