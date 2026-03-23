@@ -2,8 +2,17 @@
 
 Welcome to the CreRaces Engine Wiki. This documentation provides a comprehensive guide to defining races, abilities, traits and more within the CreRaces engine.
 
-> [!IMPORTANT]
-> Races **MUST** use the `creraces:` prefix for all engine flags, traits and similar. Unprefixed keys will be treated by the engine as categories.
+## 🧩 Categories & Identity Rules
+
+To maintain a clean architecture and prevent logic conflicts, the engine uses a specific naming convention for JSON **Keys** and **Values**.
+
+| Context | Purpose | Key Rule | Value Rule (Identity) |
+| :--- | :--- | :--- | :--- |
+| **Root Level** | **Engine Metadata** | `creraces:` prefix (e.g. `creraces:name`) | Namespaced (e.g. `creraces:dash`) |
+| **Root Level** | **Categories** | **Unprefixed** (e.g. `utility`, `combat`) | N/A |
+| **Nested Logic** | **Logic Properties** | **Unprefixed** (e.g. `type`, `chance`, `value`) | Namespaced (e.g. `creraces:dash`) |
+
+---
 
 ## 📖 Documentation Index
 
@@ -24,10 +33,7 @@ Welcome to the CreRaces Engine Wiki. This documentation provides a comprehensive
 - [[Abilities]]: Active ability slot system and keybinds.
 
 ---
-[[Home]] | [[Races]] | [[Traits]] | [[Scaling]]
- - Dynamic numeric calculations (formulas).
-- [[Customization]] - Using the `custom:` prefix for persistent player data.
 
-### Guides
+### Guides (Soon)
 - [[Creating-Your-First-Race]]
 - [[Advanced-JSON-Inheritance]]
