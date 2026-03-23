@@ -7,6 +7,9 @@ Actions are the "verbs" of the engine—they perform changes to the world, the p
 
 ---
 
+> [!NOTE]
+> All actions that use **(Scaling)** values support the `state:self` pattern. When used within an ability, `state:self` will resolve to that specific ability's persistent state variables.
+
 ## Generic Parameters
 Every action supports these optional parameters:
 - `chance`: ([[Scaling]]) Probability of execution (0.0 to 1.0). Default: `1.0`.
@@ -28,7 +31,7 @@ Every action supports these optional parameters:
   - `value`: ([[Scaling]]) Duration in ticks. Default: `100`.
 - `creraces:clear_cooldowns`: Instantly resets all of the player's ability cooldowns.
 - `creraces:toggle_state` / `creraces:set_state`: Modifies persistent variable states (often used for abilities).
-  - `state`: (String) State ID or `slot`.
+  - `state`: (String) State ID or `self`.
   - `value`: ([[Scaling]]) Target value (for `set_state`).
   - `operation`: (String) `set`, `add`, `multiply`. Default: `set`.
   - `mode`: (String) Capture mode: `STATIC`, `POS_X/Y/Z`, `BLOCK_X/Y/Z`, `TARGET_X/Y/Z`, `TARGET_BLOCK_X/Y/Z`. Default: `STATIC`.
