@@ -45,7 +45,6 @@ Control how quickly resources recover or drain over time.
 - `creraces:armor_pierce`: (Attribute) Flat value that bypasses a portion of target armor.
 - `creraces:magic_pierce`: (Attribute) Flat value that bypasses a portion of target magic resistance.
 - `creraces:armor_shred`: (Attribute) Percentage reduction applied to the target's total armor.
-- `creraces:armor_penetration`: (Attribute) Percentage reduction applied to the target's total armor.
 - `creraces:magic_shred`: (Attribute) Percentage reduction applied to the target's magic resistance.
 
 ### Special
