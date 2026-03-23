@@ -65,7 +65,7 @@ Connects the in-game GUI to external resources.
 
 ---
 
-## 🎨 Example: Kitsune Pattern
+## Example: Kitsune Pattern
 Note how engine configuration is prefixed, while trait arrays use arbitrary custom names.
 
 ```json
@@ -114,7 +114,7 @@ Connects the in-game GUI to external resources.
 
 ---
 
-## 🎨 Example: Kitsune Pattern
+## Example: Kitsune Pattern
 Note how engine configuration is prefixed, while trait arrays use arbitrary custom names.
 
 ```json
