@@ -5,7 +5,7 @@ Traits are modular components that provide specific behaviors to a race. Unlike 
 
 ---
 
-## 📂 Action Triggers
+## Action Triggers
 These traits execute [[Actions]] when specific events occur.
 
 - `creraces:on_tick`: Executes [[Actions]] repeatedly.
@@ -30,7 +30,7 @@ These traits execute [[Actions]] when specific events occur.
 
 ---
 
-## 🔄 Persistent Logic
+## Persistent Logic
 
 - `creraces:permanent_effect`: Applies a mob effect while conditions are met.
   - `effect`: (String) Mob effect ID.
@@ -58,7 +58,7 @@ These traits execute [[Actions]] when specific events occur.
 
 ---
 
-## 🛠️ Interaction Rules
+## Interaction Rules
 
 - `creraces:block_interaction` / `creraces:block_place`: Triggers actions when interacting with or placing a specific block.
   - `block`: (String) ID or `#tag`.
@@ -77,7 +77,7 @@ These traits execute [[Actions]] when specific events occur.
 
 ---
 
-## 🎨 Cosmetics
+## Cosmetics
 
 - `creraces:addon`: Attaches a visual model from Twilight Lib.
   - `addon_id`: (String)
