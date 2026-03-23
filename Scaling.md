@@ -8,7 +8,7 @@ The engine calculates the final value using the following logic:
 `Final Value = base + (Stat_1 * Factor_1) + (Stat_2 * Factor_2) + ...`
 
 > [!NOTE]
-> Scaling Values follow the global [[Home]] standards.
+> Scaling Values follow the global [[Engine Formatting Standards|Home]] standards.
 
 ---
 
@@ -102,7 +102,7 @@ Check current resource levels:
 
 Check the numeric value of a persistent state variable:
 - `state:<id>`: Replaces with the current numeric value of a persistent state. Use `state:self` inside an ability to reference its own state. Example: `state:creraces:ability_name`.
-  - **Context**: Only works within actions/traits executed by an [[Ability]].
+  - **Context**: Only works within actions/traits executed by an `Ability`.
 
 ### Persistent Customization (`custom:`)
 
