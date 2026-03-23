@@ -27,7 +27,7 @@ Every ability requires basic identification and configuration:
 - **`ACTIVE`**: Manually triggered via the skill wheel or a keybind.
 - **`PASSIVE`**: Always active when enabled; can be toggled via the GUI.
 - **`INNATE`**: Permanent race traits that cannot be disabled by the player.
-- **`ULTIMATE`**: High-power active abilities that typically have long global cooldowns.
+- **`ULTIMATE`**: High-power active abilities that typically have long cooldowns.
 
 ---
 
