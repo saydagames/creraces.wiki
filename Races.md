@@ -1,18 +1,9 @@
 # Races
 
-Races are defined via JSON files in `data/creraces/races/`. The engine uses a **flat root-level architecture**.
+Races are defined via JSON files in `data/creraces/races/`.
 
-## 🧩 Discovery Rule: Prefixed vs. Unprefixed
-
-To maintain a clean architecture and avoid logic conflicts, the engine uses a simple discovery rule:
-
-| Key Format | Purpose | Usage |
-| :--- | :--- | :--- |
-| **Prefixed** (`creraces:`) | **Metadata & Flags** | Identity, Stats, Behavioral Flags ([[Passives]]) |
-| **Unprefixed** (no colon) | **Mechanic Categories** | Containers for modular components ([[Traits]]) |
-
-> [!IMPORTANT]
-> Any root-level key **without** a colon (e.g., `passive`) is interpreted as a **Category** for modular mechanics. Using unprefixed keys for flags like `can_fly` is considered **incorrect** and can cause discovery conflicts.
+> [!NOTE]
+> Races follow the global [[Home#🧩-Engine-Formatting-Standards|Discovery Rule]].
 
 ---
 
@@ -21,21 +12,21 @@ To maintain a clean architecture and avoid logic conflicts, the engine uses a si
 ### Identity & Branding
 - `creraces:name`: (Translatable) Display name.
 - `creraces:description`: (Translatable) Flavor text.
-- `creraces:icon`: Texture path for the race icon (e.g., `minecraft:textures/item/diamond.png`).
+- `creraces:icon`: Texture path (e.g., `minecraft:textures/item/diamond.png`).
 - `creraces:portrait`: Background portrait for the selection screen.
 - `creraces:splash`: Featured splash art.
 - `creraces:bg_texture`: Background texture for the GUI.
-- `creraces:name_texture`: Optional texture for the race's title text.
+- `creraces:name_texture`: Optional texture for the race title.
 
 ### Logic & Inheritance
-- `creraces:parent_race`: Inherits all fields/mechanics from another race ID.
-- `creraces:index`: (Double) Mapping index for sorting and internal ID stability.
+- `creraces:parent_race`: Inherits all fields/mechanics from another race ID. Must be fully namespaced.
+- `creraces:index`: (Double) Sorting index for the selection menu.
 - `creraces:difficulty`: Star rating (1-5).
 - `creraces:gstate`: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
 
 ### Special Identity Flags
-- `creraces:is_spirit`: (Boolean) Uses the spirit realm mechanics.
-- `creraces:is_tiny`: (Boolean) Logic for small-scale races.
+- `creraces:is_spirit`: (Boolean) Enables Spirit Realm mechanics.
+- `creraces:is_tiny`: (Boolean) Adjusts hitbox/camera for small races.
 - `creraces:stacks_affect_resource`: (Boolean) Stacks system influence.
 
 ---
@@ -43,9 +34,9 @@ To maintain a clean architecture and avoid logic conflicts, the engine uses a si
 ## 2. Core Stats & Scaling
 These define the baseline power and resource systems.
 
-- `creraces:scale`: (Object/Double) See [[Scaling-Values]].
+- `creraces:scale`: (Object/Double) See [[Scaling]].
 - `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Core Stats.
-- `creraces:resource_type`: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOULS`, `KARMA`, `STACKS`, `COINS`, `NONE`.
+- `creraces:resource_type`: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, `NONE`.
 - `creraces:max_resource`: Capacity.
 
 ---
@@ -54,43 +45,45 @@ These define the baseline power and resource systems.
 Fine-tune where splash art and name textures appear in the selection screen.
 
 - `creraces:splash_x/y/w/h`: Position and size of the splash art.
-- `creraces:name_tex_x/y/w/h`: Position and size of the name texture.
+- `creraces:name_tex_x/y/w/h`: Position and size of the name texture boxes.
 
 ---
 
-## 4. Remote Documentation
-Connects the in-game GUI to external resources or the Wiki.
+## 4. Discovery & Documentation
+Connects the in-game GUI to external resources.
 
-- `creraces:wiki_page`: URL or Wiki slug.
+- `creraces:wiki_page`: Wiki slug for the documentation browser.
 - `creraces:remote_description`: Selector for external descriptions.
 - `creraces:remote_passive`: Configuration for external passive docs.
 
 ---
 
-## 5. Mechanic Categories
-Any root-level key that **does not** contain a colon (`:`) is treated as a **Category**.
-
-> [!IMPORTANT]
-> Any root-level key **without** a colon (e.g., `passive`) is interpreted as a **Category** for modular mechanics. Using unprefixed keys for any component on this list is considered **incorrect** and will result in the engine failing to discover the attribute.
-
-**Example**:
-```json
-{
-  "creraces:name": "example.race",
-  "creraces:can_fly": true,
-  "passive_mechanics": [
-    { "type": "creraces:food_multiplier", "multiplier": 2.0 }
-  ],
-  "starting_abilities": ["creraces:dash"]
-}
-```
-
-View the available components in the [[Mechanic-Catalog]].
+## 5. Starting Configuration
+- `creraces:starting_abilities`: (List) IDs of abilities granted upon selection.
+- `creraces:starting_items`: (List) IDs of items granted upon selection.
+- `creraces:customization`: (List) Definitions for the Mirror GUI.
 
 ---
 
-## Starting Configuration
-- `creraces:starting_abilities`: List of Ability IDs.
-- `creraces:starting_items`: List of Item IDs.
-- `creraces:customization`: Configuration for UI (Tints/Models).
-- `creraces:wiki_page`: Links a remote wiki page for browser integration.
+## 🎨 Example: Kitsune Pattern
+Note how engine configuration is prefixed, while trait arrays use arbitrary custom names.
+
+```json
+{
+  "creraces:name": "race.creraces.kitsune.name",
+  "creraces:resource_type": "MANA",
+  "creraces:can_fly": false,
+  "kitsune_attributes": [
+    { 
+      "id": "kitsune_health",
+      "type": "creraces:attribute_modifier",
+      "attribute": "minecraft:generic.max_health",
+      "value": { "base": 20.0 },
+      "operation": "addition"
+    }
+  ],
+  "creraces:starting_abilities": ["creraces:foxfire"]
+}
+```
+
+View the available trait components in the [[Traits]] documentation.
