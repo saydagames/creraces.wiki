@@ -11,9 +11,11 @@ These traits execute [[Actions]] when specific events occur.
 - `creraces:on_tick`: Executes [[Actions]] repeatedly.
   - `interval`: ([[Scaling]]) Ticks between activations. Default: `20`.
   - `actions`: (List) [[Actions]] to execute.
+  - `on_fail`: (List) Optional [[Actions]] to execute once when the condition becomes false.
   - `condition`: ([[Conditions]]) Optional requirement.
 - `creraces:on_hit` / `creraces:on_kill`: Triggered when attacking or killing a living entity.
   - `actions`: (List)
+  - `bypass_safety`: (Boolean) Default: `false`. If true, ignores PvP/Team protection.
   - `condition`: ([[Conditions]])
 - `creraces:on_hurt` / `creraces:on_death` / `creraces:on_respawn`: Triggered by health-related events.
   - `actions`: (List)
