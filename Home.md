@@ -2,7 +2,7 @@
 
 Welcome to the CreRaces Engine Wiki. This documentation provides a comprehensive guide to defining races, abilities, traits and more within the CreRaces engine.
 
-## 🧩 The Standard
+## 🧩 Engine Formatting Standards
 
 The CreRaces engine uses the `creraces:` prefix to identify **Engine Components**, such as metadata, [[Passives]], and built-in flags. This ensures a clean separation between core engine logic and user-defined data. Any [[Traits]] used within any **Engine Components** MUST be namespaced (e.g. `creraces:dash`).
 
