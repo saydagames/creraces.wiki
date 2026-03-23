@@ -102,7 +102,7 @@ Check current resource levels:
 
 Check the numeric value of a persistent state variable:
 - `state:<id>`: Replaces with the current numeric value of a persistent state. Use `state:self` inside an ability to reference its own state. Example: `state:creraces:ability_name`.
-  - **Context**: Only works within actions/traits executed by an `Ability`.
+  - **Context**: Only works within actions/traits executed by an [[Ability]].
 
 ### Persistent Customization (`custom:`)
 
