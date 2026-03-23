@@ -19,7 +19,7 @@ Abilities are active or passive player-triggered skills that define a race's uni
 | `creraces:cost` | Integer | Resource amount consumed on successful activation. |
 | `creraces:persistent` | Boolean | If `true`, toggle states persist across deaths/restarts. |
 | `creraces:race` | List/ID | Restricted to specific [[Races]] (optional). |
-| `creraces:condition` | [[Condition]] | A logic check that must pass to trigger the ability. |
+| `creraces:condition` | [[Condition|Conditions]] | A logic check that must pass to trigger the ability. |
 
 ---
 
