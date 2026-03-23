@@ -23,6 +23,14 @@ Fine-tune the baseline power and physical scale of your race.
 - `creraces:resource_type`: Defines the energy system used. Available types: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
 - `creraces:max_resource`: Sets the maximum capacity of the resource bar.
 
+### Inheritance & Social
+- `creraces:parent_race`: (ID) Inherits all fields from another race. Useful for variants.
+- `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
+
+### Advanced Behaviors
+- **`creraces:passives`**: A block of hardcoded behavioral flags (e.g., night vision, sun damage, water breathing). See the full catalog in the **[[Passives]]** documentation.
+- **Special Identity Flags**: Fields like `is_spirit` or `is_tiny` determine core physical behaviors. These are documented in the **[[Races#special-identity-flags]]** reference.
+
 ---
 
 ## 3. UI & Personalization

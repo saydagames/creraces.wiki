@@ -40,11 +40,11 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 ## Resources & Variables
 
 - `creraces:resource_level`: Checks numerical player stats.
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `stacks`, `coins`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`, `state:<key>`.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
   - `value`: ([[Scaling]])
 - `creraces:state_equals` / `creraces:state`: Checks a persistent state variable.
-  - `state` / `ability`: (String) State ID or `self`.
+  - `state` / `ability`: (String) State ID or `self`. (Defaults to `creraces:` namespace if none provided).
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `==`.
   - `value`: ([[Scaling]])
 - `creraces:customization_equals`: Checks if a customization variable matches specific values.

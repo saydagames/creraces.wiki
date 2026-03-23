@@ -143,7 +143,7 @@ Every action supports these optional parameters:
 ## Items & Blocks
 
 - `creraces:modify_resource`: Resource modification.
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `stacks`, `coins`, `health`, `food`, `air`, `custom:<key>`.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `health`, `food`, `air`, `custom:<key>`, `state:<key>`.
   - `value`: ([[Scaling]])
   - `operation`: (String) `add`, `set`.
   - `use_target`: (Boolean) If true, applies to target. Default: `false`.

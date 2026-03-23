@@ -82,13 +82,14 @@ These keys resolve to specialized attributes from the CreRaces engine.
 
 ### Dynamic Resources (`var:`)
 Resolves to the player's current internal resource levels.
-- `var:mana`, `var:energy`, `var:grit`, `var:rage`, `var:karma`, `var:soul`, `var:stacks`, `var:coins`.
+- `var:mana`, `var:energy`, `var:grit`, `var:rage`, `var:karma`, `var:soul`, `var:coins`.
 - `var:gstate`: Returns the numeric index of the player's current cosmetic gender state.
 
 ### Persistent States (`state:`)
-Reference the numeric value of an ability's persistent state variable.
+Reference the numeric value of an ability's or race's persistent state variable (Doubles).
 - `state:self`: References the persistent state of the ability currently executing the action.
-- `state:<ability_id>`: References a specific ability's state (e.g., `state:creraces:fireball`).
+- `state:<key>`: References a specific persistent state (e.g., `state:stacks`).
+- **Namespace**: If no colon is provided, it defaults to `creraces:`. Example: `state:stacks` -> `state:creraces:stacks`.
 
 ### Customization Variables (`custom:`)
 Pull numeric values from the player's persistent customization choices.

@@ -47,6 +47,9 @@ Reference a custom numeric value in any [[Scaling]] block:
 }
 ```
 > [!TIP]
+> **Persistent States**: For purely numerical variables (like ability stacks or energy counters), it is recommended to use the `state:` prefix instead. See [[Scaling]] for details.
+
+> [!TIP]
 > You can also use `var:gstate` to scale values based on the player's gender state (0 or 1).
 
 ### 2. Condition Logic

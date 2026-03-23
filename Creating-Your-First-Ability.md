@@ -35,8 +35,12 @@ Every ability requires basic identification and configuration:
 
 The `creraces:actions` list is where you define what actually happens when the ability is triggered.
 
-- **`creraces:actions`**: Executed on activation. If an action fails (e.g., a target is missing), the cooldown and cost are **not applied**.
+- **`creraces:actions`**: Executed on activation. 
 - **`creraces:on_deactivate`**: Executed when a `PASSIVE` or persistent ability is turned off.
+
+### Execution Logic
+- **Fail-Safe**: If any action returns `false` (e.g., a raycast misses a target), subsequent actions are skipped, and **no cost or cooldown is applied**. This ensures players aren't punished for missed skillshots.
+- **Auto-Raycast**: Block-based actions inside these lists automatically receive a `lookTarget` position based on the player's crosshair (5-block range).
 
 ---
 
@@ -67,7 +71,15 @@ This active ability spawns a projectile if the player is not in direct sunlight.
 
 ---
 
-## 4. Advanced: Remote Documentation
+## 4. Cooldowns & Haste
+The `creraces:ability_haste` attribute dynamically reduces your base cooldowns.
+
+- **Formula**: `Effective Cooldown = Base Cooldown * (1.0 - (Haste / 100))`
+- **Standard Cap**: By default, haste is capped at `40.0` (40% reduction) to prevent infinite spam, though this can be changed in server configs.
+
+---
+
+## 5. Advanced: Remote Documentation
 You can connect in-game tooltips directly to this wiki:
 - `creraces:wiki_page`: URL to the full wiki page.
 - `creraces:remote_description`: CSS selector for the short tooltip snippet.
