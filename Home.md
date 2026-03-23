@@ -30,6 +30,7 @@ Any root-level key that is **unprefixed** is automatically treated as a **Catego
 
 ---
 
-### Guides (Soon)
+### Guides
 - [[Creating-Your-First-Race]]
-- [[Advanced-JSON-Inheritance]]
+- [[Creating-Your-First-Ability]]
+- [[Advanced-JSON-Inheritance]] (Coming Soon)

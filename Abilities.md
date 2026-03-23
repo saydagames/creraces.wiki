@@ -24,7 +24,7 @@ The `creraces:ability_haste` attribute reduces base cooldown speeds:
 - **Standard Cap**: 40% reduction (unless configured otherwise).
 
 ### Integration
-Abilities support [[Actions]], [[Conditions]], and [[Remote Documentation|Creating-Your-First-Ability#4-advanced-remote-documentation]] for extensive customization.
+Abilities support [[Actions]], [[Conditions]], and [Remote Documentation](Creating-Your-First-Ability#4-advanced-remote-documentation) for extensive customization.
 
 ---
 
