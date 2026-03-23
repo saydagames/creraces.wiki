@@ -3,12 +3,9 @@
 Actions are the "verbs" of the engine—they perform changes to the world, the player, or entities. They are primarily used inside [[Traits]] components like `on_tick` or `on_hurt`.
 
 > [!NOTE]
-> Actions follow the global [[Engine Formatting Standards|Home]].
+> Actions follow the global [[Engine Formatting Standards|Home]] and all actions that use **(Scaling)** values support the `state:self` pattern. When used within an ability, `state:self` will resolve to that specific ability's persistent state variables.
 
 ---
-
-> [!NOTE]
-> All actions that use **(Scaling)** values support the `state:self` pattern. When used within an ability, `state:self` will resolve to that specific ability's persistent state variables.
 
 ## Generic Parameters
 Every action supports these optional parameters:
