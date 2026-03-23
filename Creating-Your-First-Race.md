@@ -5,12 +5,11 @@ This guide walks you through the process of defining a custom race in CreRaces. 
 ---
 
 ## 1. Minimal Configuration
-A basic race requires at least a name and a resource type.
+A basic race requires at least a name and that's technically it if you want nothing from it.
 
 ```json
 {
-  "creraces:name": "race.creraces.human.name",
-  "creraces:resource_type": "NONE"
+  "creraces:name": "race.creraces.human.name"
 }
 ```
 
