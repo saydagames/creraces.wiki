@@ -3,7 +3,7 @@
 Target Filters allow you to precisely define who is affected by an [[Actions|Action]] or [[Mechanic-Catalog|Mechanic]]. They are used in AoE actions, auras, and entity conditions.
 
 > [!NOTE]
-> Target Filters follow the global [[Home#🧩-Discovery-Rule|Discovery Rule]].
+> Target Filters follow the global [[Engine Formatting Standards|Home]].
 
 ---
 
@@ -16,7 +16,7 @@ Filters are defined as a list of strings within a `targets` key.
 
 ## Logic
 Categories are evaluated in two steps:
-1. **Deny Rules**: Any category prefixed with `!` is immediately blocked (takes precedence).
+1. **Deny Rules**: Any category prefixed with `!` is immediately blocked (takes precedence over all allow rules).
 2. **Allow Rules**: If not denied, the entity must belong to at least one allowed category.
 
 ### Default Behavior
@@ -31,7 +31,7 @@ If the `targets` key is missing, the engine uses **Context-Aware Defaults** to b
 ### Standard Selectors
 - `all`: (Category) Matches every living entity in range.
 - `self`: (Category) The player or entity that triggered the effect.
-- `allies`: (Category) Entities on the same team as the caster (including the caster themselves).
+- `allies`: (Category) Entities on the same team as the caster. This includes the caster themselves and any tamed animals (pets) owned by the caster or their teammates.
 - `enemies`: (Category) Entities that can be hurt by the caster (includes neutral mobs).
 - `players`: (Category) Filters for player entities only.
 - `mobs`: (Category) Filters for non-player living entities.
