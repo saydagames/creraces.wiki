@@ -1,6 +1,6 @@
 # Target Filter
 
-Target Filters allow you to precisely define who is affected by an [[Actions|Action]] or [[Mechanic-Catalog|Mechanic]]. They are used in AoE actions, auras, and entity conditions.
+Target Filters allow you to precisely define who is affected by an [[Actions]] or [[Traits]]. They are used in AoE actions, auras, and entity conditions.
 
 > [!NOTE]
 > Target Filters follow the global [[Engine Formatting Standards|Home]].
