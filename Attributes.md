@@ -22,7 +22,7 @@ The engine includes a built-in "Routing" system to ensure compatibility with maj
 ### RPG Stats (Core)
 - `creraces:ability_power`: (Attribute) Increases the effectiveness of magical/special abilities. Shortcuts: `creraces:ap`.
 - `creraces:attack_damage`: (Attribute) Increases physical damage. Each point increases vanilla attack damage by 1% (multiplicative). Shortcuts: `creraces:ad`.
-- `creraces:ability_haste`: (Attribute) Reduces ability cooldowns. Internal cap: `40.0`.
+- `creraces:ability_haste`: (Attribute) Reduces ability cooldowns. Configurable cap: `40.0`.
 - `creraces:crit_rate`: (Attribute) Chance for critical strikes/effects. Shortcuts: `creraces:crit`.
 
 ### Resources
