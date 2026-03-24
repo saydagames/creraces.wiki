@@ -18,7 +18,7 @@ A basic race requires at least a name and that's technically it if you want noth
 ## 2. Core Stats & Scaling
 Fine-tune the baseline power and physical scale of your race.
 
-- `creraces:scale`: (Object/Double) Adjusts the physical size of the player. See [[Scaling]] for advanced configuration.
+- `creraces:scale`: (Object) Adjusts the physical size of the player using specific sub-scales (e.g., `{"base": 2.0}`).
 - `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Baseline engine stats (Ability Power, Attack Damage, Haste, Crit).
 - `creraces:resource_type`: Defines the energy system used. Available types: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
 - `creraces:max_resource`: Sets the maximum capacity of the resource bar.
