@@ -37,7 +37,6 @@ For a step-by-step guide on building a race from scratch, see the **[[Creating-Y
 ### Core Configuration
 - `creraces:scale`: Global size modifier. See [[Scaling]].
 - `creraces:resource_type`: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
-- `creraces:max_resource`: Capacity.
 - `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Engine stats.
 
 ### UI & Documentation

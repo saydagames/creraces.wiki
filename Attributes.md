@@ -26,10 +26,11 @@ The engine includes a built-in "Routing" system to ensure compatibility with maj
 - `creraces:crit_rate`: Chance for critical strikes/effects. Shortcuts: `creraces:crit`. Range: `0.0 - 10.0` (Internal).
 
 ### Resources
-Manage the capacity of racial resource bars.
-- `creraces:max_energy`: Maximum energy capacity.
-- `creraces:max_rage`: Maximum rage capacity.
-- `creraces:max_grit`: Maximum grit capacity.
+- `creraces:max_mana`: Maximum mana capacity. Default: `500.0`.
+  - *Passive Scaling*: Players automatically gain `0.3` Max Mana for every `1.0` Ability Power.
+- `creraces:max_energy`: Maximum energy capacity. Default: `200.0`.
+- `creraces:max_rage`: Maximum rage capacity. Default: `100.0`.
+- `creraces:max_grit`: Maximum grit capacity. Default: `100.0`.
 
 ### Regeneration & Decay
 Control how quickly resources recover or drain over time.

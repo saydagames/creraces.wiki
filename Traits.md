@@ -54,7 +54,7 @@ These traits execute [[Actions]] when specific events occur.
   - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
   - `on_fail`: (List) Actions to execute if resources run out or condition fails.
 - `creraces:attribute_modifier`: Provides attribute bonuses.
-  - `attribute`: (String) Registry ID (e.g., `minecraft:generic.max_health`).
+  - `attribute`: (String) Registry ID (e.g., `minecraft:generic.max_health` or `creraces:max_mana`).
   - `amount`: ([[Scaling]])
   - `operation`: `ADDITION`, `MULTIPLY_BASE`, `MULTIPLY_TOTAL`.
   - `condition`: ([[Conditions]])

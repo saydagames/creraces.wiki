@@ -21,7 +21,6 @@ Fine-tune the baseline power and physical scale of your race.
 - `creraces:scale`: (Object) Adjusts the physical size of the player using specific sub-scales (e.g., `{"base": 2.0}`).
 - `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Baseline engine stats (Ability Power, Attack Damage, Haste, Crit).
 - `creraces:resource_type`: Defines the energy system used. Available types: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
-- `creraces:max_resource`: Sets the maximum capacity of the resource bar.
 
 ### Inheritance & Social
 - `creraces:parent_race`: (ID) Inherits all fields from another race. Useful for variants.
@@ -66,6 +65,13 @@ The Kitsune is a classic example of a resource-heavy race with custom traits.
   "creraces:resource_type": "MANA",
   "creraces:base_ap": 10,
   "kitsune_traits": [
+    { 
+      "id": "kitsune_mana",
+      "type": "creraces:attribute_modifier",
+      "attribute": "creraces:max_mana",
+      "value": { "base": 150.0 }, 
+      "operation": "addition"
+    },
     { 
       "id": "kitsune_health",
       "type": "creraces:attribute_modifier",
