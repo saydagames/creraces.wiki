@@ -167,6 +167,18 @@ Every action supports these optional parameters:
   - `x/y/z`: ([[Scaling]]) Relative offset.
   - `use_target`: (Boolean) Offset from target instead of player.
   - `use_target_block`: (Boolean) Offset from `interact_pos` (e.g., block right-click).
+- `creraces:enchant`: Modifies enchantments on an item. Supports dynamic enchantment IDs (e.g., `custom:<key>`).
+  - `enchantment`: (String) Enchantment ID or customization variable.
+  - `level`: ([[Scaling]]) Target enchantment level.
+  - `slot`: (String) `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, or inventory index (0-35). Default: `mainhand`.
+  - `use_target`: (Boolean) Modify target's item instead. Default: `false`.
+  - `mode`: (String) `ADD`, `SET`, `REMOVE`. Default: `SET`.
+- `creraces:get_enchantment`: Captures enchantment details from an item and saves them to variables.
+  - `enchantment`: (String) Optional. Specific enchantment ID to look for. If omitted, grabs the first enchantment found.
+  - `save_id_to`: (String) Customization key to save the enchantment ID to.
+  - `save_level_to`: (String) State key to save the enchantment level to (e.g., `state:self:level`).
+  - `slot`: (String) `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, or inventory index. Default: `mainhand`.
+  - `use_target`: (Boolean) Capture from target instead. Default: `false`.
 
 ---
 

@@ -109,6 +109,12 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:item_interaction`: Returns `true` if the player is holding the specified item in either hand.
   - `item`: (String) ID.
 - `creraces:is_smeltable`: Returns `true` if the item in the player's main hand can be smelted.
+- `creraces:has_enchantment`: Checks for enchantments on an item.
+  - `enchantment`: (String) Enchantment ID.
+  - `level`: ([[Scaling]]) Optional. Enchantment level to check against. If omitted, accepts any level (defaults to 1.0).
+  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
+  - `slot`: (String) `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, inventory index, or `any`. Default: `any`.
+  - `use_target`: (Boolean) Check target's items instead. Default: `false`.
 
 ---
 *For execution logic, see [[Actions]].*
