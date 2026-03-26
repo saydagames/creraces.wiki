@@ -23,7 +23,8 @@ Fine-tune the baseline power and physical scale of your race.
 - `creraces:resource_type`: Defines the energy system used. Available types: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
 
 ### Inheritance & Social
-- `creraces:parent_race`: (ID) Inherits all fields from another race. Useful for variants.
+- `creraces:parent_race`: (String) Inherits all fields/mechanics from another race ID. Ideal for single inheritance sub-races.
+- `creraces:parent_races`: (Array) List of race IDs to inherit from. Parents are resolved in order (first parents have higher priority).
 - `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
 - `creraces:state`: (Enum) Development status: `"FINISHED"`, `"NEW"`, `"UNFINISHED"`, or `"EXPERIMENTAL"`. This determines the UI overlay icon in selection screens. Leave empty for state `"FINISHED"` by default.
 

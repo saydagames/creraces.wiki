@@ -27,6 +27,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `value`: (Boolean)
 - `creraces:in_water` / `creraces:exposed_to_rain` / `creraces:in_sunlight`: Environmental status.
   - `value`: (Boolean)
+  - `include_rain`: (Boolean) If `true`, `in_water` also returns true if the player is exposed to rain. (Only for `in_water`). Default: `false`.
   - **Note**: `exposed_to_rain` is "smart" and respects micro-block shelter.
 - `creraces:is_moving`: Movement check.
   - `value`: (Boolean)

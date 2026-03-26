@@ -11,8 +11,16 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
 
 ### Breathing & Environmental
 - `creraces:can_breathe_underwater`: (Boolean) Player gains permanent water breathing and cannot drown. Default: `false`.
-- `creraces:can_breathe_on_land`: (Boolean) If set to `false`, the player will start drowning when outside of water. Default: `true`.
-- `creraces:burns_in_sunlight`: (Boolean) The player catches fire when exposed to direct sunlight. Default: `false`.
+- `creraces:can_breathe_on_land`: (Boolean | Integer) If set to `false`, the player will start drowning when outside of water. Default: `true`.
+  - `true`: Can breathe on land.
+  - `false`: Vanilla decay speed (1 unit per tick).
+  - `Integer (N)`: The interval in ticks between air decay instances (e.g., `3` for 1/3 vanilla speed).
+- `creraces:burns_in_sunlight`: (Boolean | Integer) The player catches fire when exposed to direct sunlight. Default: `false`.
+  - `true`: Catch fire every 20 ticks (standard zombie-like behavior).
+  - `Integer (N)`: The interval in ticks between equipment (helmet) damage instances. 
+    - `0`: Burns/catches fire, but the helmet is immune to durability loss.
+    - `10`: Damages the helmet every 10 ticks (twice as fast as vanilla).
+    - `40`: Damages the helmet every 40 ticks (twice as slow as vanilla).
 - `creraces:immune_to_damage`: (List) Damage source IDs that the player is completely immune to.
   - Example: `["minecraft:fire", "minecraft:lava", "minecraft:in_wall"]`
 - `creraces:negate_effects`: (List) Mob effect IDs that cannot be applied to the player.
@@ -36,6 +44,20 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
 - `creraces:no_natural_regeneration`: (Boolean) Disables vanilla health regeneration from food/saturation.
 - `creraces:regeneration_multiplier`: ([[Scaling]]) Multiplier for all health regeneration. Default: `1.0`.
 
+### Biological Toggles
+- `creraces:is_undead`: (Boolean) Tags the player as undead.
+  - Inherits ALL vanilla **MobType.UNDEAD** behaviors (Smite vulnerability, inverted healing/harming, Poison/Regeneration immunity).
+- `creraces:is_aquatic`: (Boolean) Tags the player as aquatic.
+  - Inherits ALL vanilla **MobType.WATER** behaviors (Impaling vulnerability).
+  - Primarily used as a condition for aquatic-only traits.
+  - Interacts with environmental effects (e.g., Camouflage removes if dry).
+- `creraces:is_spirit`: (Boolean) Tags the player as a spirit.
+  - Enables interaction with **Torii Gate Bells** to toggle the Spirit Realm.
+  - Allows learning spirit-restricted abilities from scrolls.
+- `creraces:is_tiny`: (Boolean) Tags the player as a tiny race.
+  - Allows learning tiny-restricted abilities from scrolls.
+  - Fundamental tag for small-bodied races (e.g., Pixies).
+ 
 ### Combat & Vitality
 - `creraces:immune_to_knockback`: (Boolean) Grants 100% knockback resistance.
 - `creraces:invulnerability_ticks_multiplier`: ([[Scaling]]) Multiplier for "i-frames" after taking damage. Default: `1.0`.
@@ -45,7 +67,7 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
 - `creraces:no_hunger_drain`: (Boolean) The hunger bar never decreases over time.
 - `creraces:fixed_hunger`: ([[Scaling]]) Forces the hunger bar to a specific value. Default: `0.0`.
 - `creraces:allowed_food_types`: (List) Explicitly allowed food groups or IDs.
-  - Keywords: `meat` (all meats), `#tag` (item tags), or `namespace:item_id`.
+  - Keywords: `meat`, `vegetable`, `fruit`, `grain`, `sweet`, `dairy`, `seafood` (native keywords), `#tag` (vanilla/mod tags), or `namespace:item_id`.
 - `creraces:blocked_food_types`: (List) Forbidden food items.
 - `creraces:can_eat_when_full`: (Boolean) Allows the player to consume food even if their hunger bar is full.
 
@@ -67,4 +89,11 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
 When defining lists (e.g., `immune_to_damage`), the engine automatically standardizes IDs:
 - `#tag_name` -> `#minecraft:tag_name`
 - `item_id` -> `minecraft:item_id`
-- `meat` is a reserved keyword for all vanilla meat items.
+- **Native Keywords**: Standardized identifiers for common food groups (e.g., `seafood`, `meat`, `vegetable`). These are "virtual categories" that bundle vanilla and modded tags together. They are defined **without a hash** to distinguish them from real game tags. Includes support for Farmer's Delight and other common mod tags:
+  - `meat`: All vanilla and modded items identified as meat.
+  - `vegetable`: Common vegetable tags (`#forge:vegetables`, `#farmersdelight:vegetables`, `#forge:salad_ingredients`, etc.).
+  - `fruit`: Common fruit tags (`#forge:fruits`, `#forge:berries`, etc.).
+  - `grain`: Cereal and grain tags (`#forge:grain`, `#forge:grains`, `#forge:bread`, `#forge:pasta`, etc.).
+  - `sweet`: Desserts and sweets (`#forge:sweets`, `#farmersdelight:desserts`, etc.).
+  - `dairy`: Milk and dairy products (`#forge:dairy`, etc.).
+  - `seafood` / `fishes`: All fish and seafood tags (`#minecraft:fishes`, `#forge:raw_fishes`, etc.).

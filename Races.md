@@ -19,9 +19,11 @@ Races are defined via JSON files in `data/creraces/races/`. They serve as the ce
 - `creraces:name_texture`: Optional texture overlay for the race title.
 
 ### Logic & Inheritance
-- `creraces:parent_race`: Inherits all fields/mechanics from another race ID. Ideal for sub-races.
+- `creraces:parent_race`: (String) Inherits all fields/mechanics from another race ID. Ideal for single inheritance sub-races.
+- `creraces:parent_races`: (Array) List of race IDs to inherit from. Parents are resolved in order (first parents have higher priority).
 - `creraces:index`: (Double) Sorting index for the selection menu.
 - `creraces:difficulty`: Difficulty rating (1-5) shown in the UI.
+- `creraces:selectable`: (Boolean) If `false`, the race is hidden from the selection screen (abstract parent). Default: `true`.
 - `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
 - `creraces:state`: Development status: `"FINISHED"`, `"NEW"`, `"UNFINISHED"`, or `"EXPERIMENTAL"`.
 
