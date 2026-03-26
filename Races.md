@@ -23,6 +23,7 @@ Races are defined via JSON files in `data/creraces/races/`. They serve as the ce
 - `creraces:index`: (Double) Sorting index for the selection menu.
 - `creraces:difficulty`: Difficulty rating (1-5) shown in the UI.
 - `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
+- `creraces:state`: Development status: `"FINISHED"`, `"NEW"`, `"UNFINISHED"`, or `"EXPERIMENTAL"`.
 
 ### Special Identity Flags
 - `creraces:is_spirit`: (Boolean) Enables Spirit Realm interactions.

@@ -25,6 +25,7 @@ Fine-tune the baseline power and physical scale of your race.
 ### Inheritance & Social
 - `creraces:parent_race`: (ID) Inherits all fields from another race. Useful for variants.
 - `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
+- `creraces:state`: (Enum) Development status: `"FINISHED"`, `"NEW"`, `"UNFINISHED"`, or `"EXPERIMENTAL"`. This determines the UI overlay icon in selection screens. Leave empty for state `"FINISHED"` by default.
 
 ### Advanced Behaviors
 - **`creraces:passives`**: A block of hardcoded behavioral flags (e.g., night vision, sun damage, water breathing). See the full catalog in the **[[Passives]]** documentation.

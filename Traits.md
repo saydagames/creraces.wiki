@@ -90,9 +90,9 @@ These traits execute [[Actions]] when specific events occur.
   - `condition`: ([[Conditions]])
 - `creraces:item_interaction`: Triggers actions when right-clicking with an item.
   - `item`: (String) ID or `#tag`.
-  - `actions`: (List)
+  - `actions`: (List) [[Actions]] to execute.
   - `consume`: (Boolean) If true, removes one item from stack.
-  - `condition`: ([[Conditions]])
+  - `condition`: ([[Conditions]]) Optional requirement.
 - `creraces:aquatic_movement`: Speed and buoyancy in water.
   - `speed`: ([[Scaling]])
   - `neutral_buoyancy`: (Boolean) Prevents sinking in water.

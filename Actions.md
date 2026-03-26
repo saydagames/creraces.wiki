@@ -143,7 +143,7 @@ Every action supports these optional parameters:
 ## Items & Blocks
 
 - `creraces:modify_resource`: Resource modification.
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `health`, `food`, `air`, `custom:<key>`, `state:<key>`.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `food`, `saturation`, `health`, `air`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`, `state:<key>`.
   - `value`: ([[Scaling]])
   - `operation`: (String) `add`, `set`.
   - `use_target`: (Boolean) If true, applies to target. Default: `false`.
@@ -161,12 +161,14 @@ Every action supports these optional parameters:
   - `radius`: ([[Scaling]]) Area of effect (for break). Max: `10`.
   - `drop_items`: (Boolean) Whether broken blocks drop as items. Default: `true`.
   - `offset_x/y/z`: ([[Scaling]])
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
   - `overwrite`: (Boolean) If true, replaces existing blocks. Default: `false`.
   - `use_target` / `use_target_block`: (Boolean) Position source. Default: `false`.
 - `creraces:remove_block`: Silent block removal (no particles/sounds).
   - `x/y/z`: ([[Scaling]]) Relative offset.
   - `use_target`: (Boolean) Offset from target instead of player.
   - `use_target_block`: (Boolean) Offset from `interact_pos` (e.g., block right-click).
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
 - `creraces:enchant`: Modifies enchantments on an item. Supports dynamic enchantment IDs (e.g., `custom:<key>`).
   - `enchantment`: (String) Enchantment ID or customization variable.
   - `level`: ([[Scaling]]) Target enchantment level.

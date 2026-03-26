@@ -63,7 +63,7 @@ The most powerful format, allowing for multiple sources, math, and bounds.
 
 ---
 
-## Stat Keys & Prefixes
+### Stat Keys & Prefixes
 
 The engine supports several categories of stats. If a key doesn't have a prefix, it defaults to a vanilla Attribute ID (e.g., `generic.luck`).
 

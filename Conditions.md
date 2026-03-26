@@ -40,7 +40,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 ## Resources & Variables
 
 - `creraces:resource_level`: Checks numerical player stats.
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`, `state:<key>`.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `food`, `saturation`, `health`, `air`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`, `state:<key>`.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
   - `value`: ([[Scaling]])
 - `creraces:state_equals` / `creraces:state`: Checks a persistent state variable.
@@ -78,8 +78,13 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]])
   - `use_interaction_pos`: (Boolean) Base offset on right-clicked block. Default: `true`.
   - `absolute`: (Boolean) If true, uses offsets as absolute world coordinates. Default: `false`.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
 - `creraces:is_position`: Checks if the interaction/player position is at exact coordinates.
   - `x` / `y` / `z`: ([[Scaling]]) Target block coordinates.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
+- `creraces:can_place_block`: Returns `true` if a block can be placed at a specific offset from the player.
+  - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Offset from the player's position. Defaults to `0.0`.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
 
 ---
 
