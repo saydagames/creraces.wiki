@@ -26,6 +26,7 @@ Any root-level key that is **unprefixed** is automatically treated as a **Catego
 ### Systems
 - [[Attributes]]: Custom attributes added by CreRaces.
 - [[Customization]]: Player choices and persistent data.
+- [[Damage-Types]]: How to add custom damage, tags, and source tracking.
 - [[Abilities]]: Active ability slot system and keybinds.
 
 ---

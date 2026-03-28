@@ -42,6 +42,7 @@ These traits execute [[Actions]] when specific events occur.
 - `creraces:permanent_effect`: Applies a mob effect while conditions are met.
   - `effect`: (String) Mob effect ID.
   - `amplifier`: ([[Scaling]])
+  - `duration`: (Integer) Optional. Duration in ticks to apply the effect. Default: `60` (3 seconds).
   - `ambient` / `visible`: (Boolean)
   - `condition`: ([[Conditions]])
 - `creraces:continuous_effect`: Applies an effect while a condition is met, draining resources.

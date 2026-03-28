@@ -56,6 +56,10 @@ Control how quickly resources recover or drain over time.
 These are non-attribute values resolved directly from the entity state:
 - `creraces:health`: Resolves to the entity's current health.
 - `creraces:max_health`: Resolves to the entity's maximum health.
+- `twilight_lib:mining_penalty`: (TwilightLib) Controls whether the player is subject to underwater and flight mining speed penalties. 
+  - **Value <= 0.0**: Penalties are removed (Fast mining).
+  - **Value > 0.0**: Penalties are applied (Slow mining).
+  - Standard for aquatic and flying races.
 
 ---
 

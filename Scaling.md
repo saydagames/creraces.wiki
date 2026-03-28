@@ -96,4 +96,24 @@ Pull numeric values from the player's persistent customization choices.
 - `custom:<key>`: Replaces with the value stored in the customization key (parsed as a Double).
 
 ---
+
+## Pro-Tip: Recursive State-Based Scaling
+
+If you want a race's size to change only when an ability is active, you can use a **dynamic scale** in your `race.json`. 
+
+By referencing the ability's `state:` and using a **base** of 1.0 with a **factor** of `-0.6`, you can shrink a Kitsune to a height of 0.4 whenever their `fox_form` state is `1.0`.
+
+```json
+"creraces:scale": {
+  "hitbox_height": {
+    "base": 1.0,
+    "scales_with": "state:fox_form",
+    "factor": -0.6
+  }
+}
+```
+
+This ensures that the engine's periodic refreshes correctly maintain the size as long as the state is active.
+
+---
 *For logic tests using these values, see [[Conditions]].*

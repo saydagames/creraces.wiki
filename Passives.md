@@ -27,7 +27,6 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
   - Example: `["minecraft:poison", "minecraft:wither"]`
 
 ### Vision & Perception
-- `creraces:night_vision`: (Boolean) Grants permanent Night Vision.
 - `creraces:water_vision`: (Boolean) Grants permanent Water Breathing vision (clearer water).
 - `creraces:lava_vision`: (Boolean) Grants clearer vision while submerged in lava.
 
@@ -35,9 +34,9 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
 - `creraces:can_fly`: (Boolean) Enables vanilla-style creative flight.
   - > [!TIP]
   - > For advanced flight with resource costs or "soggy wings" mechanics, use the modular `creraces:flight` trait instead.
-- `creraces:liquid_speed_multiplier`: ([[Scaling]]) Multiplier for movement speed while in liquids. Default: `1.0`.
-- `creraces:unaffected_by_water`: (Boolean) Removes the movement and mining speed penalties while underwater.
-- `creraces:unaffected_by_lava`: (Boolean) Removes the movement penalty while in lava.
+- `creraces:liquid_speed_multiplier`: ([[Scaling]]) Multiplier for the **base fluid movement constant** (Vanilla: `0.02f`). Effectively scales the acceleration and swimming speed of the player. Requires the player to be "submerged" without the `unaffected_by_water` flag. Default: `1.0`.
+- `creraces:unaffected_by_water`: (Boolean) Completely bypasses all liquid physics (buoyancy, fluid pushing, swimming animations, and movement slowdown). Allows the player to walk and jump on the seabed as if it were dry land.
+- `creraces:unaffected_by_lava`: (Boolean) Completely bypasses liquid physics for lava. Allows walking through it like air (requires direct damage/fire immunity to survive).
 - `creraces:cannot_sprint`: (Boolean) Prevents the player from sprinting.
 
 ### Health & Regeneration
