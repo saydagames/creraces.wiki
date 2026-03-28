@@ -21,8 +21,10 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:race_equals`: Checks if the player is a specific race.
   - `race`: (String) Single race ID (e.g., `creraces:elf`).
   - `races`: (List) Multiple race IDs. Returns true if the player is any of these.
-- `creraces:morphed` / `creraces:spirit` / `creraces:flying`: Checks binary states.
-  - `value`: (Boolean) Expected state. Default: `true`.
+- `creraces:spirit`: (Boolean) True if the player is in the [[Spirit-Realm]].
+  - `value`: Default: `true`.
+- `creraces:morphed` / `creraces:flying`: Technical state flags for physics/transformation status.
+  - `value`: (Boolean) Default: `true`.
 - `creraces:sneaking` / `creraces:on_ground` / `creraces:is_burning`: Checks movement or status.
   - `value`: (Boolean)
 - `creraces:in_water` / `creraces:exposed_to_rain` / `creraces:in_sunlight`: Environmental status.
@@ -41,7 +43,8 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 ## Resources & Variables
 
 - `creraces:resource_level`: Checks numerical player stats.
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `food`, `saturation`, `health`, `air`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`, `state:<key>`.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `food`, `saturation`, `health`, `air`, `ap`, `ad`, `ah`, `cr`, `gstate`, `custom:<key>`, `state:<key>`.
+  - **gstate values**: `0.0` (Masculine), `1.0` (Feminine).
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
   - `value`: ([[Scaling]])
 - `creraces:state_equals` / `creraces:state`: Checks a persistent state variable.
@@ -57,16 +60,18 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `id` / `state` / `ability`: (String) Ability ID.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `<=`.
   - `value`: ([[Scaling]])
-- `creraces:entity_data`: Checks NBT/persistent data on the entity.
-  - `key`: (String) NBT key. Supports special keys: `minibuild`, `smallBuild`.
-  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
+- `creraces:entity_data`: Checks internal engine data or NBT.
+  - `key`: (String) Registry ID or technical keyword (`spirit`, `tiny`, `minibuild`).
+  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`.
   - `value`: ([[Scaling]])
-  - `use_target`: (Boolean) Check the target entity instead of the player.
+  - `use_target`: (Boolean)
 
 ---
 
 ## World & Environment
 
+- `creraces:is_spirit_moon`: (Boolean) True during the 9th-night convergence.
+  - `value`: Default: `true`.
 - `creraces:biome` / `creraces:dimension`: Location-based checks.
   - `biome` / `tag`: (String) Biome ID or `#tag`.
   - `value`: (String) Dimension ID (e.g., `minecraft:the_nether`).
@@ -103,6 +108,14 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:has_entities`: Proximity check for other entities.
   - `radius`: ([[Scaling]])
   - `targets`: See [[Target-Filter]].
+- `creraces:entity_data`: Discrete check for internal engine-state variables or persistent NBT metadata.
+  - `key`: (String) Registry ID for NBT or technical keyword for identity passives:
+    - `spirit` / `is_spirit`: Returns `1.0` if the entity is physiologically a spirit.
+    - `tiny` / `is_tiny`: Returns `1.0` if the entity is physiologically sub-standard size.
+    - `minibuild` / `smallBuild`: Returns `1.0` if the player is in small-build mode.
+  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`.
+  - `value`: ([[Scaling]])
+  - `use_target`: (Boolean)
 
 ---
 

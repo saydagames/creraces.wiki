@@ -69,3 +69,6 @@ When referencing attributes in JSON, the engine follows these rules:
 - **Full IDs**: Use `namespace:path` (e.g., `minecraft:generic.luck`).
 - **Defaulting**: If no namespace is provided, the engine assumes `minecraft:`.
 
+---
+*For attribute-based math, see [[Scaling]].*
+

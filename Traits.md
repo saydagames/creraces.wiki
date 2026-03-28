@@ -1,14 +1,14 @@
 # Traits
 
-Traits are modular components that provide specific behaviors to a race. Unlike [[Passives]], which are simple binary flags, Traits are objects with configurable parameters.
+Traits are state-driven behavioral modules that provide discrete logic to a race. Unlike [[Passives]], which are primitive physiological/environmental flags, Traits are objects with recursive parameter resolution and lifecycle hooks.
 
 > [!NOTE]
 > Traits follow the global [[Engine Formatting Standards|Home]].
 
 ---
 
-## Action Triggers
-These traits execute [[Actions]] when specific events occur.
+## Event-Driven Hooks
+These traits execute [[Actions]] upon specific discrete engine events.
 
 - `creraces:on_tick`: Executes [[Actions]] repeatedly based on an interval.
   - `interval`: ([[Scaling]]) Ticks between activations. Default: `20`.
@@ -37,7 +37,8 @@ These traits execute [[Actions]] when specific events occur.
 
 ---
 
-## Persistent Logic
+## Stateful Modifiers & Continuous Resolution
+Logic modules that maintain persistent state or provide continuous value modification while prerequisites are met.
 
 - `creraces:permanent_effect`: Applies a mob effect while conditions are met.
   - `effect`: (String) Mob effect ID.
@@ -83,7 +84,8 @@ These traits execute [[Actions]] when specific events occur.
 
 ---
 
-## Interaction Rules
+## Contextual Interaction Overrides
+Modules that intercept and modify standard player-world interaction vectors.
 
 - `creraces:block_interaction` / `creraces:block_place`: Triggers actions when interacting with or placing a specific block.
   - `block`: (String) ID or `#tag`.
@@ -109,3 +111,6 @@ These traits execute [[Actions]] when specific events occur.
   - `addon_id`: (String)
   - `tint`: (String) Optional Hex color.
   - `condition`: ([[Conditions]])
+
+---
+*Explore the full catalog of [[Actions]] and [[Conditions]].*

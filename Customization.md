@@ -105,4 +105,7 @@ Define default values for customizations that vary by race. This object is defin
 ```
 When a player selects `creraces:spring_fairy`, the engine automatically sets their `fairy_color` to `#FF99FF` unless they have already manually customized it.
 
+---
+*For logic filters using these values, see [[Conditions]].*
+
 

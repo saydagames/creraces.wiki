@@ -37,4 +37,7 @@ Custom damage types are referenced by their registry ID in the `creraces:damage`
   "amount": { "base": 5.0, "scales_with": "creraces:ap" },
   "damage_type": "creraces:boiling"
 }
+
+---
+*For damage-related logic, see [[Actions]].*
 ```

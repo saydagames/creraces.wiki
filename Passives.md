@@ -96,3 +96,6 @@ When defining lists (e.g., `immune_to_damage`), the engine automatically standar
   - `sweet`: Desserts and sweets (`#forge:sweets`, `#farmersdelight:desserts`, etc.).
   - `dairy`: Milk and dairy products (`#forge:dairy`, etc.).
   - `seafood` / `fishes`: All fish and seafood tags (`#minecraft:fishes`, `#forge:raw_fishes`, etc.).
+
+---
+*For triggered logic, see [[Traits]] and [[Abilities]].*

@@ -51,3 +51,6 @@ If the `targets` key is missing, the engine uses **Context-Aware Defaults** to b
 > [!NOTE]
 > Allied status is determined by the `RaceTeamManager`. Generally, vanilla teams and specific race-based alliances are respected.
 
+---
+*For where these filters are used, see [[Actions]] and [[Traits]].*
+

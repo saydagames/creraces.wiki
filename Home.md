@@ -29,6 +29,10 @@ Any root-level key that is **unprefixed** is automatically treated as a **Catego
 - [[Damage-Types]]: How to add custom damage, tags, and source tracking.
 - [[Abilities]]: Active ability slot system and keybinds.
 
+### Dimensional Architecture
+- [[Spirit-Realm]]: State-driven dimensional overlays and Temporal Synchronization.
+- [[World-States]]: Global celestial events (Spirit Moon, Lunar Cycles).
+
 ---
 
 ### Guides

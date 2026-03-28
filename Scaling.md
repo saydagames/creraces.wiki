@@ -1,11 +1,12 @@
 # Scaling Values
 
-The Scaling system allows numeric parameters (damage, duration, radius, etc.) to dynamically change based on player or target attributes.
+The Scaling system allows numeric parameters (damage, duration, etc.) to change dynamically based on player stats, resources, or world conditions.
 
 ## Basic Formula
 
-The engine calculates the final value using the following logic:
-`Final Value = Base + (Stat_1 * Factor_1) + (Stat_2 * Factor_2) + ...`
+The engine resolves the final scalar using a **linear summation model**:
+`V_final = Base + (PrimaryStat * Factor) + Σ (Stat_i * Factor_i)`
+where each `Stat_i` is a resolved attribute or internal state variable.
 
 > [!NOTE]
 > Scaling Values follow the global [[Engine Formatting Standards|Home]] standards.
@@ -14,7 +15,7 @@ The engine calculates the final value using the following logic:
 
 ## JSON Formats
 
-Scaling values can be defined in three ways depending on the complexity required:
+Scaling scalars are defined via three distinct resolution patterns:
 
 ### 1. Constant (Double)
 A fixed, non-scaling value.
@@ -29,7 +30,7 @@ Directly inherits the value of a specific stat (equivalent to a base of 0 and fa
 ```
 
 ### 3. Scaling Object
-The most powerful format, allowing for multiple sources, math, and bounds.
+The primary object for multi-source scaling and clamping.
 ```json
 "damage": {
   "base": 5.0,
@@ -63,9 +64,8 @@ The most powerful format, allowing for multiple sources, math, and bounds.
 
 ---
 
-### Stat Keys & Prefixes
-
-The engine supports several categories of stats. If a key doesn't have a prefix, it defaults to a vanilla Attribute ID (e.g., `generic.luck`).
+### Inferred Attribute Mapping & Nomenclature Prefixes
+The engine supports several categories of state-resolution. Unprefixed keys default to standard `minecraft:attribute` registry lookups.
 
 ### RPG Attributes
 These keys resolve to specialized attributes from the CreRaces engine.
