@@ -60,6 +60,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `id` / `state` / `ability`: (String) Ability ID.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `<=`.
   - `value`: ([[Scaling]])
+- `creraces:attribute_modifier`: Provides attribute bonuses while conditions are met. See **[[Attributes#attribute-modifiers]]** for full parameter details.
 - `creraces:entity_data`: Checks internal engine data or NBT.
   - `key`: (String) Registry ID or technical keyword (`spirit`, `tiny`, `minibuild`).
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`.
@@ -125,6 +126,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `item` / `tag`: (String) Item ID or `#tag`.
   - `slot`: (String) `head`, `chest`, `legs`, `feet`, `any`. (Armor only).
   - `use_target`: (Boolean) Check target player instead. (Holding item only).
+- `creraces:attribute_modifier`: Manages attribute modifiers. See **[[Attributes#attribute-modifiers]]** for full parameter details.
 - `creraces:item_interaction`: Returns `true` if the player is holding the specified item in either hand.
   - `item`: (String) ID.
 - `creraces:is_smeltable`: Returns `true` if the item in the player's main hand can be smelted.

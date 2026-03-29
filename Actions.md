@@ -100,9 +100,12 @@ Every action supports these optional parameters:
   - `radius`: ([[Scaling]]) AoE radius.
   - `targets`: Default: `["enemies", "self"]` (if radius 0), else `["enemies"]`. See [[Target-Filter]].
   - `increment_amplifier`: (Boolean) If true, adds the new amplifier to the existing one.
-- `creraces:attribute_modifier`: Explicitly manages attribute modifiers.
+- `creraces:attribute_modifier`: Manages attribute modifiers.
   - `method`: (String) `ADD` (default) or `REMOVE`.
   - `id`: (String) Unique identifier for the modifier.
+  - `condition`: ([[Conditions]]) Optional. Check before adding. If `managed: true`, it becomes a **Continuous Lifecycle Check** and will auto-purge the modifier if it fails.
+  - `managed`: (Boolean) Optional. If `true`, the modifier stays in the background to periodically re-evaluate its [[Scaling]] value (keeping it in sync with variables).
+  - `interval`: (Int) Optional. Ticks between sync/lifecycle checks. Default: `20`.
   - **Other Parameters**: Same as [[Traits]], including `attribute`, `value`, and `operation`.
 - `creraces:dash`: Mobility boost.
   - `power`: ([[Scaling]]) Strength of the dash. Default: `1.0`.

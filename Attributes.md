@@ -70,5 +70,16 @@ When referencing attributes in JSON, the engine follows these rules:
 - **Defaulting**: If no namespace is provided, the engine assumes `minecraft:`.
 
 ---
+## Attribute Modifiers
+Used in both [[Actions]] and [[Traits]] to modify player stats.
+
+- `attribute`: (String) Registry ID (e.g. `minecraft:generic.luck`) or alias (e.g. `hp`, `ad`, `speed`, `ap`, `crit`, `luck`, `armor`).
+- `value`: ([[Scaling]]) Amount to modify.
+- `operation`: `ADDITION`, `MULTIPLY_BASE`, `MULTIPLY_TOTAL`.
+- `managed`: (Boolean) Optional. If `true`, the modifier periodically re-syncs its [[Scaling]] value every `interval`.
+- `condition`: ([[Conditions]]) Optional. If `managed` is true, this is a **Lifecycle Check** (it auto-purges if false). If `managed` is false, it's a **Gate** (checked only once on application).
+- `interval`: (Int) Optional. Ticks between sync/lifecycle checks. Default: `20`.
+
+---
 *For attribute-based math, see [[Scaling]].*
 
