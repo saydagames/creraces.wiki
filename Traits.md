@@ -55,13 +55,7 @@ Logic modules that maintain persistent state or provide continuous value modific
   - `exhaustion_cooldown`: (String) Cooldown ID to trigger on resource depletion.
   - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
   - `on_fail`: (List) Actions to execute if resources run out or condition fails.
-- `creraces:attribute_modifier`: Provides attribute bonuses. (See also: [[Actions]]).
-  - `attribute`: (String) Registry ID or alias.
-  - `value`: ([[Scaling]]) Amount to modify.
-  - `operation`: `ADDITION`, `MULTIPLY_BASE`, `MULTIPLY_TOTAL`.
-  - `condition`: ([[Conditions]]) Optional. If `managed: true` is set, this becomes a **Continuous Lifecycle Check**.
-  - `managed`: (Boolean) Optional. If `true`, the trait becomes a **Managed Modifier**, periodically re-syncing its [[Scaling]] value every `interval`.
-  - `interval`: (Int) Optional. Ticks between sync checks. Default: `20`.
+- `creraces:attribute_modifier`: Provides attribute bonuses. See **[[Attributes#attribute-modifiers]]** for full parameter details.
 - `creraces:flight`: Allows player flight with resource consumption.
   - `resource`: (String) Default: `NONE`. Resource type to drain.
   - `drain_rate`: ([[Scaling]]) Default: `0`. Amount to drain per tick.
