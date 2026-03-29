@@ -100,6 +100,10 @@ Every action supports these optional parameters:
   - `radius`: ([[Scaling]]) AoE radius.
   - `targets`: Default: `["enemies", "self"]` (if radius 0), else `["enemies"]`. See [[Target-Filter]].
   - `increment_amplifier`: (Boolean) If true, adds the new amplifier to the existing one.
+- `creraces:attribute_modifier`: Explicitly manages attribute modifiers.
+  - `method`: (String) `ADD` (default) or `REMOVE`.
+  - `id`: (String) Unique identifier for the modifier.
+  - **Other Parameters**: Same as [[Traits#creracesattribute_modifier]], including `attribute`, `value`, and `operation`.
 - `creraces:dash`: Mobility boost.
   - `power`: ([[Scaling]]) Strength of the dash. Default: `1.0`.
   - `direction`: (String) `forward`, `backward`, `look`, `up`, `down`. Default: `forward`.

@@ -55,9 +55,9 @@ Logic modules that maintain persistent state or provide continuous value modific
   - `exhaustion_cooldown`: (String) Cooldown ID to trigger on resource depletion.
   - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
   - `on_fail`: (List) Actions to execute if resources run out or condition fails.
-- `creraces:attribute_modifier`: Provides attribute bonuses.
-  - `attribute`: (String) Registry ID (e.g., `minecraft:generic.max_health` or `creraces:max_mana`).
-  - `amount`: ([[Scaling]])
+- `creraces:attribute_modifier`: Provides attribute bonuses. See also: [[Actions#creracesattribute_modifier|Action version]].
+  - `attribute`: (String) Registry ID (e.g., `minecraft:generic.max_health` or `creraces:max_mana`) or alias (`hp`, `ad`, `speed`, `ap`, `luck`, `armor`).
+  - `value`: ([[Scaling]]) Amount to modify.
   - `operation`: `ADDITION`, `MULTIPLY_BASE`, `MULTIPLY_TOTAL`.
   - `condition`: ([[Conditions]])
 - `creraces:flight`: Allows player flight with resource consumption.
