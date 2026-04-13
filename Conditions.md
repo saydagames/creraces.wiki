@@ -60,12 +60,28 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `id` / `state` / `ability`: (String) Ability ID.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `<=`.
   - `value`: ([[Scaling]])
+- `creraces:ability_level`: Checks the current level of an ability.
+  - `ability`: (String) Ability ID or `self`. Default: `self`.
+  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
+  - `value`: ([[Scaling]])
+- `creraces:modulo`: Checks the remainder of a state variable. Excellent for parity checks (even/odd).
+  - `state` / `id` / `ability`: (String) State ID.
+  - `divisor`: ([[Scaling]]) The number to divide by. Default: `2.0`.
+  - `remainder`: ([[Scaling]]) The expected remainder. Default: `0.0`.
+- `creraces:scaling_compare`: Compares any two dynamic values. Highly flexible for checking limits or comparing states.
+  - `first`: ([[Scaling]]) The first value to compare.
+  - `second`: ([[Scaling]]) The second value to compare.
+  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`, `%`. Default: `==`.
 - `creraces:attribute_modifier`: Provides attribute bonuses while conditions are met. See **[[Attributes#attribute-modifiers]]** for full parameter details.
 - `creraces:entity_data`: Checks internal engine data or NBT.
-  - `key`: (String) Registry ID or technical keyword (`spirit`, `tiny`, `minibuild`).
-  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`.
   - `value`: ([[Scaling]])
   - `use_target`: (Boolean)
+- `creraces:block_data`: Checks NBT data on a BlockEntity.
+  - `key`: (String) NBT key. Use `owner` to check if the player matches the stored UUID.
+  - `value`: ([[Scaling]]) Value to compare against.
+  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `==`.
+  - `offset_x/y/z`: ([[Scaling]]) Position offset.
+  - `use_interact_pos`: (Boolean) Base offset on `interact_pos`. Default: `true`.
 
 ---
 
@@ -83,15 +99,15 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:is_block`: Checks for a specific block at an offset.
   - `block`: (String) ID or `#tag`.
   - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]])
-  - `use_interaction_pos`: (Boolean) Base offset on right-clicked block. Default: `true`.
+  - `use_interact_pos`: (Boolean) Base offset on right-clicked block. Default: `true`.
   - `absolute`: (Boolean) If true, uses offsets as absolute world coordinates. Default: `false`.
-  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
 - `creraces:is_position`: Checks if the interaction/player position is at exact coordinates.
   - `x` / `y` / `z`: ([[Scaling]]) Target block coordinates.
-  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
 - `creraces:can_place_block`: Returns `true` if a block can be placed at a specific offset from the player.
   - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Offset from the player's position. Defaults to `0.0`.
-  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
 
 ---
 

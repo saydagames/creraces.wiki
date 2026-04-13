@@ -82,8 +82,12 @@ These keys resolve to specialized attributes from the CreRaces engine.
 
 ### Dynamic Resources (`var:`)
 Resolves to the player's current internal resource levels.
-- `var:mana`, `var:energy`, `var:grit`, `var:rage`, `var:karma`, `var:soul`, `var:coins`.
+- `var:mana`, `var:energy`, `var:grit`, `var:rage`, `var:karma`, `var:soul`, `var:coins`, `var:passive_cd`.
+- `var:pos_x`, `var:pos_y`, `var:pos_z`: Universal block coordinates (Equivalent to `set_state`'s `BLOCK_X/Y/Z` modes).
+- `var:player_x`, `var:player_y`, `var:player_z`: Universal player coordinates (Equivalent to `set_state`'s `POS_X/Y/Z` modes).
+- `var:target_x`, `var:target_y`, `var:target_z`: Universal target coordinates (Equivalent to `set_state`'s `TARGET_X/Y/Z` modes).
 - `var:gstate`: Returns the numeric index of the player's current cosmetic gender state.
+- `var:level`: Returns the level (1-5) of the currently executing ability or the ability in the provided slot context.
 
 ### Persistent States (`state:`)
 Reference the numeric value of an ability's or race's persistent state variable (Doubles).
@@ -94,6 +98,22 @@ Reference the numeric value of an ability's or race's persistent state variable 
 ### Customization Variables (`custom:`)
 Pull numeric values from the player's persistent customization choices.
 - `custom:<key>`: Replaces with the value stored in the customization key (parsed as a Double).
+
+### Configuration Values (`config:`)
+Directly reads a value from the server's global configuration (`CreRacesConfig`).
+- `config:<FIELD_NAME>`: Replaces with the numeric or boolean value of the configuration field.
+- **Reference**: See **[[Global Configuration]]** for a full list of available fields like `MAX_RAT_TUNNELS`.
+
+### Status Effects (`effect()`)
+Fetches metadata about a specific status effect currently active on the entity.
+- **Syntax**: `effect(id, property)`
+- **Properties**:
+  - `duration`: Remaining ticks of the effect (e.g., `240.0`).
+  - `amplifier`: The raw internal amplifier value (e.g., `0.0` for Level I, `1.0` for Level II).
+  - `visible`: Returns `1.0` if particles are shown, `0.0` if hidden.
+  - `ambient`: Returns `1.0` if the effect is from an ambient source (like a beacon).
+- **Example**: `effect(minecraft:weakness, duration)` returns the ticks remaining for Weakness.
+- **Namespace**: If no colon is provided, it defaults to `minecraft:`. Example: `effect(poison, level)` -> `effect(minecraft:poison, level)`.
 
 ---
 

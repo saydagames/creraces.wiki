@@ -1,6 +1,6 @@
 # Actions
 
-Actions are the "verbs" of the engine—they perform changes to the world, the player, or entities. They are primarily used inside [[Traits]] components like `on_tick` or `on_hurt`.
+Actions are the "verbs" of the engine, they perform changes to the world, the player, or entities. They are primarily used inside [[Traits]] components like `on_tick` or `on_hurt`.
 
 > [!NOTE]
 > Actions follow the global [[Engine Formatting Standards|Home]] and all actions that use **(Scaling)** values support the `state:self` pattern. When used within an ability, `state:self` will resolve to that specific ability's persistent state variables.
@@ -16,7 +16,7 @@ Every action supports these optional parameters:
 ## Logic & Timing
 
 - `creraces:delay`: Delays execution of child actions.
-  - `ticks`: ([[Scaling]]) Amount of time to wait.
+  - `ticks`: ([[Scaling]]) Amount of time to wait. Subject to `DELAY_ACTION_MAX_TICKS` config.
   - `actions`: (List) [[Actions]] to execute after the delay.
 - `creraces:conditional`: Executes different actions based on a condition.
   - `condition`: ([[Conditions]]) The test to perform.
@@ -49,18 +49,17 @@ Every action supports these optional parameters:
 
 - `creraces:spawn_particles`: Spawns visual effects.
   - `particle`: (String) Particle ID.
-  - `count`: ([[Scaling]])
-  - `dx/dy/dz`: ([[Scaling]]) Velocity or offset.
+  - `count`: ([[Scaling]]) Particles spawned at each location. Default: `1`.
+  - `dx/dy/dz`: ([[Scaling]]) Velocity or spread/offset.
   - `spread`: ([[Scaling]]) Fallback for dx/dy/dz if not specified.
   - `speed`: ([[Scaling]])
   - `spin`: ([[Scaling]]) Global rotation speed.
+  - `shape`: (String) Optional geometric layout: `circle`, `disc`, `sphere`, or `helix`.
+  - `points`: ([[Scaling]]) Number of locations in the shape. Defaults to `count` value if omitted (in which case `count` is treated as `1`).
+  - `radius`: ([[Scaling]]) (for shapes).
+  - `axis`: (String) `X`, `Y`, or `Z`. Default: `Y` (for circle/disc).
+  - `height` / `rotations`: ([[Scaling]]) (for helix).
   - `targets`: (List) Defaults to `["enemies", "self"]`. See [[Target-Filter]].
-  - `pattern`: (Object) Optional geometric layout:
-    - `type`: `circle`, `sphere`, or `helix`.
-    - `radius`: ([[Scaling]])
-    - `count`: ([[Scaling]]) Points in the pattern.
-    - `axis`: (String) `X`, `Y`, or `Z` (for circle).
-    - `height` / `rotations`: ([[Scaling]]) (for helix).
 - `creraces:play_sound`: Audio playback at entity location.
   - `sound`: (String) Sound ID.
   - `volume` / `pitch`: ([[Scaling]]) Default: `1.0`.
@@ -70,8 +69,8 @@ Every action supports these optional parameters:
   - `source`: (String) Registry ID (e.g., `player`, `ambient`).
 - `creraces:beam`: Visual line effect between player and targets.
   - `duration`: ([[Scaling]]) Ticks.
-  - `length`: ([[Scaling]]) Max distance. (Subject to `BEAM_MAX_LENGTH` config).
-  - `radius`: ([[Scaling]]) Width of the beam.
+  - `length`: ([[Scaling]]) Max distance. Subject to `BEAM_MAX_LENGTH` config. Default: `16.0`.
+  - `radius`: ([[Scaling]]) Width of the beam. Subject to `AOE_MAX_RADIUS` config. Default: `0.25`.
   - `drain_rate`: ([[Scaling]]) Amount to subtract from resource per tick.
   - `color`: (List) RGBA values as floats (e.g., `[1.0, 0.0, 0.0, 1.0]` for red).
   - `sync_interval`: (Int) Ticks between client syncs. Default: `2`.
@@ -159,17 +158,38 @@ Every action supports these optional parameters:
 - `creraces:smelt_item`: Instantly smelts the item in the player's main hand based on vanilla furnace recipes.
 - `creraces:place_block` / `creraces:break_blocks`: Block modification.
   - `block`: (String) ID (for place).
-  - `radius`: ([[Scaling]]) Area of effect (for break). Max: `10`.
+  - `radius`: ([[Scaling]]) Area of effect. Subject to `BREAK_BLOCKS_MAX_RADIUS` config. Default: `1.0`.
   - `drop_items`: (Boolean) Whether broken blocks drop as items. Default: `true`.
-  - `offset_x/y/z`: ([[Scaling]])
-  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
+  - `particle`: (String) Particle ID to spawn. Supports **Particle ID** or **Block ID** (e.g., `minecraft:dirt`) to automatically use that block's break particles.
+  - `particle_count`: (Integer) Number of particles. Default: `10`.
+  - `sound`: (String) Optional. Sound ID to play on placement.
   - `overwrite`: (Boolean) If true, replaces existing blocks. Default: `false`.
   - `use_target` / `use_target_block`: (Boolean) Position source. Default: `false`.
-- `creraces:remove_block`: Silent block removal (no particles/sounds).
+  - `data`: (List) Optional. List of NBT modifications for `place_block`:
+    - `key`: (String) NBT key. Use `owner` (value `1`) to store the player's UUID.
+    - `value`: ([[Scaling]]) Value to set. Stored as `Int` if whole, else `Double`.
+    - `mode`: (String) `SET`, `ADD`, `REMOVE`, `MULTIPLY`, `SET_LEAST`, `SET_MOST`. Default: `SET`.
+- `creraces:interact_block`: Simulates a right-click interaction on a block.
+  - `offset_x/y/z`: ([[Scaling]]) Position offset.
+  - `use_interact_pos`: (Boolean) Base offset on `interact_pos`. Default: `true`.
+- `creraces:remove_block`: Removes a block at the specified location.
   - `x/y/z`: ([[Scaling]]) Relative offset.
   - `use_target`: (Boolean) Offset from target instead of player.
   - `use_target_block`: (Boolean) Offset from `interact_pos` (e.g., block right-click).
-  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `round`.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
+  - `particle`: (String) Optional. Particle ID to spawn on removal.
+  - `particle_count`: ([[Scaling]]) Optional. Number of particles to spawn. Default: `10`.
+  - `sound`: (String) Optional. Sound ID to play on removal.
+  - `bypass`: (Boolean) If true, overrides the `REMOVE_BLOCK_HARDNESS_LIMIT` config restrictions and allows removing indestructible blocks (Bedrock). Default: `false`.
+- `creraces:update_block`: Modifies an existing block's state or NBT data.
+  - `block`: (String) Optional. If set, changes the block type at the target location.
+  - `absolute`: (Boolean) Whether offsets are absolute world coordinates. Default: `false`.
+  - `offset_x/y/z`: ([[Scaling]]) Coordinate offsets.
+  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
+  - `load_chunk`: (Boolean) If true, ensures the chunk is loaded before updating. Default: `true`.
+  - `data`: (List) Optional. List of NBT modifications (same as `place_block`. Supports `owner` key).
+  - `state`: (Object) Optional. Key-value pairs of block state properties to update (e.g., `{ "lit": "true" }`).
 - `creraces:enchant`: Modifies enchantments on an item. Supports dynamic enchantment IDs (e.g., `custom:<key>`).
   - `enchantment`: (String) Enchantment ID or customization variable.
   - `level`: ([[Scaling]]) Target enchantment level.
@@ -197,9 +217,9 @@ Every action supports these optional parameters:
   - `offset_y`: ([[Scaling]]) Vertical adjustment.
   - `pool`: (List) Weighted list of objects: `{ "entity": "id", "weight": 10 }`.
   - `tame`: (Boolean) Tames the entity to the player (for `summon_entity`).
-  - `mark_as_servant`: (Boolean) Persistent attribution to player (for `mass_summon`). Default: `true`.
+  - `mark_as_servant`: (Boolean) Persistent attribution to player. Default: `false`.
 - `creraces:aoe`: Executes nested actions on nearby entities.
-  - `radius`: ([[Scaling]]) Default: `5.0`. Max: `100.0`.
+  - `radius`: ([[Scaling]]) Search radius. Subject to `AOE_MAX_RADIUS` config. Default: `5.0`.
   - `targets`: Default: `["enemies"]`. See [[Target-Filter]].
   - `required_effect` / `not_effect`: (String) Filter by mob effect.
   - `fail_if_empty`: (Boolean) If true, action returns `false` if no targets were hit.
@@ -235,18 +255,18 @@ Every action supports these optional parameters:
 - `creraces:message`: Sends chat or hotbar notifications.
   - `text`: (String) Supports `&` color codes or translation keys.
   - `actionbar`: (Boolean) If true, shows above hotbar instead of in chat.
+  - `value`: ([[Scaling]]) Optional. Evaluates a value to inject into the text using `%s` or `%d`.
 - `creraces:open_gui`: Opens a container or special menu.
   - `gui`: (String) `inventory`, `crafting`, `enderchest`, `chest`, `barrel`, `anvil`, `furnace`, `smoker`, `blast_furnace`, `loom`, `cartography`, `grindstone`, `stonecutter`, `mirror`, `skill_wheel`, `race_selection`.
   - `radius`: ([[Scaling]]) Scan radius for block-based GUIs. Default: `4.0`.
 - `creraces:modify_entity_data`: Modifies persistent NBT data on an entity.
-  - `key`: (String) Data key.
+  - `key`: (String) Data key. Subject to `ENTITY_DATA_KEY_MAX_LENGTH` config.
   - `value`: ([[Scaling]])
   - `operation`: `SET`, `ADD`, `REMOVE`, `MULTIPLY`.
   - `use_target`: (Boolean) If true, modifies target instead of player.
 - `creraces:set_customization`: Modifies customization variables.
   - `key`: (String) Variable ID.
   - `value`: (String) Value to set.
-  - `mode`: (String) `STATIC`, `POS_X/Y/Z`, `BLOCK_X/Y/Z`, `TARGET_X/Y/Z`, `TARGET_BLOCK_X/Y/Z`, `REMOVE`.
   - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Coordinate offsets for position modes.
 - `creraces:toggle_minibuild`: Toggles the player's "small build" visual mode.
 - `creraces:display_resource`: Forces a UI refresh of the player's primary resource. (Mainly internal).
