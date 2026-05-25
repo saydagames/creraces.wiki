@@ -29,8 +29,8 @@ Fine-tune the baseline power and physical scale of your race.
 - `creraces:state`: (Enum) Development status: `"FINISHED"`, `"NEW"`, `"UNFINISHED"`, or `"EXPERIMENTAL"`. This determines the UI overlay icon in selection screens. Leave empty for state `"FINISHED"` by default.
 
 ### Advanced Behaviors
-- **`creraces:passives`**: A block of hardcoded behavioral flags (e.g., night vision, sun damage, water breathing). See the full catalog in the **[[Passives]]** documentation.
-- **Special Identity Flags**: Fields like `is_spirit` or `is_tiny` determine core physical behaviors. These are documented in the **[[Races#special-identity-flags]]** reference.
+- **Passive flags** such as `creraces:burns_in_sunlight`, `creraces:can_breathe_underwater`, and `creraces:no_hunger` are defined at the **root level** of the race JSON — there is no wrapper key. See the full catalog in the **[[Passives]]** documentation.
+- **Special Identity Flags**: Fields like `creraces:is_spirit`, `creraces:is_tiny`, `creraces:is_aquatic`, and `creraces:is_undead` determine core physical behaviors. See the **[[Races#special-identity-flags]]** reference.
 
 ---
 

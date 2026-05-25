@@ -32,8 +32,6 @@ These traits execute [[Actions]] upon specific discrete engine events.
 - `creraces:on_ability_use`: Triggered when the player activates any ability.
   - `actions`: (List)
   - `condition`: ([[Conditions]])
-- `creraces:on_death`: Triggers when the player dies.
-- `creraces:on_respawn`: Triggers when the player respawns.
 
 ---
 
@@ -104,8 +102,10 @@ Modules that intercept and modify standard player-world interaction vectors.
 ## Cosmetics & Misc
 
 - `creraces:addon`: Attaches a visual model from Twilight Lib.
-  - `addon_id`: (String)
-  - `tint`: (String) Optional Hex color.
+  - `addon_id`: (String) The addon ID to attach.
+  - `tint`: (String) Optional hex color override.
+  - `permanent`: (Boolean) If `true`, the addon is not shown or toggleable in the Mirror GUI. Default: `false`.
+  - `config`: (String) Config gate group. `"race_addons"` (default) requires `RACE_ADDONS_ENABLED`; `"lore_addons"` additionally requires `LORE_ADDONS_ENABLED`.
   - `condition`: ([[Conditions]])
 
 ---

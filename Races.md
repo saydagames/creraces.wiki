@@ -28,9 +28,10 @@ Races are defined via JSON files in `data/creraces/races/`. They serve as the ce
 - `creraces:state`: Development status: `"FINISHED"`, `"NEW"`, `"UNFINISHED"`, or `"EXPERIMENTAL"`.
 
 ### Special Identity Flags
-- `creraces:is_spirit`: (Boolean) Enables Spirit Realm interactions.
+- `creraces:is_spirit`: (Boolean) Enables Spirit Realm interactions and Torii Gate usage.
 - `creraces:is_tiny`: (Boolean) Adjusts hitbox and camera height for small races.
-- `creraces:stacks_affect_resource`: (Boolean) Whether the Stacks system influences the resource bar.
+- `creraces:is_aquatic`: (Boolean) Tags the player as aquatic (MobType.WATER). Grants Impaling vulnerability and enables aquatic-only traits.
+- `creraces:is_undead`: (Boolean) Tags the player as undead (MobType.UNDEAD). Grants Smite vulnerability, inverted healing/harming potions, and Poison/Regeneration immunity.
 
 ---
 
@@ -45,6 +46,13 @@ For a step-by-step guide on building a race from scratch, see the **[[Creating-Y
 ### UI & Documentation
 - `creraces:splash_x/y/w/h` / `creraces:name_tex_x/y/w/h`: Selection screen dimensions.
 - `creraces:wiki_page` / `creraces:remote_description` / `creraces:remote_passive`: Wiki integration.
+
+### Dimensional spawn
+Used by race selection, default respawn, and [[Scaling|race:respawn_*]] in actions such as `creraces:teleport`.
+- `creraces:selection_dimension`: (String) Dimension ID to send the player to when this race is first selected.
+- `creraces:selection_pos`: (Object) `{ "x", "y", "z" }` coordinates for race selection teleport.
+- `creraces:respawn_dimension`: (String) Dimension ID for default respawn when no bed/anchor is set.
+- `creraces:respawn_pos`: (Object) `{ "x", "y", "z" }` default respawn position in that dimension.
 
 ### Mechanics & Traits
 - `creraces:passives`: Environmental behavioral flags. See [[Passives]].

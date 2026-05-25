@@ -46,8 +46,8 @@ These settings prevent abilities from causing excessive world damage or server l
 - **Description**: Caps the maximum wait time for `creraces:delay` actions to prevent extremely long-running background tasks.
 
 ### `ENTITY_DATA_KEY_MAX_LENGTH`
-- **Default**: `-1` (Unrestricted)
-- **Description**: Caps the string length of NBT keys used in entity data modification.
+- **Default**: `64`
+- **Description**: Caps the string length of NBT keys used in entity data modification. Set to `-1` to disable.
 
 ### Scaling Integration
 Configuration fields can be read dynamically by the engine using the `config:` prefix. See **[[Scaling Values#configuration-values-config]]** for usage details.
@@ -56,6 +56,293 @@ Configuration fields can be read dynamically by the engine using the `config:` p
 
 ## Gameplay Tuning
 
+### `GIVE_ITEM_MAX_COUNT`
+- **Default**: `-1` (Unrestricted)
+- **Description**: Caps the maximum stack count for the `creraces:give_item` action.
+
+### `MASS_SUMMON_MAX_COUNT`
+- **Default**: `-1` (Unrestricted)
+- **Description**: Caps the maximum number of entities summoned in a single mass-summon action.
+
+---
+
+## Gameplay Tuning
+
 ### `ABILITY_HASTE_CAP`
 - **Default**: `40.0`
 - **Description**: The maximum percentage reduction for ability cooldowns. 40.0 = 40% reduction.
+
+### `FORCED_SELECTION`
+- **Default**: `true`
+- **Description**: If `true`, players who have not chosen a race are shown the race selection screen on login.
+
+### `RITUAL_MODE`
+- **Default**: `2`
+- **Description**: Controls the race-change ritual mechanic. `0` = disabled, `1` = simplified, `2` = full ritual required.
+
+### `DOUBLE_JUMP_COOLDOWN_TICKS`
+- **Default**: `10`
+- **Description**: Ticks a player must wait after using a double jump before they can use it again.
+
+### `RACIAL_AD_MULTIPLIER`
+- **Default**: `0.002`
+- **Description**: Multiplier applied to the race's base AD stat when computing attack damage contributions.
+
+### `RESOURCE_DECAY_GRACE_PERIOD`
+- **Default**: `400` (ticks)
+- **Description**: Ticks after joining before resource decay begins, preventing punishing early-login drain.
+
+### `COIN_DROP_ENABLED`
+- **Default**: `true`
+- **Description**: Whether currency (Penny) drops are enabled on entity death.
+
+### `MAX_SOUL`
+- **Default**: `9.0`
+- **Description**: Maximum value of the Soul resource type.
+
+---
+
+## Resource Defaults
+
+Default maximum values for each resource pool:
+
+| Config Key | Default | Resource |
+| :--- | :--- | :--- |
+| `DEFAULT_MAX_MANA` | `500.0` | Mana |
+| `DEFAULT_MAX_ENERGY` | `200.0` | Energy |
+| `DEFAULT_MAX_RAGE` | `100.0` | Rage |
+| `DEFAULT_MAX_GRIT` | `100.0` | Grit |
+
+---
+
+## Passive System
+
+### `PASSIVE_EXECUTION_INTERVAL`
+- **Default**: `20` (ticks)
+- **Description**: How often passive traits run their tick logic.
+
+### `PASSIVE_EFFECT_BUFFER_TICKS`
+- **Default**: `20`
+- **Description**: How far ahead passive effects are pre-applied to prevent flickering.
+
+### `PASSIVE_DEFAULT_MAX_FOOD`
+- **Default**: `20`
+- **Description**: Default food cap used by `creraces:fixed_hunger` and related passives.
+
+### `PASSIVE_DEFAULT_MAX_SATURATION`
+- **Default**: `20.0`
+- **Description**: Default saturation cap used by hunger passives.
+
+---
+
+## Sunlight System
+
+### `SUNLIGHT_EQUIPMENT_BREAK_CHANCE`
+- **Default**: `0.01` (1%)
+- **Description**: Per-tick probability that a sun-exposed helmet loses durability for races with `creraces:burns_in_sunlight`.
+
+### `SUNLIGHT_BURN_SECONDS`
+- **Default**: `5`
+- **Description**: Duration in seconds of the fire applied each burn interval.
+
+---
+
+## Social & Teams
+
+### `RACE_SOCIAL_DEFENSE_RANGE`
+- **Default**: `16.0`
+- **Description**: Radius in blocks within which social allies defend the player.
+
+### `NETWORK_TEAM_NAME_MAX_LEN`
+- **Default**: `16`
+- **Description**: Maximum character length for team names.
+
+### `TEAM_MAX_SIZE`
+- **Default**: `16`
+- **Description**: Maximum number of players per team. `-1` for unlimited.
+
+---
+
+## MiniBuild (Micro Blocks)
+
+Controls Tiny-race micro-block placement and crafting.
+
+| Config Key | Default | Description |
+| :--- | :--- | :--- |
+| `MINI_BUILD_ENABLED` | `true` | Master toggle for micro-block building. |
+| `MINIBUILD_REQUIRES_LEARNED` | `true` | Players must learn the ability before building. |
+| `MINI_FURNACE_ENABLED` | `true` | Enables micro-furnace functionality. |
+| `MINI_PLACE_WHITELIST_ENABLED` | `true` | Enforces the block placement whitelist. |
+| `MINI_CRAFTING_DISTANCE_SQR` | `64.0` | Squared block distance from micro-crafting table. |
+| `MINI_PLACEMENT_SPAM_THRESHOLD_MS` | `50` ms | Minimum time between consecutive placements. |
+| `MINI_BLOCK_REACH_MARGIN` | `1.5` | Extra reach margin for tiny players. |
+| `MINI_BLOCK_WATER_RESISTANT` | `true` | Micro-blocks are not destroyed by water flow. |
+| `MICRO_BLOCK_LIGHT_PER_TORCH` | `5` | Light level emitted per micro-torch. |
+| `MICRO_BLOCK_MAX_LIGHT` | `15` | Maximum light level a micro-light source can emit. |
+| `MINI_MODEL_CACHE_SIZE` | `128` | Max cached micro-block model entries. |
+| `MINI_DUMMY_CACHE_SIZE` | `32` | Max cached micro-block dummy entries. |
+
+---
+
+## Pocket Dimension
+
+Controls the Dryad pocket dimension system.
+
+| Config Key | Default | Description |
+| :--- | :--- | :--- |
+| `ACTION_DEFAULT_POCKET_DIM` | `"creraces:pocket"` | Dimension ID used for pocket entries. |
+| `ACTION_DEFAULT_POCKET_STRUCTURE` | `"creraces:dryad_box_1"` | Default structure placed for new pockets. |
+| `ACTION_DEFAULT_POCKET_SPAWN_X_OFFSET` | `6.5` | X spawn offset inside the pocket structure. |
+| `ACTION_DEFAULT_POCKET_SPAWN_Y_OFFSET` | `2.0` | Y spawn offset inside the pocket structure. |
+| `ACTION_DEFAULT_POCKET_SPAWN_Z_OFFSET` | `6.5` | Z spawn offset inside the pocket structure. |
+| `POCKET_DIM_SPACING` | `1000.0` | Horizontal distance between pocket plots. |
+| `POCKET_DIM_Y` | `100.0` | Y-level where pocket structures are placed. |
+| `POCKET_BOUNDARY` | `450.0` | Boundary radius around each pocket plot. |
+| `POCKET_EXPANSION_LIMIT` | `8` | Max number of expansion slots. |
+| `POCKET_EXPANSION_COST` | `200.0` | Resource cost per expansion. |
+| `POCKET_INVITE_MAX` | `-1` | Max invited players. `-1` for unlimited. |
+
+---
+
+## Entity Stats
+
+Fine-tune the stats for mod-specific entities.
+
+### Feather Entity
+| Config Key | Default |
+| :--- | :--- |
+| `ENTITY_FEATHER_DAMAGE` | `2.0` |
+| `ENTITY_FEATHER_GRAVITY` | `0.05` |
+
+### Poison Emitter
+| Config Key | Default |
+| :--- | :--- |
+| `ENTITY_POISON_EMITTER_HEALTH` | `16.0` |
+| `ENTITY_POISON_EMITTER_ARMOR` | `16.0` |
+| `ENTITY_POISON_EMITTER_FOLLOW_RANGE` | `16.0` |
+| `ENTITY_POISON_EMITTER_KNOCKBACK_RES` | `1.0` |
+| `ENTITY_POISON_EMITTER_MOBILE_MAX_HEALTH` | `16.0` |
+| `ENTITY_POISON_EMITTER_MOBILE_MOVEMENT_SPEED` | `0.35` |
+| `ENTITY_POISON_EMITTER_RADIUS` | `5.5` |
+| `ENTITY_POISON_EMITTER_LIFETIME_TICKS` | `2400` (2 min) |
+
+### Tornado
+| Config Key | Default |
+| :--- | :--- |
+| `ENTITY_TORNADO_HEALTH` | `20.0` |
+| `ENTITY_TORNADO_ARMOR` | `5.0` |
+| `ENTITY_TORNADO_ATTACK_DAMAGE` | `3.0` |
+| `ENTITY_TORNADO_FLYING_SPEED` | `0.1` |
+| `ENTITY_TORNADO_MOVEMENT_SPEED` | `0.3` |
+| `ENTITY_TORNADO_LIFETIME_TICKS` | `2400` (2 min) |
+| `ENTITY_TORNADO_RADIUS` | `2.5` |
+| `ENTITY_TORNADO_DIZZINESS_DURATION` | `60` ticks |
+| `ENTITY_TORNADO_PULL_FORCE` | `0.05` |
+| `ENTITY_TORNADO_FOLLOW_RANGE` | `16.0` |
+
+### Troll Pillar
+| Config Key | Default |
+| :--- | :--- |
+| `ENTITY_TROLL_PILLAR_MAX_HEALTH` | `40.0` |
+| `ENTITY_TROLL_PILLAR_ARMOR` | `10.0` |
+| `ENTITY_TROLL_PILLAR_FOLLOW_RANGE` | `16.0` |
+| `ENTITY_TROLL_PILLAR_KNOCKBACK_RES` | `1.0` |
+| `ENTITY_TROLL_PILLAR_CURSE_RADIUS` | `5.0` |
+| `ENTITY_TROLL_PILLAR_PULSE_INTERVAL` | `20` ticks |
+| `ENTITY_TROLL_PILLAR_CURSE_DURATION` | `100` ticks |
+| `ENTITY_TROLL_PILLAR_LIFETIME_TICKS` | `600` ticks |
+
+### Remains (Undead Corpse)
+| Config Key | Default |
+| :--- | :--- |
+| `REMAINS_HEALTH` | `10.0` |
+| `REMAINS_DECAY_TIME` | `1200` ticks (1 min) |
+
+---
+
+## Potion Effect Scaling
+
+Per-tick damage scaling for custom DoT effects:
+
+| Config Key | Default | Effect |
+| :--- | :--- | :--- |
+| `RAT_VENOM_SCALING` | `0.05` | Damage per tick per AP point for Rat Venom. |
+| `BOILING_SCALING` | `≈0.01667` (5/300) | Damage per tick for Boiling. |
+| `BLEEDING_SCALING` | `≈0.01` (3/300) | Damage per tick for Bleeding. |
+
+---
+
+## Visual & UI
+
+### `VISUAL_SYNC_DISTANCE`
+- **Default**: `64`
+- **Description**: Block radius within which cosmetic addons are synced to other players.
+
+### `SAG_WINGS`
+- **Default**: `true`
+- **Description**: Whether wings sag/droop when the player is not flying.
+
+### `GSTATE_ENABLED`
+- **Default**: `true`
+- **Description**: Master toggle for the gender-state (gstate) system.
+
+### `RACE_ADDONS_ENABLED`
+- **Default**: `true`
+- **Description**: Master toggle for race cosmetic addons (body parts, etc.).
+
+### `LORE_ADDONS_ENABLED`
+- **Default**: `true`
+- **Description**: Enables lore-style addons (e.g., detailed body parts). Requires `RACE_ADDONS_ENABLED`.
+
+### `RACE_OVERLAYS_ENABLED`
+- **Default**: `true`
+- **Description**: Enables HUD overlay rendering for race states.
+
+### `RACE_OVERLAY_OFFSET_X` / `RACE_OVERLAY_OFFSET_Y`
+- **Default**: `0`
+- **Description**: Pixel offset for the race HUD overlay position.
+
+### `ENGINE_POPUPS_ENABLED`
+- **Default**: `true`
+- **Description**: Enables engine-driven pop-up notifications (e.g., level-up, state change).
+
+---
+
+## Spirit System
+
+### `SPIRIT_SPAWN_CHECK_RADIUS`
+- **Default**: `16`
+- **Description**: Block radius used when checking for nearby spirits during Spirit Realm spawning.
+
+---
+
+## Remote Documentation
+
+Controls the in-game wiki documentation fetcher.
+
+| Config Key | Default | Description |
+| :--- | :--- | :--- |
+| `WIKI_BASE_URL` | `"https://creraces.wiki.gg"` | Base URL for wiki pages. |
+| `WIKI_API_BASE` | `"https://creraces.wiki.gg"` | Base URL for wiki API requests. |
+| `WIKI_PAGE_PATH` | `"wiki"` | URL path segment for wiki pages. |
+| `WIKI_ABILITY_NAMESPACE` | `"Ability"` | Namespace prefix for ability wiki pages. |
+| `DOC_CACHE_DIR` | `"creraces/cache"` | Directory (relative to config folder) for cached wiki docs. |
+| `DOC_CACHE_FILENAME` | `"wiki_docs.json"` | Filename for the doc cache. |
+| `DOC_FETCH_TIMEOUT_SECONDS` | `10` | HTTP timeout for wiki fetches. |
+| `DISABLE_REMOTE_DOCS` | `false` | Set `true` to fully disable remote documentation fetching. |
+
+---
+
+## Customization
+
+### `CUSTOMIZATION_VALUE_MAX_LENGTH`
+- **Default**: `128`
+- **Description**: Maximum character length for customization variable values.
+
+---
+
+## Developer
+
+### `DEVELOPER_RESOURCE_PATH`
+- **Default**: `""` (disabled)
+- **Description**: If set, the engine loads race and ability JSONs from this local filesystem path instead of datapacks. For development only.

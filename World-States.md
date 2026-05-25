@@ -18,6 +18,7 @@ World states provide a reliable way to trigger events that should happen for eve
 The **Spirit Moon** is a recurring celestial event used primarily by Spirit races. It occurs every **9th Night** of the world's life.
 
 - **Occurrence**: Every 9th night (Night of Day 9, 18, 27, etc.).
+- **Night Window**: Ticks `12500` (Dusk) through `23500` (Sunrise) within that day.
 - **Condition**: Use `creraces:is_spirit_moon` to check for this state.
 
 ### JSON Example

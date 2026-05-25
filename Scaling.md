@@ -99,6 +99,11 @@ Reference the numeric value of an ability's or race's persistent state variable 
 Pull numeric values from the player's persistent customization choices.
 - `custom:<key>`: Replaces with the value stored in the customization key (parsed as a Double).
 
+### Race Metadata (`race:`)
+Reads numeric fields from the player's **active race** JSON (resolved via `RaceRegistry`). Returns `0.0` if the race or field is missing.
+- `race:respawn_x` / `race:respawn_y` / `race:respawn_z`: Components of `creraces:respawn_pos` on the active race. See [[Races#dimensional-spawn]].
+- **Usage**: Commonly paired with `creraces:teleport` coordinates (e.g. `"x": "race:respawn_x"`). Dimension is still set via the action's `dimension` string.
+
 ### Configuration Values (`config:`)
 Directly reads a value from the server's global configuration (`CreRacesConfig`).
 - `config:<FIELD_NAME>`: Replaces with the numeric or boolean value of the configuration field.
