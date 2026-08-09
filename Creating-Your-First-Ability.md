@@ -45,27 +45,101 @@ The `creraces:actions` list is where you define what actually happens when the a
 ---
 
 ## Example: Kitsune Foxfire
-This active ability spawns a projectile if the player is not in direct sunlight.
+This active ability toggles a Foxfire state. On activation it jumps the player upward, emits soul fire particles, and plays a fox sound. Deactivation plays a lower-pitched sound. No cooldown or cost — it's a free toggle.
 
 ```json
 {
   "creraces:name": "ability.creraces.foxfire.name",
   "creraces:description": "ability.creraces.foxfire.description",
   "creraces:type": "ACTIVE",
-  "creraces:icon": "twilight:textures/items/fox_fire.png",
-  "creraces:cooldown": 100,
-  "creraces:cost": 10,
-  "creraces:race": "creraces:kitsune",
-  "creraces:condition": {
-    "type": "creraces:in_sunlight",
-    "value": false
-  },
+  "creraces:icon": "minecraft:textures/item/blaze_powder.png",
+  "creraces:cooldown": 0,
+  "creraces:cost": 0,
+  "creraces:persistent": false,
+  "creraces:race": ["creraces:kitsune"],
   "creraces:actions": [
     {
-      "type": "creraces:spawn_projectile",
-      "projectile": "twilight:foxfire"
+      "type": "creraces:toggle_state",
+      "state": "foxfire",
+      "on_value": 2,
+      "off_value": 0,
+      "on_enable": [
+        {
+          "type": "creraces:play_sound",
+          "sound": "minecraft:entity.fox.ambient",
+          "volume": 1.0,
+          "pitch": 1.2
+        },
+        {
+          "type": "creraces:spawn_particles",
+          "particle": "minecraft:soul_fire_flame",
+          "count": 20,
+          "speed": 0.1,
+          "dx": 0.5,
+          "dy": 0.5,
+          "dz": 0.5
+        },
+        {
+          "type": "creraces:dash",
+          "power": { "base": 0.4 },
+          "direction": "up"
+        }
+      ],
+      "on_disable": [
+        {
+          "type": "creraces:play_sound",
+          "sound": "minecraft:entity.fox.ambient",
+          "volume": 1.0,
+          "pitch": 0.8
+        }
+      ]
     }
-  ]
+  ],
+  "creraces:wiki_page": "Ability:Foxfire"
+}
+```
+
+### Per-Action: `chance`
+
+Any action object may include an optional `chance` field. When present, the engine rolls a random number each execution; if the roll fails the action is skipped and treated as successful (the chain continues and no cost or cooldown is withheld).
+
+| Field | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `chance` | [[Scaling\|ScalingValue]] | `1.0` | Probability (0.0–1.0) the action fires. `0.5` fires roughly half the time. |
+
+```json
+{
+  "type": "creraces:apply_effect",
+  "effect": "minecraft:poison",
+  "duration": 60,
+  "chance": 0.5
+}
+```
+
+### Overlay Bars
+
+Any action can render an extra resource bar on the player's HUD by including `"show_bar": true` in its JSON object. The engine scans the entire action hierarchy automatically — no top-level ability field is required. Two action types support this feature:
+
+| Action Type | Required Extra Fields | Bar Source |
+| :--- | :--- | :--- |
+| `creraces:set_cooldown` | _(none beyond the normal `id` and `value`)_ | Tracks the cooldown stored under `id`; the `value` field becomes the bar maximum. |
+| `creraces:modify_resource` / `creraces:modify_value` | `bar_max` (Integer) | Tracks the resource or state stored under `resource`; `bar_max` becomes the bar maximum. |
+
+Optional companion fields (valid on both types):
+
+| Field | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `bar_color` | String or Integer | `0xFFAAAAAA` | ARGB color as a hex string (`"#RRGGBB"` or `"0xAARRGGBB"`) or a raw integer. |
+| `name` | String | ID path | Label displayed next to the bar in the HUD. |
+
+```json
+{
+  "type": "creraces:set_cooldown",
+  "id": "creraces:my_charge",
+  "value": 200,
+  "show_bar": true,
+  "bar_color": "#FF6600",
+  "name": "Charge"
 }
 ```
 

@@ -74,3 +74,37 @@ Custom damage types are referenced by their registry ID in the `creraces:damage`
 ---
 *For damage-related logic, see [[Actions]].*
 ```
+
+---
+
+## Race-Level Damage Immunity
+
+A race can declare hard immunities in the top-level `creraces:immune_to_damage` array. The engine zeroes the incoming damage **before** any trait `modifyDamageTaken` callbacks run, so it cannot be overridden by trait scaling.
+
+```json
+"creraces:immune_to_damage": [
+  "minecraft:fall",
+  "creraces:ratvenom"
+]
+```
+
+Each entry is matched against both the full namespaced registry ID (`minecraft:fall`) and the bare path segment (`fall`), so either form is accepted. This field lives at the **root level** of the race JSON alongside `creraces:name`, `creraces:traits`, etc.
+
+---
+
+### `creraces:damage` — Full Field Reference
+
+The example above shows the minimum fields. All supported fields:
+
+| Field | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `damage_type` | string | `"minecraft:player_attack"` | Registry ID of the damage type. Must include a namespace (`:`); values without a namespace fall back to `minecraft:player_attack`. |
+| `amount` | ScalingValue | `1.0` | Damage dealt. |
+| `knockback` | ScalingValue | *(omit to skip)* | Knockback strength applied to the target after damage. Omit entirely to skip the knockback call. |
+| `disable_knockback` | boolean | `false` | Suppresses all knockback on the target, including any inherent to the damage source, by restoring pre-hit velocity. |
+| `source` | string | `"self"` | Entity attributed as both the causing and direct entity on the `DamageSource`. `"self"` = the caster, `"target"` = the victim, any other value = no entity. Affects source-attribution for AP/AD scaling of periodic effects. |
+| `fire_duration` | ScalingValue | `0.0` | Seconds to ignite the target. Applied before damage regardless of the `amount` value. |
+| `heal_amount` | ScalingValue | *(omit to skip)* | Health restored to the caster after damage resolves. |
+| `stack_effect` | string | *(omit)* | Registry ID of a mob effect whose amplifier drives bonus damage. Requires `damage_per_stack`. |
+| `damage_per_stack` | ScalingValue | *(omit)* | Bonus damage added per `(amplifier + 1)` level of `stack_effect` on the target. |
+| `targets` | TargetFilter | `"enemies"` | Filter controlling which entities may be damaged. See [[Target-Filter]]. |

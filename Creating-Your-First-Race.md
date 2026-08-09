@@ -88,3 +88,59 @@ The Kitsune is a classic example of a resource-heavy race with custom traits.
 
 > [!TIP]
 > Use the [[Traits]] documentation to explore more components you can add to your race.
+
+---
+
+## 5. Appearance Textures
+
+Set the actual texture assets displayed in the selection and race-browser screens. All values are ResourceLocations in `namespace:path` form.
+
+- `creraces:icon`: (String) Small icon shown in compact race lists. Default: `minecraft:textures/item/barrier.png`.
+- `creraces:portrait`: (String) Full portrait rendered in the race detail panel. Default: `creraces:textures/screens/race.png`.
+- `creraces:splash`: (String) Large splash art displayed behind the race card. Default: `creraces:textures/screens/unknown_splash.png`.
+- `creraces:name_texture`: (String, optional) Stylized name image overlay rendered over the race title. Omit to fall back to the built-in text renderer.
+- `creraces:bg_texture`: (String) Background texture for the selection screen while this race is highlighted. Default: `creraces:textures/screens/selection_bg.png`.
+
+---
+
+## 6. Ordering, Metadata & Visibility
+
+- `creraces:description`: (String) Translation key for a long-form lore description shown in the race browser.
+- `creraces:index`: (Number) Sort position in the race selection screen; lower values appear first. Default: `MAX_VALUE` (appended last).
+- `creraces:difficulty`: (Integer) UI difficulty rating displayed on the selection card. Default: `0`.
+- `creraces:selectable`: (Boolean) Whether this race appears in the player selection screen. Set to `false` for template or programmatically-assigned races that should not be player-choosable. Default: `true`.
+
+---
+
+## 7. Spawn & Respawn Behavior
+
+Teleport a player to a specific location when they choose this race, or define a custom default respawn point used when no bed or respawn anchor is active.
+
+- `creraces:selection_dimension`: (String, optional) Dimension ResourceLocation (`namespace:path`) to teleport the player to upon race selection.
+- `creraces:selection_pos`: (Object `{"x": …, "y": …, "z": …}`, optional) World coordinates to teleport to on race selection. Pair with `creraces:selection_dimension`.
+- `creraces:respawn_dimension`: (String, optional) Dimension used as the default respawn point when no bed or anchor is set. Falls back to world spawn when omitted.
+- `creraces:respawn_pos`: (Object `{"x": …, "y": …, "z": …}`, optional) Fixed default respawn coordinates. Only applied when present.
+
+---
+
+## 8. Explicit Trait Array
+
+In addition to the free-form category-array syntax used in the Kitsune example (`"kitsune_traits": [...]`), traits can be declared under the reserved key `creraces:traits`. Both forms are collected and merged — category arrays are processed first, then `creraces:traits` entries are appended.
+
+```json
+{
+  "creraces:name": "race.creraces.example.name",
+  "creraces:traits": [
+    {
+      "id": "example_health",
+      "type": "creraces:attribute_modifier",
+      "attribute": "minecraft:generic.max_health",
+      "value": { "base": 10.0 },
+      "operation": "addition"
+    }
+  ]
+}
+```
+
+> [!NOTE]
+> Use `creraces:traits` when you want traits to be clearly separated from custom category groups, or when writing a race that has no category-specific grouping at all.

@@ -346,3 +346,72 @@ Controls the in-game wiki documentation fetcher.
 ### `DEVELOPER_RESOURCE_PATH`
 - **Default**: `""` (disabled)
 - **Description**: If set, the engine loads race and ability JSONs from this local filesystem path instead of datapacks. For development only.
+
+---
+
+## MiniBuild — Additional Keys
+
+These rows belong in the **MiniBuild (Micro Blocks)** table above.
+
+| Config Key | Default | Description |
+| :--- | :--- | :--- |
+| `MINI_BUILD_DIMENSION_BLACKLIST` | `["creraces:fairy_realm"]` | List of dimension IDs where micro-block building is disabled. |
+| `MINI_CAMPFIRE_ENABLED` | `true` | Enables micro-campfire functionality. |
+| `MINI_BREWING_STAND_ENABLED` | `true` | Enables micro-brewing-stand functionality. |
+
+---
+
+## Fairy Realm
+
+Controls the Fairy Realm dimension boundary.
+
+| Config Key | Default | Description |
+| :--- | :--- | :--- |
+| `FAIRY_REALM_BORDER_SIZE` | `1000` | World-border size (in blocks) of the Fairy Realm dimension. |
+
+---
+
+## Social & Teams — Additional Keys
+
+This entry belongs in the **Social & Teams** section above.
+
+### `TEAM_REQUIRE_SAME_RACE`
+- **Default**: `false`
+- **Description**: If `true`, all members of a team must belong to the same race.
+
+---
+
+## HUD Layout
+
+Fine-grained pixel positions and layout options for the race HUD. These values are editable in-game via the HUD Editor and are saved back to the config automatically.
+
+| Config Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `HUD_ANCHOR_X` | Integer | `-12` | X pixel offset of the HUD anchor point from the screen edge. |
+| `HUD_ANCHOR_Y` | Integer | `-9` | Y pixel offset of the HUD anchor point from the screen edge. |
+| `HUD_PORTRAIT_X` | Integer | `14` | X offset of the race portrait within the HUD anchor. |
+| `HUD_PORTRAIT_Y` | Integer | `13` | Y offset of the race portrait within the HUD anchor. |
+| `HUD_ABILITIES_X` | Integer | `54` | X offset of the ability slot row/column within the HUD anchor. |
+| `HUD_ABILITIES_Y` | Integer | `17` | Y offset of the ability slot row/column within the HUD anchor. |
+| `HUD_BARS_X` | Integer | `16` | X offset of the resource-bar stack within the HUD anchor. |
+| `HUD_BARS_Y` | Integer | `62` | Y offset of the resource-bar stack within the HUD anchor. |
+| `BAR_LABEL_MODE` | String | `"name_value"` | Controls what text appears on resource bars. Options: `"name_value"`, `"name"`, `"value"`, `"none"`. |
+| `BAR_SHOW_SECONDS` | Boolean | `true` | When `true`, cooldown bars display the remaining time in seconds. |
+| `HUD_BARS_GROW_UP` | Boolean | `false` | When `true`, additional resource bars stack upward instead of downward. |
+| `HUD_ABILITIES_VERTICAL` | Boolean | `false` | When `true`, ability slots are arranged in a vertical column. |
+| `HUD_SLOT_LABEL_SIDE` | String | `"below"` | Side of the ability slot where the keybind label is rendered. Options: `"below"`, `"above"`, `"left"`, `"right"`. |
+| `HUD_SCALE` | Double | `1.0` | Uniform scale multiplier applied to the entire race HUD. |
+
+---
+
+## Territory
+
+Controls the chunk-based territory claiming system.
+
+| Config Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `TERRITORY_DEFAULT_CLAIM_RADIUS` | Integer | `1` | Chunk radius claimed around the target chunk when a player claims territory (1 = a 3x3 area). |
+| `TERRITORY_MAX_NODES_PER_PLAYER` | Integer | `-1` | Maximum number of territory nodes a single player may own. `-1` for unlimited. |
+| `TERRITORY_INTER_RACE_BLOCKING` | Boolean | `true` | When `true`, players cannot claim chunks already owned by a member of a different race. |
+| `TERRITORY_MAP_CLAIM_MAX_DISTANCE` | Integer | `256` | Maximum chunk-distance from the player when claiming via the territory map. `-1` disables the check. |
+| `TERRITORY_CLAIM_COST_PER_CHUNK` | Integer | `200` | Coin cost deducted per chunk when claiming territory through the map. `0` = free. |

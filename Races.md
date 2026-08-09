@@ -60,6 +60,14 @@ Used by race selection, default respawn, and [[Scaling|race:respawn_*]] in actio
 - `creraces:customization`: Mirror GUI definitions. See [[Customization]].
 - `creraces:race_defaults`: Sub-race specific customization defaults.
 
+- `creraces:traits`: (Array) Inline [[Traits]] attached to this race. Appended across the parent chain.
+- Trait categories: Any top-level key without a `:` is a named trait category (e.g. `"passive"`). Appended across the parent chain. See [[Traits]].
+
+- `creraces:enable_territory`: (Boolean) Enables the clan territory system for this race. When `false` (default), any `creraces:claim_territory` action will silently do nothing. Set to `true` for races that use chunk claiming mechanics.
+- `creraces:territory_valid_biomes`: (List) Biome IDs or `#tag`s this race may claim. Empty = any biome. Used by `creraces:claim_territory` and `creraces:in_habitable_biome`.
+- `creraces:territory_biome_preview`: (Boolean) If `true`, the territory map highlights chunks by biome validity. Default: `false`.
+- `creraces:faction_group`: (String) Shared faction identifier across related races. All races with the same group string are treated as one faction with a single elected leader. Claim, unclaim, and diplomacy actions are leader-only. Inherited by child races via `creraces:parent_race`.
+
 ---
 
 View the available trait components in the [[Traits]] documentation.

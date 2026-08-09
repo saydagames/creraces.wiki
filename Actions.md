@@ -23,8 +23,8 @@ Every action supports these optional parameters:
   - `if_true`: (List) [[Actions]] to execute if successful.
   - `if_false`: (List) [[Actions]] to execute if failed.
 - `creraces:cancel`: Aborts the current action pipeline. If used in an ability, returning `false` suppresses resource costs and cooldowns.
-- `creraces:set_cooldown`: Manually sets the cooldown for an ability.
-  - `ability`: (String) Ability ID (e.g., `creraces:smackdown`).
+- `creraces:set_cooldown`: Sets the cooldown for an ability or state.
+  - `id` / `state`: (String) Ability or state ID (e.g., `creraces:smackdown`). Defaults namespace to `creraces:` if unqualified.
   - `value`: ([[Scaling]]) Duration in ticks. Default: `100`.
 - `creraces:clear_cooldowns`: Instantly resets all of the player's ability cooldowns.
 - `creraces:toggle_state` / `creraces:set_state`: Modifies persistent variable states (often used for abilities).
@@ -37,11 +37,14 @@ Every action supports these optional parameters:
   - `on_enable` / `on_disable`: (List) Actions executed during state transitions in `toggle_state`.
 - `creraces:bind`: Forcefully binds an ability to a slot.
   - `slot`: (String) `a1`, `a2`, `a3`, `a4`, `a5`.
-  - `ability`: (String) The ability ID to bind.
+  - `id`: (String) The ability ID to bind.
   - `save_to`: (String) Optional customization key to save the *previous* ability ID in.
 - `creraces:unbind`: Clears an ability from a slot or restores a previously saved one.
   - `slot`: (String) `a1`, `a2`, `a3`, `a4`, `a5`.
   - `restore_from`: (String) Optional customization key to restore the ability ID from.
+- `creraces:set_flag`: Sets a boolean identity flag on the player.
+  - `flag`: (String) Flag to set: `isInSpiritRealm` (or `inspiritrealm`), `isSmallBuild` (or `minibuild`).
+  - `value`: (Boolean) Target state. Default: `false`.
 
 ---
 
@@ -49,6 +52,8 @@ Every action supports these optional parameters:
 
 - `creraces:spawn_particles`: Spawns visual effects.
   - `particle`: (String) Particle ID.
+  - `block`: (String) Block ID (e.g., `minecraft:dirt`). Required when `particle` is `minecraft:block` or `minecraft:falling_dust`.
+  - `item`: (String) Item ID (e.g., `minecraft:diamond`). Required when `particle` is `minecraft:item`.
   - `count`: ([[Scaling]]) Particles spawned at each location. Default: `1`.
   - `dx/dy/dz`: ([[Scaling]]) Velocity or spread/offset.
   - `spread`: ([[Scaling]]) Fallback for dx/dy/dz if not specified.
@@ -75,6 +80,7 @@ Every action supports these optional parameters:
   - `color`: (List) RGBA values as floats (e.g., `[1.0, 0.0, 0.0, 1.0]` for red).
   - `sync_interval`: (Int) Ticks between client syncs. Default: `2`.
   - `actions`: (List) Actions to perform on entities hit by the beam.
+  - `targets`: Default: `["enemies"]`. See [[Target-Filter]].
 - `creraces:tether`: Creates a persistent visual link.
   - `duration`: ([[Scaling]]) Ticks.
   - `distance`: ([[Scaling]]) Max length before breaking.
@@ -83,6 +89,7 @@ Every action supports these optional parameters:
   - `texture`: (String) Resource path.
   - `interval_actions`: (List) Actions performed while tethered.
   - `break_actions` / `complete_actions`: (List) Triggered when tether ends.
+  - `targets`: Default: `["enemies"]`. See [[Target-Filter]].
 - `creraces:item_animation`: Triggers a visual item use animation.
   - `item`: (String) Registry ID of the item to animate.
 
@@ -96,9 +103,11 @@ Every action supports these optional parameters:
   - `duration`: ([[Scaling]]) Ticks. Default: `200`.
   - `amplifier`: ([[Scaling]]) Default: `0`.
   - `ambient` / `visible`: (Boolean) Default: `true`.
+  - `show_icon`: (Boolean) Whether the effect icon appears in the player's inventory HUD. Defaults to the same value as `visible`. Set to `true` while `visible` is `false` to hide particles but keep the icon visible.
   - `radius`: ([[Scaling]]) AoE radius.
   - `targets`: Default: `["enemies", "self"]` (if radius 0), else `["enemies"]`. See [[Target-Filter]].
   - `increment_amplifier`: (Boolean) If true, adds the new amplifier to the existing one.
+  - `use_target`: (Boolean) In single-target mode, removes the effect from the active target instead of the player. Default: `false`.
 - `creraces:attribute_modifier`: Manages attribute modifiers. See **[[Attributes#attribute-modifiers]]** for full parameter details.
 - `creraces:dash`: Mobility boost.
   - `power`: ([[Scaling]]) Strength of the dash. Default: `1.0`.
@@ -127,7 +136,7 @@ Every action supports these optional parameters:
 - `creraces:heal`: Restores health to the **player**.
   - `amount`: ([[Scaling]])
 - `creraces:launch_projectile`: Fires an entity from the player.
-  - `projectile`: (String) `minecraft:arrow`, `creraces:harpy_feather`, or `feather`.
+  - `projectile`: (String) Supported types: `minecraft:arrow`, `minecraft:spectral_arrow`, `minecraft:snowball`, `minecraft:egg`, `minecraft:ender_pearl`, `minecraft:fireball`, `minecraft:small_fireball`, `creraces:harpy_feather`, or `feather`. Any registered entity type that extends `Projectile` also works as a generic fallback.
   - `damage`: ([[Scaling]]) Base damage.
   - `speed`: ([[Scaling]])
   - `inaccuracy`: ([[Scaling]])
@@ -142,12 +151,20 @@ Every action supports these optional parameters:
 
 ## Items & Blocks
 
-- `creraces:modify_resource`: Resource modification.
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `food`, `saturation`, `health`, `air`, `ap`, `ad`, `ah`, `cr`, `custom:<key>`, `state:<key>`.
+- `creraces:modify_value`: Resource and state modification.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `food`, `saturation`, `health`, `air`, `ap`, `ad`, `ah`, `cr`, `passive_cd`, `custom:<key>`, `state:<key>`.
   - `value`: ([[Scaling]])
-  - `operation`: (String) `add`, `set`.
-  - `use_target`: (Boolean) If true, applies to target. Default: `false`.
-  - `fail_if_insufficient`: (Boolean) If true, returns `false` if the resulting resource would be negative. Default: `false`.
+  - `operation`: (String) `set`, `add`, `multiply`. Default: `set`.
+  - `mode`: (String) Coordinate capture mode for state resources: `STATIC`, `POS_X/Y/Z`, `BLOCK_X/Y/Z`, `TARGET_X/Y/Z`, `TARGET_BLOCK_X/Y/Z`. Default: `STATIC`.
+  - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Coordinate offsets for capture modes. Default: `0.0`.
+  - `persistent`: (Boolean) Marks the state value as persistent (survives logout). Default: `false`.
+  - `show_bar`: (Boolean) Displays a HUD bar for `state:<key>` resources. Default: `false`.
+  - `bar_max`: (Integer) Maximum value the bar represents. Required when `show_bar` is `true`.
+  - `name`: (String) Label shown next to the bar. Defaults to the resource key path.
+  - `bar_color`: (String) Hex color for the bar fill (e.g., `#FF4500`). Default: white (untinted).
+  - `use_target`: (Boolean) Applies to target entity for non-state resources. Default: `false`.
+  - `targets`: (List) Target filter applied when `use_target` is `true`. Default: `["enemies", "self"]`. See [[Target-Filter]].
+  - `fail_if_insufficient`: (Boolean) Returns `false` if the result would be negative. Default: `false`.
 - `creraces:give_item` / `creraces:drop_item` / `creraces:consume_item`: Item handling.
   - `item`: (String) Item ID.
   - `amount`: ([[Scaling]])
@@ -155,7 +172,8 @@ Every action supports these optional parameters:
 - `creraces:steal_item`: Inventory theft from target player.
   - `chance`: ([[Scaling]]) Success rate. Default: `0.5`.
   - `slot`: (String) `mainhand`, `offhand`, `random`. Default: `random`.
-- `creraces:smelt_item`: Instantly smelts the item in the player's main hand based on vanilla furnace recipes.
+- `creraces:smelt_item`: Instantly smelts item(s) in the player's main hand based on vanilla furnace recipes.
+  - `amount`: (Integer) Number of items to smelt from the stack. Smelted results go to inventory if the stack is not fully consumed. Default: `1`.
 - `creraces:place_block` / `creraces:break_blocks`: Block modification.
   - `block`: (String) ID (for place).
   - `radius`: ([[Scaling]]) Area of effect. Subject to `BREAK_BLOCKS_MAX_RADIUS` config. Default: `1.0`.
@@ -241,6 +259,14 @@ Every action supports these optional parameters:
   - `cost`: ([[Scaling]]) Resource cost.
   - `limit`: ([[Scaling]]) Max room expansions.
   - `faces`: (Mapping) Defines expansion structures per direction.
+- `creraces:claim_territory`: Attempts to claim the island of chunks around the player as clan territory. Fires result-branch actions based on the outcome. Requires `creraces:enable_territory: true` in the race JSON.
+  - `valid_biomes`: (List) Biome IDs or `#tag`s. The player's current position is validated first; chunks in the island that fall outside the valid biomes are silently excluded rather than blocking the whole claim. Empty = any biome.
+  - `on_success`: (List) [[Actions]] when all chunks in the island were freshly claimed.
+  - `on_partial`: (List) [[Actions]] when some chunks in the island were already owned by the same clan (e.g. the node is being relocated inside existing territory).
+  - `on_invalid_biome`: (List) [[Actions]] if the player's position is not in a `valid_biomes` biome.
+  - `on_enemy_territory`: (List) [[Actions]] if the center chunk is already claimed by a different clan.
+  - `on_inside_own`: (List) [[Actions]] if the player is already inside their own territory (node relocation).
+  - **Note**: When the race uses a `creraces:faction_group`, only the faction leader may trigger a successful claim. Non-leaders receive a chat notification and the action returns `false`.
 - `creraces:sleep`: Forcibly puts the player to sleep without a bed.
   - `set_spawn`: (Boolean) If true, updates the player's respawn point. Default: `false`.
 
@@ -267,6 +293,7 @@ Every action supports these optional parameters:
 - `creraces:set_customization`: Modifies customization variables.
   - `key`: (String) Variable ID.
   - `value`: (String) Value to set.
+  - `mode`: (String) Coordinate capture mode. `STATIC` stores the `value` field as-is. `POS_X/Y/Z` stores the player's exact coordinates (float). `BLOCK_X/Y/Z` stores integer block coordinates. `POS_DIM` stores the player's current dimension ID. `TARGET_X/Y/Z` stores the target entity's coordinates. `TARGET_BLOCK_X/Y/Z` stores the interacted block's coordinates. `TARGET_BLOCK_DIM` stores the interacted block's dimension ID. `REMOVE` deletes the key. Default: `STATIC`.
   - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Coordinate offsets for position modes.
 - `creraces:toggle_minibuild`: Toggles the player's "small build" visual mode.
 - `creraces:display_resource`: Forces a UI refresh of the player's primary resource. (Mainly internal).

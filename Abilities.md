@@ -44,6 +44,37 @@ The `creraces:ability_haste` attribute reduces base cooldown speeds:
 - **Calculation**: `Effective Cooldown = Base Cooldown * (1.0 - (Haste / 100))`
 - **Standard Cap**: 40% reduction (unless configured otherwise via `ABILITY_HASTE_CAP`).
 
+### Ability Slots
+
+`ACTIVE` abilities must be equipped into a named slot before they can be triggered by their keybind. Five slots are available:
+
+| Slot | Color |
+| :--- | :--- |
+| `A1` | Green |
+| `A2` | Red |
+| `A3` | Yellow |
+| `A4` | Blue |
+| `A5` | Orange |
+
+On race selection, the first two abilities listed in `creraces:starting_abilities` (defined in the race JSON) are automatically placed into `A1` and `A2`. Players can re-slot abilities at any time from the Ability Management screen.
+
+### HUD Overlay Bars
+
+Individual action objects inside `creraces:actions` can project a progress bar onto the HUD overlay by adding `"show_bar": true` to the action. No top-level field is required — the engine collects bars by scanning the actions list.
+
+Supported source actions:
+- `creraces:set_cooldown` — tracks the named cooldown by `id`.
+- `creraces:modify_resource` / `creraces:modify_value` — tracks a named persistent state by `resource`.
+
+Inline properties on the action object:
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `show_bar` | Boolean | Enables the HUD overlay bar for this action. |
+| `bar_color` | String / Integer | Hex color (`"#RRGGBB"` or `"0xAARRGGBB"`) or integer ARGB. Default: `0xFFAAAAAA`. |
+| `bar_max` | Integer | Maximum value for the bar. Required when `show_bar` is `true` on `modify_resource`/`modify_value`. |
+| `name` | String | Label shown on the bar. Defaults to the cooldown/resource key path. |
+
 ### Integration
 Abilities support [[Actions]], [[Conditions]], and [Remote Documentation](Creating-Your-First-Ability#5-advanced-remote-documentation) for extensive customization.
 

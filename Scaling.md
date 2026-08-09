@@ -122,6 +122,41 @@ Fetches metadata about a specific status effect currently active on the entity.
 
 ---
 
+## Pehkui Scale Fields (`creraces:scale`)
+
+When a race definition includes a `creraces:scale` block, each sub-field accepts any [[Scaling]] format (constant, stat shortcut, or scaling object). All fields default to `1.0` (no change from vanilla).
+
+```json
+"creraces:scale": {
+  "base": 0.8,
+  "hitbox_width": 0.8,
+  "hitbox_height": 0.8,
+  "eye_height": 0.8,
+  "motion": 1.1
+}
+```
+
+| Field | Pehkui Scale Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `base` | `BASE` | `1.0` | Master multiplier applied on top of all other Pehkui sub-scales. |
+| `width` | `WIDTH` | `1.0` | Visual model width. |
+| `height` | `HEIGHT` | `1.0` | Visual model height. |
+| `hitbox_width` | `HITBOX_WIDTH` | `1.0` | Collision box width. |
+| `hitbox_height` | `HITBOX_HEIGHT` | `1.0` | Collision box height. |
+| `eye_height` | `EYE_HEIGHT` | `1.0` | Camera / eye position height. |
+| `reach` | `REACH` | `1.0` | Block and entity interaction reach. |
+| `mining_speed` | `MINING_SPEED` | `1.0` | Mining speed multiplier. |
+| `motion` | `MOTION` | `1.0` | General movement speed multiplier. |
+| `step_height` | `STEP_HEIGHT` | `1.0` | Maximum step-up height without jumping. |
+| `jump_height` | `JUMP_HEIGHT` | `1.0` | Jump force multiplier. |
+| `knockback` | `KNOCKBACK` | `1.0` | Knockback received/applied multiplier. |
+| `fall_speed` | `FALL_SPEED` | `1.0` | Falling speed multiplier. |
+
+> [!NOTE]
+> `base` is a master multiplier that compounds with all other sub-scales. Setting only `base` is the simplest way to uniformly resize a race. Set individual sub-fields to decouple visual size from hitbox or movement.
+
+---
+
 ## Pro-Tip: Recursive State-Based Scaling
 
 If you want a race's size to change only when an ability is active, you can use a **dynamic scale** in your `race.json`. 

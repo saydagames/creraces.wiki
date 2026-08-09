@@ -23,6 +23,8 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `races`: (List) Multiple race IDs. Returns true if the player is any of these.
 - `creraces:spirit`: (Boolean) True if the player is in the [[Spirit-Realm]].
   - `value`: Default: `true`.
+- `creraces:is_spirit`: True if the player has the `creraces:is_spirit` physiological tag (i.e., is a spirit-type race). Distinct from `creraces:spirit`, which checks realm state.
+  - `value`: (Boolean) Default: `true`.
 - `creraces:morphed` / `creraces:flying`: Technical state flags for physics/transformation status.
   - `value`: (Boolean) Default: `true`.
 - `creraces:sneaking` / `creraces:on_ground` / `creraces:is_burning`: Checks movement or status.
@@ -48,7 +50,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
   - `value`: ([[Scaling]])
 - `creraces:state_equals` / `creraces:state`: Checks a persistent state variable.
-  - `state` / `ability`: (String) State ID or `self`. (Defaults to `creraces:` namespace if none provided).
+  - `state`: (String) State ID or `self`. (Defaults to `creraces:` namespace if none provided).
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `==`.
   - `value`: ([[Scaling]])
 - `creraces:customization_equals`: Checks if a customization variable matches specific values.
@@ -57,15 +59,15 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:has_customization`: Checks if a customization variable is set and non-zero.
   - `id`: (String) Customization ID.
 - `creraces:cooldown`: Checks current ability cooldowns.
-  - `id` / `state` / `ability`: (String) Ability ID.
+  - `id` / `state`: (String) Ability ID.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `<=`.
   - `value`: ([[Scaling]])
 - `creraces:ability_level`: Checks the current level of an ability.
-  - `ability`: (String) Ability ID or `self`. Default: `self`.
+  - `id`: (String) Ability ID or `self`. Default: `self`.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
   - `value`: ([[Scaling]])
 - `creraces:modulo`: Checks the remainder of a state variable. Excellent for parity checks (even/odd).
-  - `state` / `id` / `ability`: (String) State ID.
+  - `state` / `id`: (String) State ID.
   - `divisor`: ([[Scaling]]) The number to divide by. Default: `2.0`.
   - `remainder`: ([[Scaling]]) The expected remainder. Default: `0.0`.
 - `creraces:scaling_compare`: Compares any two dynamic values. Highly flexible for checking limits or comparing states.
@@ -73,6 +75,8 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `second`: ([[Scaling]]) The second value to compare.
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`, `%`. Default: `==`.
 - `creraces:entity_data`: Checks internal engine data or NBT.
+  - `key`: (String) NBT key to read from the entity's persistent data, or an identity keyword (`spirit`, `is_spirit`, `tiny`, `is_tiny`, `minibuild`, `smallBuild`). Required — no default.
+  - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
   - `value`: ([[Scaling]])
   - `use_target`: (Boolean)
 - `creraces:block_data`: Checks NBT data on a BlockEntity.
@@ -95,25 +99,37 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `weather`: (String) `rain`, `thunder`, `clear`.
 - `creraces:time` / `creraces:altitude`: Vertical or temporal checks.
   - `min` / `max`: ([[Scaling]])
+- `creraces:biome_temperature`: Checks the base temperature of the player's current biome (Minecraft scale: ~0.0 cold to ~2.0 hot).
+  - `min` / `max`: ([[Scaling]]) Temperature range. Default: unclamped.
 - `creraces:is_block`: Checks for a specific block at an offset.
   - `block`: (String) ID or `#tag`.
   - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]])
   - `use_interact_pos`: (Boolean) Base offset on right-clicked block. Default: `true`.
   - `absolute`: (Boolean) If true, uses offsets as absolute world coordinates. Default: `false`.
   - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
-- `creraces:is_position`: Checks if the interaction/player position is at exact coordinates.
-  - `x` / `y` / `z`: ([[Scaling]]) Target block coordinates.
-  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
-- `creraces:can_place_block`: Returns `true` if a block can be placed at a specific offset from the player.
-  - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Offset from the player's position. Defaults to `0.0`.
-  - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
+- `creraces:is_position`: Checks if the current position matches specific block coordinates.
+  - `x` / `y` / `z`: ([[Scaling]]) Target coordinates (used as offset when not `absolute`).
+  - `use_target`: (Boolean) Base position on target entity. Default: `false`.
+  - `use_target_block`: (Boolean) Base position on `interact_pos`. Default: `false`.
+  - `absolute`: (Boolean) Treat x/y/z as absolute world coordinates. Default: `true`.
+  - `math`: (String) Rounding mode for player/base position: `round`, `floor`, `ceil`. Default: `floor`.
+- `creraces:can_place_block`: Returns `true` if the target position is air (or replaceable) with no blocking entities.
+  - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Position offset. Default: `0.0`.
+  - `use_target`: (Boolean) Base position on target entity. Default: `false`.
+  - `use_target_block`: (Boolean) Base position on `interact_pos`. Default: `false`.
+  - `absolute`: (Boolean) Treat offsets as absolute world coordinates. Default: `false`.
+  - `math`: (String) Rounding mode for player position: `round`, `floor`, `ceil`. Default: `floor`.
 
 ---
 
 ## Presence & Targets
 
-- `creraces:entity`: Checks the type of the target entity.
-  - `type`: (String) Entity ID (e.g., `minecraft:zombie`).
+- `creraces:entity`: Checks properties of the target (or player if no target is present) entity.
+  - `entity_type`: (String) Entity registry ID to match (e.g., `minecraft:zombie`).
+  - `tag`: (String) Entity type tag to match (e.g., `#minecraft:raiders`).
+  - `category`: (String) MobCategory to match (`monster`, `creature`, `ambient`, `water_creature`, `misc`).
+  - `not_category`: (String) MobCategory to exclude.
+  - `use_target`: (Boolean) If false and no target is present, checks the player. Default: `false`.
 - `creraces:has_effect`: Presence of mob effects.
   - `effect`: (String) Mob effect ID.
   - `amplifier`: ([[Scaling]]) Minimum required level.
@@ -150,6 +166,17 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `operator`: (String) `>=`, `<=`, `>`, `<`, `==`, `!=`. Default: `>=`.
   - `slot`: (String) `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, inventory index, or `any`. Default: `any`.
   - `use_target`: (Boolean) Check target's items instead. Default: `false`.
+
+---
+
+## Territory & Factions
+
+- `creraces:in_habitable_biome`: True if the player's current biome is in the `creraces:territory_valid_biomes` list for their race. Always `true` if the list is empty or territory is not enabled.
+- `creraces:has_faction`: True if the player's race has territory enabled (`creraces:enable_territory: true`).
+- `creraces:has_faction_group`: True if the player's race belongs to a faction group (`creraces:faction_group` is set).
+- `creraces:is_faction_leader`: True if the player is the current elected leader of their faction group. Always `false` for races without a faction group.
+- `creraces:in_claimed_territory`: True if the player's current chunk is claimed territory.
+  - `scope`: (String) `own` (player's own faction), `allied` (own faction or ALLY diplomacy), `any`. Default: `own`.
 
 ---
 *For execution logic, see [[Actions]].*

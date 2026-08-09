@@ -11,11 +11,11 @@ Traits are state-driven behavioral modules that provide discrete logic to a race
 These traits execute [[Actions]] upon specific discrete engine events.
 
 - `creraces:on_tick`: Executes [[Actions]] repeatedly based on an interval.
+  - `name`: (String) Optional stable ID for this trait instance. Used to track `on_fail` state between ticks — recommended when using `on_fail`.
   - `interval`: ([[Scaling]]) Ticks between activations. Default: `20`.
   - `actions`: (List) [[Actions]] to execute.
   - `on_fail`: (List) Optional [[Actions]] to execute once when the condition becomes false.
   - `condition`: ([[Conditions]]) Optional requirement.
-- `creraces:periodic`: Base for periodic traits (Domain, Tether). Usually not used directly in JSON but defines the `interval` behavior.
 - `creraces:on_hit` / `creraces:on_kill`: Triggered when attacking or killing a living entity.
   - `actions`: (List)
   - `bypass_safety`: (Boolean) Default: `false`. If true, ignores PvP/Team protection.
@@ -32,33 +32,22 @@ These traits execute [[Actions]] upon specific discrete engine events.
 - `creraces:on_ability_use`: Triggered when the player activates any ability.
   - `actions`: (List)
   - `condition`: ([[Conditions]])
+- `creraces:on_select`: Triggered once when the player selects this race.
+  - `actions`: (List) [[Actions]] to execute.
+  - `condition`: ([[Conditions]]) Optional requirement.
 
 ---
 
 ## Stateful Modifiers & Continuous Resolution
 Logic modules that maintain persistent state or provide continuous value modification while prerequisites are met.
 
-- `creraces:permanent_effect`: Applies a mob effect while conditions are met.
-  - `effect`: (String) Mob effect ID.
-  - `amplifier`: ([[Scaling]])
-  - `duration`: (Integer) Optional. Duration in ticks to apply the effect. Default: `60` (3 seconds).
-  - `ambient` / `visible`: (Boolean)
-  - `condition`: ([[Conditions]])
-- `creraces:continuous_effect`: Applies an effect while a condition is met, draining resources.
-  - `effect`: (String) Mob effect ID.
-  - `amplifier`: ([[Scaling]])
-  - `resource`: (String) `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
-  - `drain_rate`: ([[Scaling]]) Amount to drain per tick.
-  - `duration`: ([[Scaling]]) Refresh interval/Effect duration.
-  - `exhaustion_cooldown`: (String) Cooldown ID to trigger on resource depletion.
-  - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
-  - `on_fail`: (List) Actions to execute if resources run out or condition fails.
 - `creraces:attribute_modifier`: Provides attribute bonuses. See **[[Attributes#attribute-modifiers]]** for full parameter details.
 - `creraces:flight`: Allows player flight with resource consumption.
   - `resource`: (String) Default: `NONE`. Resource type to drain.
   - `drain_rate`: ([[Scaling]]) Default: `0`. Amount to drain per tick.
   - `force_fly`: (Boolean) Default: `false`. If true, player is forced into flight mode.
   - `soggy_wings`: (Boolean) Default: `false`. Disabled in rain/water if true.
+  - `soggy_condition`: ([[Conditions]]) Optional. When `soggy_wings` is `true`, this condition additionally gates whether the soggy effect is applied.
   - `exhaustion_cooldown`: (String) Cooldown ID to trigger on resource depletion.
   - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
   - `on_fail`: (List) Actions to execute on resource exhaustion.

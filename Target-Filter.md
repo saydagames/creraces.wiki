@@ -19,6 +19,9 @@ Categories are evaluated in two steps:
 1. **Deny Rules**: Any category prefixed with `!` is immediately blocked (takes precedence over all allow rules).
 2. **Allow Rules**: If not denied, the entity must belong to at least one allowed category.
 
+### Deny-Only Shorthand
+If the `targets` array contains **only** negation entries and no positive allow categories, the engine automatically treats `"all"` as the allow baseline. This means `["!self"]` behaves identically to `["all", "!self"]` — you do not need to add `"all"` explicitly when your intent is "everyone except X".
+
 ### Default Behavior
 If the `targets` key is missing, the engine uses **Context-Aware Defaults** to balance safety and convenience:
 - **Single-Target Buffs & Visuals**: `["enemies", "self"]` (e.g., `apply_effect` with radius 0, `modify_resource`, `spawn_particles`).

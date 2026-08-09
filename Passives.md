@@ -16,11 +16,11 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
   - `false`: Vanilla decay speed (1 unit per tick).
   - `Integer (N)`: The interval in ticks between air decay instances (e.g., `3` for 1/3 vanilla speed).
 - `creraces:burns_in_sunlight`: (Boolean | Integer) The player catches fire when exposed to direct sunlight. Default: `false`.
-  - `true`: Catch fire every 20 ticks (standard zombie-like behavior).
-  - `Integer (N)`: The interval in ticks between equipment (helmet) damage instances. 
-    - `0`: Burns/catches fire, but the helmet is immune to durability loss.
-    - `10`: Damages the helmet every 10 ticks (twice as fast as vanilla).
-    - `40`: Damages the helmet every 40 ticks (twice as slow as vanilla).
+  - `true`: Standard burn behavior — equivalent to `20`. The player catches fire and their helmet loses durability every 20 ticks.
+  - `Integer (N)`: The player catches fire in sunlight and their equipped helmet takes damage every N ticks.
+    - `0`: Catches fire in sunlight, but the helmet is immune to durability loss.
+    - `10`: Damages the helmet every 10 ticks (twice as fast as vanilla undead).
+    - `40`: Damages the helmet every 40 ticks (twice as slow as vanilla undead).
 - `creraces:immune_to_damage`: (List) Damage source IDs that the player is completely immune to.
   - Example: `["minecraft:fire", "minecraft:lava", "minecraft:in_wall"]`
 - `creraces:negate_effects`: (List) Mob effect IDs that cannot be applied to the player.
@@ -99,3 +99,9 @@ When defining lists (e.g., `immune_to_damage`), the engine automatically standar
 
 ---
 *For triggered logic, see [[Traits]] and [[Abilities]].*
+
+- `creraces:on_select`: Triggered once when the player selects (or re-selects after a race change) this race.
+  - `actions`: (List)
+  - `condition`: ([[Conditions]])
+
+- `soggy_condition`: ([[Conditions]]) Optional. If `soggy_wings` is `true`, the soggy-wing dampening effect only activates when this condition is met. Default: always active when `soggy_wings` is `true`.
