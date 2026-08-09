@@ -121,7 +121,7 @@ Customization options are declared in the `creraces:customization` array of a ra
 | `defaultValue` / `default` | String | `""` | Value used before the player has customized this option. Either spelling is accepted. |
 | `hidden` | Boolean | `false` | If `true`, the option is invisible in the Mirror GUI but still readable by placeholders and logic. Useful for engine-managed keys. |
 | `addonId` | String | `null` | A single Twilight Lib addon ID that is always activated when this customization is applied. If `type` is `tint`, the current value is applied as a hex tint to this addon. |
-| `addon_data` | Object | `null` | Maps option values to one or more addon IDs. The preferred way to drive cosmetics. See below. Also accepted as `addons`. |
+| `addons` | Object | `null` | Maps option values to addon IDs. See below. |
 | `race_defaults` / `creraces:race_defaults` | Object | `{}` | Per-race overrides for this entry's default value. Keys are race IDs, values are default strings. Merged with the top-level `creraces:race_defaults` block. |
 
 ### Option Types
@@ -141,7 +141,7 @@ Customization options are declared in the `creraces:customization` array of a ra
       "type": "property",
       "options": ["fluffy", "thin", "none"],
       "defaultValue": "fluffy",
-      "addon_data": {
+      "addons": {
         "fluffy": "twilight_lib:fluffy_tail",
         "thin":   "twilight_lib:thin_tail"
       }
@@ -149,7 +149,7 @@ Customization options are declared in the `creraces:customization` array of a ra
   ]
 }
 ```
-When the player selects `thin`, the engine activates `twilight_lib:thin_tail`. The `"none"` option has no entry in `addon_data`, so no addon is activated.
+When the player selects `thin`, the engine activates `twilight_lib:thin_tail`. The `"none"` option has no entry in `addons`, so no addon is activated.
 
 ### Example: Tint Option
 
@@ -163,55 +163,27 @@ When the player selects `thin`, the engine activates `twilight_lib:thin_tail`. T
 ```
 The addon `twilight_lib:wolf_fur` is always activated, and the hex value stored in `fur_color` is applied as its color tint.
 
-### The `addon_data` Object
+### The `addons` Object
 
-Each key in `addon_data` is a possible option value. Its value can be:
+Each key in `addons` corresponds to an option value. Its value can be:
 
-- **A string** — the addon ID to activate directly.
-- **An array** — a list of strings or condition-gated objects evaluated in order; the first passing entry wins.
-- **A condition object** — `{ "condition": {...}, "id": "addon_id", "tint": "{fur_color}" }` activates the addon only if the condition passes and optionally applies a tint.
-- **A `pattern` key** — `"pattern": "twilight_lib:{self}_tail"` replaces `{self}` with the current option value to construct the addon ID dynamically.
+- **A string** — the addon ID to activate directly. Supports placeholders such as `{color}` or `{tail_count}`.
+- **An array** — a fallback chain. Entries resolve in order; the first to succeed stops evaluation. A string or a conditionless object always succeeds. An object with a `condition` succeeds only when the condition passes; otherwise evaluation continues to the next entry.
+- **An object** with:
+  - `id` (string, required) — the addon ID to activate. Supports placeholders.
+  - `tint` (string, optional) — a hex literal or `{key}` placeholder applied as a tint to this addon.
+  - `condition` (object, optional) — a standard [[Conditions]] block; this entry is skipped when the condition fails.
+
+Additionally, the object may contain a special `"pattern"` key whose value is a string where `{self}` is substituted with the current option value to form an addon ID:
 
 ```json
-"addon_data": {
+"addons": {
   "pattern": "twilight_lib:{self}_wings"
 }
 ```
 If the player's choice is `angel`, this resolves to `twilight_lib:angel_wings`.
 
----
-*For logic filters using these values, see [[Conditions]].*
-
----
-
-## Defining Entries (`creraces:customization`)
-
-`creraces:customization` is a JSON array at the top level of a race JSON. Each element defines one customization slot — a named value stored on the player that can drive cosmetics, scaling, and conditions.
-
-### Entry Fields
-
-| Field | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | string | `"unknown"` | Unique key for this entry. Stored in the player's data and used as the `{id}` placeholder. |
-| `type` | string | `"property"` | `"property"` for a generic string value. `"tint"` for a hex color — when `addonId` is also set, the current value is applied as a tint to that addon. |
-| `options` | string[] | `[]` | Fixed list of allowed values. If empty, the Mirror GUI renders a free-text input (suitable for hex colors or arbitrary strings). If populated, it renders a cycle button. |
-| `default` / `defaultValue` | string | `""` | Default value used when the player has not yet chosen one. Both key names are accepted. |
-| `hidden` | boolean | `false` | If `true`, excluded from the Mirror GUI but still stored, available as a placeholder, and used in cosmetic resolution. Useful for computed or admin-set values. |
-| `addonId` | string | null | A single fixed addon ID to always activate for this race's cosmetics. When `type` is `"tint"`, the current value is applied as a hex tint color to this addon. |
-| `addons` / `addon_data` | object | null | Maps each option value to the addon(s) to activate. `addons` is the preferred key. See below. |
-
-### The `addons` Mapping Object
-
-Each key in `addons` corresponds to an option value (matching an entry in `options`). The value can be:
-
-- **A string** — the addon ID to activate directly. Supports placeholders such as `{color}` or `{tail_count}`.
-- **An array** — a list of entries (strings or objects) resolved in order. For object entries with a `condition`, resolution stops at the first passing entry; subsequent entries act as fallbacks.
-- **An object** with:
-  - `id` (string, required) — the addon ID to activate. Supports placeholders.
-  - `tint` (string, optional) — a hex literal or `{key}` placeholder applied as a tint color to this addon.
-  - `condition` (object, optional) — a standard [[Conditions]] block; this entry is skipped when the condition fails.
-
-Additionally, the `addons` object may contain a special `"pattern"` key. Its value is a string where `{self}` is substituted with the current option value to form an addon ID. Useful when all options share a naming convention.
+### Example: Complex Multi-Entry Customization
 
 ```json
 {
@@ -229,17 +201,17 @@ Additionally, the `addons` object may contain a special `"pattern"` key. Its val
       "options": ["standard", "alt"],
       "defaultValue": "standard",
       "addons": {
-        "standard": "kitsune_tails_{tail_count}_{color}",
+        "standard": "kitsune_tails_{tail_count}",
         "alt": [
           {
-            "id": "kitsune_tails_{tail_count}_{color}_alt",
+            "id": "kitsune_tails_{tail_count}_alt",
             "condition": {
               "type": "creraces:customization_equals",
               "id": "tail_count",
               "values": ["3", "4", "5"]
             }
           },
-          "kitsune_tails_{tail_count}_{color}"
+          "kitsune_tails_{tail_count}"
         ]
       }
     },
@@ -255,14 +227,8 @@ Additionally, the `addons` object may contain a special `"pattern"` key. Its val
       "options": ["standard", "alt"],
       "defaultValue": "standard",
       "addons": {
-        "standard": [
-          { "id": "twilight_lib:harpy_thighs", "tint": "{feather_color}" },
-          { "id": "twilight_lib:harpy_legs",   "tint": "{leg_color}" }
-        ],
-        "alt": [
-          { "id": "twilight_lib:harpy_thighs_alt", "tint": "{feather_color}" },
-          { "id": "twilight_lib:harpy_legs_alt",   "tint": "{leg_color}" }
-        ]
+        "standard": { "id": "twilight_lib:harpy_legs", "tint": "{feather_color}" },
+        "alt":      { "id": "twilight_lib:harpy_legs_alt", "tint": "{feather_color}" }
       }
     }
   ]
@@ -286,3 +252,5 @@ Translation keys used by the GUI:
 
 When a child race inherits from a parent via `creraces:parent_race` or `creraces:parent_races`, the `creraces:customization` array is **merged by `id`**: a child entry whose `id` matches a parent entry fully replaces that parent entry. Entries with new IDs are appended. This differs from trait category arrays, which always append.
 
+---
+*For logic filters using these values, see [[Conditions]].*

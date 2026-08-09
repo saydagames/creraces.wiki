@@ -56,9 +56,7 @@ Define what a player receives upon choosing this race:
 - `creraces:starting_items`: A list of item IDs granted immediately.
 - `creraces:customization`: Definitions for the Mirror GUI (hair styles, colors, etc.). See [[Customization]].
 
----
-
-## Example: Kitsune Pattern
+### Example: Kitsune Pattern
 The Kitsune is a classic example of a resource-heavy race with custom traits.
 
 ```json

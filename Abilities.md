@@ -7,8 +7,6 @@ Abilities are active or passive player-triggered skills that define a race's uni
 
 ---
 
----
-
 ## Field Reference
 
 | Field | Type | Description |
@@ -64,7 +62,7 @@ Individual action objects inside `creraces:actions` can project a progress bar o
 
 Supported source actions:
 - `creraces:set_cooldown` — tracks the named cooldown by `id`.
-- `creraces:modify_resource` / `creraces:modify_value` — tracks a named persistent state by `resource`.
+- `creraces:modify_value` — tracks a named persistent state by `resource`.
 
 Inline properties on the action object:
 
@@ -76,7 +74,7 @@ Inline properties on the action object:
 | `name` | String | Label shown on the bar. Defaults to the cooldown/resource key path. |
 
 ### Integration
-Abilities support [[Actions]], [[Conditions]], and [Remote Documentation](Creating-Your-First-Ability#5-advanced-remote-documentation) for extensive customization.
+Abilities support [[Actions]], [[Conditions]], and [[Creating-Your-First-Ability]] (Remote Documentation section) for extensive customization.
 
 ---
 

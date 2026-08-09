@@ -18,7 +18,7 @@ Any root-level key that is **unprefixed** is automatically treated as a **Catego
 - [[Traits]]: Modular components for complex behaviors.
 
 ### Logic & Scaling
-- [[Actions]]: Catalog of available "verbs" (verbs) for effects.
+- [[Actions]]: Catalog of available action verbs for effects.
 - [[Conditions]]: Logic gates for actions and traits.
 - [[Scaling]]: Dynamic math and attribute-based scaling.
 - [[Target-Filter]]: Complex targeting logic (enemies vs allies).

@@ -48,7 +48,7 @@ For a step-by-step guide on building a race from scratch, see the **[[Creating-Y
 - `creraces:wiki_page` / `creraces:remote_description` / `creraces:remote_passive`: Wiki integration.
 
 ### Dimensional spawn
-Used by race selection, default respawn, and [[Scaling|race:respawn_*]] in actions such as `creraces:teleport`.
+Used by race selection, default respawn, and [[Scaling]] in actions such as `creraces:teleport`.
 - `creraces:selection_dimension`: (String) Dimension ID to send the player to when this race is first selected.
 - `creraces:selection_pos`: (Object) `{ "x", "y", "z" }` coordinates for race selection teleport.
 - `creraces:respawn_dimension`: (String) Dimension ID for default respawn when no bed/anchor is set.
@@ -63,10 +63,10 @@ Used by race selection, default respawn, and [[Scaling|race:respawn_*]] in actio
 - `creraces:traits`: (Array) Inline [[Traits]] attached to this race. Appended across the parent chain.
 - Trait categories: Any top-level key without a `:` is a named trait category (e.g. `"passive"`). Appended across the parent chain. See [[Traits]].
 
-- `creraces:enable_territory`: (Boolean) Enables the clan territory system for this race. When `false` (default), any `creraces:claim_territory` action will silently do nothing. Set to `true` for races that use chunk claiming mechanics.
-- `creraces:territory_valid_biomes`: (List) Biome IDs or `#tag`s this race may claim. Empty = any biome. Used by `creraces:claim_territory` and `creraces:in_habitable_biome`.
-- `creraces:territory_biome_preview`: (Boolean) If `true`, the territory map highlights chunks by biome validity. Default: `false`.
-- `creraces:faction_group`: (String) Shared faction identifier across related races. All races with the same group string are treated as one faction with a single elected leader. Claim, unclaim, and diplomacy actions are leader-only. Inherited by child races via `creraces:parent_race`.
+- `creraces:enable_territory`: (Boolean) Opts this race into the territory system. Default: `false`.
+- `creraces:faction_group`: (String) Groups multiple races under one shared faction with a single elected leader. Defaults to the race's own ID path if omitted.
+- `creraces:territory_valid_biomes`: (List) Biome IDs or `#tag`s this race may claim. Empty = any biome.
+- `creraces:territory_biome_preview`: (Boolean) Highlights claimable chunks by biome on the territory map. Default: `false`.
 
 ---
 

@@ -35,6 +35,10 @@ These traits execute [[Actions]] upon specific discrete engine events.
 - `creraces:on_select`: Triggered once when the player selects this race.
   - `actions`: (List) [[Actions]] to execute.
   - `condition`: ([[Conditions]]) Optional requirement.
+- `creraces:on_events`: Fires the same actions on multiple lifecycle events. Use this instead of duplicating traits across `on_respawn`, `on_select`, etc.
+  - `triggers`: (List) One or more event names: `on_respawn`, `on_select`, `on_death`, `on_item_pickup`.
+  - `actions`: (List) [[Actions]] to execute.
+  - `condition`: ([[Conditions]]) Optional requirement.
 
 ---
 
@@ -46,7 +50,7 @@ Logic modules that maintain persistent state or provide continuous value modific
   - `resource`: (String) Default: `NONE`. Resource type to drain.
   - `drain_rate`: ([[Scaling]]) Default: `0`. Amount to drain per tick.
   - `force_fly`: (Boolean) Default: `false`. If true, player is forced into flight mode.
-  - `soggy_wings`: (Boolean) Default: `false`. Disabled in rain/water if true.
+  - `creraces:soggy_wings`: (Boolean) Default: `false`. Disabled in rain/water if true.
   - `soggy_condition`: ([[Conditions]]) Optional. When `soggy_wings` is `true`, this condition additionally gates whether the soggy effect is applied.
   - `exhaustion_cooldown`: (String) Cooldown ID to trigger on resource depletion.
   - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
@@ -57,12 +61,10 @@ Logic modules that maintain persistent state or provide continuous value modific
   - `interval`: ([[Scaling]]) Ticks between pulses.
   - `actions`: (List) Actions applied to the player and entities in range.
   - `condition`: ([[Conditions]])
-- `creraces:tether`: Creates a visual and logical link to a specific target type.
+- `creraces:tether`: Repeatedly runs actions on a nearby matched entity at a set interval.
   - `target`: (String) Entity ID or `#tag` to target (e.g., `minecraft:cow`).
   - `radius`: ([[Scaling]]) Search radius for targets.
   - `interval`: ([[Scaling]]) Ticks between action pulses.
-  - `texture`: (String) Asset path for the tether line.
-  - `width`: (Float) Thickness of the tether line.
   - `actions`: (List) Actions applied to the tethered target.
 
 ---

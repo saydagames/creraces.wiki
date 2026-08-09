@@ -81,6 +81,8 @@ For the full JSON field listing for reading and writing states, see:
 
 A common race design pattern stores a world position across three separate state variables by using `creraces:modify_value` with a positional `mode`. This is the **coordinate node pattern**, used for abilities that need to remember a location for a later teleport or distance check.
 
+### JSON Example: Storing a Position
+
 ```json
 [
   { "type": "creraces:modify_value", "resource": "state:node_x", "mode": "BLOCK_X", "operation": "set" },
@@ -89,7 +91,7 @@ A common race design pattern stores a world position across three separate state
 ]
 ```
 
-To recall the position, pass each state as a `ScalingValue` to a `creraces:teleport` action:
+### JSON Example: Recalling a Position
 
 ```json
 {
@@ -100,7 +102,7 @@ To recall the position, pass each state as a `ScalingValue` to a `creraces:telep
 }
 ```
 
-#### Available `mode` values for coordinate capture
+### Available `mode` values for coordinate capture
 
 | `mode` | Stored value |
 | :--- | :--- |

@@ -85,8 +85,6 @@ Used in both [[Actions]] and [[Traits]] to modify player stats.
 ---
 ## Apothic Attributes Routing Table
 
-> Supplement to the **Technical Routing** section above. Move this content into that section when editing.
-
 All `creraces:` attributes that redirect to their `attributeslib:` equivalents when Apothic Attributes is loaded:
 
 - `creraces:crit_rate` → `attributeslib:crit_chance`
@@ -115,12 +113,10 @@ These race JSON fields initialize the player's RPG stat variables the moment a r
 
 `creraces:max_mana` automatically receives a flat bonus equal to `AP * 0.3` (30% of the player's current ability power). This bonus is applied by `eikiJudgment` on every attribute sync and is an engine-level behavior — it cannot be removed or overridden via JSON.
 
-`creraces:healing_received` has a **default value of `1.0`** (100% — normal healing). Values below 1.0 reduce incoming healing; values above 1.0 amplify it. The Grievous Wounds effect sets it to `0.6` (40% reduction). This default is missing from the Attribute Catalog entry above and should be added there.
+`creraces:healing_received` has a **default value of `1.0`** (100% — normal healing). Values below 1.0 reduce incoming healing; values above 1.0 amplify it. The Grievous Wounds effect sets it to `0.6` (40% reduction).
 
 ---
 ## Additional Attribute Aliases
-
-> Supplement to the alias list in the **Attribute Modifiers** section above. Merge these entries into that section's `attribute` field description when editing.
 
 The following aliases are resolved by the engine but not listed in the main alias table:
 

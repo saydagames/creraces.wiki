@@ -66,7 +66,7 @@ Configuration fields can be read dynamically by the engine using the `config:` p
 
 ---
 
-## Gameplay Tuning
+## Gameplay Tuning (cont.)
 
 ### `ABILITY_HASTE_CAP`
 - **Default**: `40.0`
@@ -351,8 +351,6 @@ Controls the in-game wiki documentation fetcher.
 
 ## MiniBuild — Additional Keys
 
-These rows belong in the **MiniBuild (Micro Blocks)** table above.
-
 | Config Key | Default | Description |
 | :--- | :--- | :--- |
 | `MINI_BUILD_DIMENSION_BLACKLIST` | `["creraces:fairy_realm"]` | List of dimension IDs where micro-block building is disabled. |
@@ -372,8 +370,6 @@ Controls the Fairy Realm dimension boundary.
 ---
 
 ## Social & Teams — Additional Keys
-
-This entry belongs in the **Social & Teams** section above.
 
 ### `TEAM_REQUIRE_SAME_RACE`
 - **Default**: `false`

@@ -54,10 +54,10 @@ The Spirit Realm uses a **9-Day Lunar Cycle** (independent of the standard 8-day
 
 ## 5. Torii Bell Variants
 
-Two block variants exist. Both use `ToriiBellBlockEntity` and extend `BellBlock`.
+Two block variants exist.
 
 ### Normal Torii Bell (`creraces:torii_bell`)
-- **Spirit race or Spirit Moon active**: Calls `toggleSpiritRealm()`, flipping the player's `isInSpiritRealm` flag and resyncing all trackers via `BoundaryHandler`.
+- **Spirit race or Spirit Moon active**: Toggles the player into or out of the Spirit Realm.
 - **Otherwise**: Bell does not ring; shows the `block.creraces.torii_bell.silent` action-bar message.
 
 ### Weathered Torii Bell (`creraces:torii_bell_weathered`)
@@ -79,10 +79,10 @@ The following effects are active client-side whenever `isInSpiritRealm()` is tru
 
 | Effect | Detail |
 | :--- | :--- |
-| **Screen Tint** | A full-screen blue overlay (`0x2240BFFF`, ~13% alpha) is drawn over the HUD every frame via `SpiritRealmRenderer.renderScreenTint`. |
-| **Anchor Moon** | The vanilla moon is redrawn at **50% opacity** (white tint, `MOON_ALPHA = 0.5f`) using the standard `minecraft:textures/environment/moon_phases.png` atlas, following the normal orbital path. |
-| **Spirit Moon** | A second moon rendered in cyan (`RGBA 0.4, 1.0, 0.9, 0.5`) using `creraces:textures/environment/moon_phases.png`. It orbits the Anchor Moon's celestial position with a radius of **25 units** on the sky plane. |
-| **Convergence Alignment** | The Spirit Moon aligns directly with the Anchor Moon at tick **210,000** within each 216,000-tick cycle (9 Minecraft days), corresponding to the Night 9 convergence peak. |
+| **Screen Tint** | A full-screen blue overlay (~13% alpha) is drawn over the HUD every frame. |
+| **Anchor Moon** | The vanilla moon is redrawn at 50% opacity following the normal orbital path. |
+| **Spirit Moon** | A second cyan moon using `creraces:textures/environment/moon_phases.png`. Orbits the Anchor Moon's celestial position with a radius of 25 sky-plane units. |
+| **Convergence Alignment** | The Spirit Moon aligns with the Anchor Moon at tick 210,000 within each 216,000-tick cycle (9 Minecraft days) — the Night 9 convergence peak. |
 
 Both moons use the standard 4×2 moon-phase UV grid, so they display the current vanilla moon phase.
 

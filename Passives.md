@@ -99,9 +99,3 @@ When defining lists (e.g., `immune_to_damage`), the engine automatically standar
 
 ---
 *For triggered logic, see [[Traits]] and [[Abilities]].*
-
-- `creraces:on_select`: Triggered once when the player selects (or re-selects after a race change) this race.
-  - `actions`: (List)
-  - `condition`: ([[Conditions]])
-
-- `soggy_condition`: ([[Conditions]]) Optional. If `soggy_wings` is `true`, the soggy-wing dampening effect only activates when this condition is met. Default: always active when `soggy_wings` is `true`.

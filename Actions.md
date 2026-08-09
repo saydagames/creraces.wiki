@@ -27,14 +27,10 @@ Every action supports these optional parameters:
   - `id` / `state`: (String) Ability or state ID (e.g., `creraces:smackdown`). Defaults namespace to `creraces:` if unqualified.
   - `value`: ([[Scaling]]) Duration in ticks. Default: `100`.
 - `creraces:clear_cooldowns`: Instantly resets all of the player's ability cooldowns.
-- `creraces:toggle_state` / `creraces:set_state`: Modifies persistent variable states (often used for abilities).
+- `creraces:toggle_state`: Flips a state variable between two values and fires transition actions.
   - `state`: (String) State ID or `self`.
-  - `value`: ([[Scaling]]) Target value (for `set_state`).
-  - `operation`: (String) `set`, `add`, `multiply`. Default: `set`.
-  - `mode`: (String) Capture mode: `STATIC`, `POS_X/Y/Z`, `BLOCK_X/Y/Z`, `TARGET_X/Y/Z`, `TARGET_BLOCK_X/Y/Z`. Default: `STATIC`.
-  - `offset_x` / `offset_y` / `offset_z`: ([[Scaling]]) Coordinate offsets for capture modes.
-  - `on_value` / `off_value`: (Scaling) Used by `toggle_state` to determine which value to flip to.
-  - `on_enable` / `on_disable`: (List) Actions executed during state transitions in `toggle_state`.
+  - `on_value` / `off_value`: ([[Scaling]]) Values to flip between. Default: `1.0` / `0.0`.
+  - `on_enable` / `on_disable`: (List) [[Actions]] executed on each respective transition.
 - `creraces:bind`: Forcefully binds an ability to a slot.
   - `slot`: (String) `a1`, `a2`, `a3`, `a4`, `a5`.
   - `id`: (String) The ability ID to bind.
@@ -43,7 +39,7 @@ Every action supports these optional parameters:
   - `slot`: (String) `a1`, `a2`, `a3`, `a4`, `a5`.
   - `restore_from`: (String) Optional customization key to restore the ability ID from.
 - `creraces:set_flag`: Sets a boolean identity flag on the player.
-  - `flag`: (String) Flag to set: `isInSpiritRealm` (or `inspiritrealm`), `isSmallBuild` (or `minibuild`).
+  - `flag`: (String) Flag to set: `isInSpiritRealm` / `is_in_spirit_realm` / `inSpiritRealm`, `isSmallBuild` / `is_small_build` / `minibuild`, `isSpirit` / `is_spirit` / `spirit`, `isTiny` / `is_tiny` / `tiny`.
   - `value`: (Boolean) Target state. Default: `false`.
 
 ---
@@ -81,14 +77,15 @@ Every action supports these optional parameters:
   - `sync_interval`: (Int) Ticks between client syncs. Default: `2`.
   - `actions`: (List) Actions to perform on entities hit by the beam.
   - `targets`: Default: `["enemies"]`. See [[Target-Filter]].
-- `creraces:tether`: Creates a persistent visual link.
-  - `duration`: ([[Scaling]]) Ticks.
-  - `distance`: ([[Scaling]]) Max length before breaking.
-  - `interval`: (Int) Ticks between `interval_actions`.
-  - `width`: ([[Scaling]]) Thickness of the link.
-  - `texture`: (String) Resource path.
-  - `interval_actions`: (List) Actions performed while tethered.
-  - `break_actions` / `complete_actions`: (List) Triggered when tether ends.
+- `creraces:tether`: Creates a persistent link to a target that runs actions on a timer and fires callbacks when it ends.
+  - `duration`: ([[Scaling]]) Total ticks the tether lasts.
+  - `max_distance`: ([[Scaling]]) Max length before the tether breaks.
+  - `interval`: ([[Scaling]]) Ticks between each `actions` pulse.
+  - `texture`: (String) Resource path for the visual line.
+  - `width`: ([[Scaling]]) Thickness of the visual line.
+  - `actions`: (List) [[Actions]] performed each `interval` while tethered.
+  - `on_complete` / `on_fill`: (List) [[Actions]] when the tether expires normally.
+  - `on_break`: (List) [[Actions]] when `max_distance` is exceeded.
   - `targets`: Default: `["enemies"]`. See [[Target-Filter]].
 - `creraces:item_animation`: Triggers a visual item use animation.
   - `item`: (String) Registry ID of the item to animate.
@@ -200,8 +197,7 @@ Every action supports these optional parameters:
   - `particle_count`: ([[Scaling]]) Optional. Number of particles to spawn. Default: `10`.
   - `sound`: (String) Optional. Sound ID to play on removal.
   - `bypass`: (Boolean) If true, overrides the `REMOVE_BLOCK_HARDNESS_LIMIT` config restrictions and allows removing indestructible blocks (Bedrock). Default: `false`.
-- `creraces:update_block`: Modifies an existing block's state or NBT data.
-  - `block`: (String) Optional. If set, changes the block type at the target location.
+- `creraces:update_block`: Modifies an existing block's NBT data or blockstate properties in-place.
   - `absolute`: (Boolean) Whether offsets are absolute world coordinates. Default: `false`.
   - `offset_x/y/z`: ([[Scaling]]) Coordinate offsets.
   - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
