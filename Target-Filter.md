@@ -39,6 +39,12 @@ If the `targets` key is missing, the engine uses **Context-Aware Defaults** to b
 - `players`: (Category) Filters for player entities only.
 - `mobs`: (Category) Filters for non-player living entities.
 
+### Parameterized Selectors
+These accept a value after the colon and can be negated with `!` like standard selectors.
+- `is_spirit`: Matches players currently in the spirit realm.
+- `has_effect:<id>`: Matches entities that have the specified mob effect active (e.g., `has_effect:minecraft:poison`). Namespace defaults to `minecraft:` if omitted.
+- `race:<id>`: Matches players whose active race matches the given ID (e.g., `race:creraces:elf`). Namespace defaults to `creraces:` path match if no colon is provided.
+
 ### Operators
 - `!`: (Prefix) Negates the following category. If a target matches a negated category, they are excluded even if they match an allowed one.
 

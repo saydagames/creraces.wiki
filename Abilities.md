@@ -20,6 +20,7 @@ Abilities are active or passive player-triggered skills that define a race's uni
 | `creraces:persistent` | Boolean | Toggle state survives player death. Default: `false`. |
 | `creraces:race` | String / List | Restricts this ability to specific race IDs. |
 | `creraces:condition` | [[Conditions]] | Logic gate — ability will not fire if this returns `false`. |
+| `creraces:condition_fail_message` | String | Translation key shown on the actionbar when `creraces:condition` returns `false`. Falls back to `msg.creraces.condition_failed` if omitted. |
 | `creraces:actions` | List | [[Actions]] executed on activation. |
 | `creraces:on_deactivate` | List | [[Actions]] executed when a `PASSIVE`/persistent ability is turned off. |
 | `creraces:wiki_page` | String | Wiki page slug for the in-game documentation browser. |

@@ -20,7 +20,7 @@ The engine includes a built-in "Routing" system to ensure compatibility with maj
 
 ### RPG Stats (Core)
 - `creraces:ability_power`: Increases the effectiveness of magical/special abilities. Shortcuts: `creraces:ap`. Range: `0.0 - 100.0` (Internal).
-- `creraces:attack_damage`: Increases physical damage. Each point increases vanilla attack damage by 1% (multiplicative). Shortcuts: `creraces:ad`. Range: `0.0 - 100.0` (Internal).
+- `creraces:attack_damage`: Increases physical damage. Each point increases vanilla attack damage by 0.2% (multiplicative) at default config. Shortcuts: `creraces:ad`. Range: `0.0 - 100.0` (Internal).
 - `creraces:ability_haste`: Reduces ability cooldowns. Configurable cap: `40.0`. Range: `0.0 - 10.0` (Internal).
 - `creraces:crit_rate`: Chance for critical strikes/effects. Shortcuts: `creraces:crit`. Range: `0.0 - 10.0` (Internal).
 
@@ -101,7 +101,7 @@ All other attributes fall back to their `creraces:` versions.
 These race JSON fields initialize the player's RPG stat variables the moment a race is selected. Unlike `attribute_modifier` traits, they write once to stored player variables; `eikiJudgment` then translates those variables into actual attribute modifiers.
 
 - `creraces:base_ap`: (Int) Starting ability power. Default: `0`. Seeds `creraces:ability_power`.
-- `creraces:base_ad`: (Int) Starting attack damage stat. Default: `0`. Seeds `creraces:attack_damage`; applied to vanilla `minecraft:generic.attack_damage` as a `MULTIPLY_TOTAL` modifier scaled by the `RACIAL_AD_MULTIPLIER` config value (default 1% per point).
+- `creraces:base_ad`: (Int) Starting attack damage stat. Default: `0`. Seeds `creraces:attack_damage`; applied to vanilla `minecraft:generic.attack_damage` as a `MULTIPLY_TOTAL` modifier scaled by the `RACIAL_AD_MULTIPLIER` config value (default 0.2% per point).
 - `creraces:base_ah`: (Int) Starting ability haste. Default: `0`. Seeds `creraces:ability_haste`.
 - `creraces:base_cr`: (Int) Starting crit rate. Default: `0`. Seeds `creraces:crit_rate`.
 

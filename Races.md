@@ -40,7 +40,7 @@ For a step-by-step guide on building a race from scratch, see the **[[Creating-Y
 
 ### Core Configuration
 - `creraces:scale`: Global size modifier. See [[Scaling]].
-- `creraces:resource_type`: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
+- `creraces:resource_type`: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, or `NONE`.
 - `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Engine stats.
 
 ### UI & Documentation
@@ -65,7 +65,8 @@ Used by race selection, default respawn, and [[Scaling]] in actions such as `cre
 
 - `creraces:enable_territory`: (Boolean) Opts this race into the territory system. Default: `false`.
 - `creraces:faction_group`: (String) Groups multiple races under one shared faction with a single elected leader. Defaults to the race's own ID path if omitted.
-- `creraces:territory_valid_biomes`: (List) Biome IDs or `#tag`s this race may claim. Empty = any biome.
+- `creraces:territory_valid_biomes`: (List) Biome IDs, `#tag`s, or temperature comparisons (`temp>=X`, `temp<=X`, `temp>X`, `temp<X`) this race may claim. Empty = any biome.
+- `creraces:territory_biome_threshold`: (Float, 0.0–1.0) Fraction of biome grid samples (4×4 per chunk) that must match `territory_valid_biomes` for a chunk to be claimable. Default: `0.5`.
 - `creraces:territory_biome_preview`: (Boolean) Highlights claimable chunks by biome on the territory map. Default: `false`.
 
 ---

@@ -118,7 +118,7 @@ Fetches metadata about a specific status effect currently active on the entity.
   - `visible`: Returns `1.0` if particles are shown, `0.0` if hidden.
   - `ambient`: Returns `1.0` if the effect is from an ambient source (like a beacon).
 - **Example**: `effect(minecraft:weakness, duration)` returns the ticks remaining for Weakness.
-- **Namespace**: If no colon is provided, it defaults to `minecraft:`. Example: `effect(poison, level)` -> `effect(minecraft:poison, level)`.
+- **Namespace**: If no colon is provided, it defaults to `minecraft:`. Example: `effect(poison, duration)` -> `effect(minecraft:poison, duration)`.
 
 ---
 

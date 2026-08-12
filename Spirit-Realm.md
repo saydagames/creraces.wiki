@@ -86,5 +86,12 @@ The following effects are active client-side whenever `isInSpiritRealm()` is tru
 
 Both moons use the standard 4×2 moon-phase UV grid, so they display the current vanilla moon phase.
 
+### Spirit Flame (observer-side)
+
+Non-spirit viewers see a **soul fire flame** particle each tick at the mid-body of any spirit entity nearby. This gives outside players a visual marker for where spirits are without breaking the spirit's own invisibility.
+
+- Toggle with gamerule `spiritFlameVisible` (default: `true`).
+- Disabled automatically for viewers who are themselves in the spirit realm (they see spirit entities normally).
+
 ---
 *For logic tests using these states, see [[Conditions]].*

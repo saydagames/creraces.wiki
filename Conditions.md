@@ -27,8 +27,10 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `value`: (Boolean) Default: `true`.
 - `creraces:morphed` / `creraces:flying`: Technical state flags for physics/transformation status.
   - `value`: (Boolean) Default: `true`.
+  - `use_target`: (Boolean) Check the target entity instead of the player. (`flying` only). Default: `false`.
 - `creraces:sneaking` / `creraces:on_ground` / `creraces:is_burning`: Checks movement or status.
   - `value`: (Boolean)
+  - `use_target`: (Boolean) Check the target entity instead of the player. Default: `false`.
 - `creraces:in_water` / `creraces:exposed_to_rain` / `creraces:in_sunlight`: Environmental status.
   - `value`: (Boolean)
   - `include_rain`: (Boolean) If `true`, `in_water` also returns true if the player is exposed to rain. (Only for `in_water`). Default: `false`.
@@ -36,7 +38,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:is_moving`: Movement check.
   - `value`: (Boolean)
   - `threshold`: ([[Scaling]]) Movement speed required. Default: `0.1`.
-  - **Note**: Only checks horizontal (X/Z) velocity.
+  - `use_target`: (Boolean) Check the target entity instead of the player. Default: `false`.
 - `creraces:attack_charged`: Checks if the player's attack cooldown is ready.
   - `threshold`: ([[Scaling]]) Target charge level (0.0 to 1.0). Default: `0.9`.
 
@@ -102,6 +104,8 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `use_interact_pos`: (Boolean) Base offset on right-clicked block. Default: `true`.
   - `absolute`: (Boolean) If true, uses offsets as absolute world coordinates. Default: `false`.
   - `math`: (String) Rounding mode for coordinates: `round`, `floor`, `ceil`. Default: `floor`.
+  - `use_raycast`: (Boolean) Check the block the player is currently looking at instead of an offset position. Offsets are still applied relative to the hit block. Default: `false`.
+  - `ray_range`: ([[Scaling]]) Max raycast distance when `use_raycast` is true. Default: `10.0`.
 - `creraces:is_position`: Checks if the current position matches specific block coordinates.
   - `x` / `y` / `z`: ([[Scaling]]) Target coordinates (used as offset when not `absolute`).
   - `use_target`: (Boolean) Base position on target entity. Default: `false`.
@@ -113,7 +117,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `use_target`: (Boolean) Base position on target entity. Default: `false`.
   - `use_target_block`: (Boolean) Base position on `interact_pos`. Default: `false`.
   - `absolute`: (Boolean) Treat offsets as absolute world coordinates. Default: `false`.
-  - `math`: (String) Rounding mode for player position: `round`, `floor`, `ceil`. Default: `floor`.
+  - `math`: (String) Rounding mode for player position: `round`, `floor`, `ceil`. Default: `round`.
 
 ---
 

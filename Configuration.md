@@ -411,3 +411,4 @@ Controls the chunk-based territory claiming system.
 | `TERRITORY_INTER_RACE_BLOCKING` | Boolean | `true` | When `true`, players cannot claim chunks already owned by a member of a different race. |
 | `TERRITORY_MAP_CLAIM_MAX_DISTANCE` | Integer | `256` | Maximum chunk-distance from the player when claiming via the territory map. `-1` disables the check. |
 | `TERRITORY_CLAIM_COST_PER_CHUNK` | Integer | `200` | Coin cost deducted per chunk when claiming territory through the map. `0` = free. |
+| `TERRITORY_ENTRY_MESSAGES` | Boolean | `true` | Show actionbar messages when a player enters or leaves claimed territory. |

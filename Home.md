@@ -29,7 +29,7 @@ Any root-level key that is **unprefixed** is automatically treated as a **Catego
 - [[Customization]]: Player choices and persistent data.
 - [[Damage-Types]]: How to add custom damage, tags, and source tracking.
 - [[Abilities]]: Active ability slot system and keybinds.
-- [[Territory]]: Chunk-based territory claiming, faction groups, and inter-race diplomacy. (Coming Soon)
+- [[Territory]]: Chunk-based territory claiming, race factions and clans.
 
 ### Dimensional Architecture
 - [[Spirit-Realm]]: State-driven dimensional overlays and Temporal Synchronization.
