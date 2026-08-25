@@ -56,6 +56,9 @@ Logic modules that maintain persistent state or provide continuous value modific
   - `exhaustion_duration`: ([[Scaling]]) Ticks for the exhaustion cooldown.
   - `on_fail`: (List) Actions to execute on resource exhaustion.
   - `condition`: ([[Conditions]])
+  - `show_bar`: (Boolean) Displays a HUD bar tracking `exhaustion_cooldown`, with `exhaustion_duration` as the max. Default: `false`. See [[Abilities#hud-overlay-bars]].
+  - `bar_color`: (String) Hex color for the bar fill. Default: `0xFFAAAAAA`.
+  - `label`: (String) Text shown next to the bar. Defaults to the cooldown ID's path. Not `name` — that field is the trait's own stable ID (see `creraces:on_tick` above).
 - `creraces:domain`: Applies actions in an area around the player periodically.
   - `radius`: ([[Scaling]]) Size of the domain.
   - `interval`: ([[Scaling]]) Ticks between pulses.

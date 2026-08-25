@@ -177,7 +177,7 @@ Every action supports these optional parameters:
   - `persistent`: (Boolean) Marks the state value as persistent (survives logout). Default: `false`.
   - `show_bar`: (Boolean) Displays a HUD bar for `state:<key>` resources. Default: `false`.
   - `bar_max`: (Integer) Maximum value the bar represents. Required when `show_bar` is `true`.
-  - `name`: (String) Label shown next to the bar. Defaults to the resource key path.
+  - `label`: (String) Text shown next to the bar. Defaults to the resource key path.
   - `bar_color`: (String) Hex color for the bar fill (e.g., `#FF4500`). Default: white (untinted).
   - `use_target`: (Boolean) Applies to target entity for non-state resources. Default: `false`.
   - `targets`: (List) Target filter applied when `use_target` is `true`. Default: `["enemies", "self"]`. See [[Target-Filter]].
@@ -284,12 +284,15 @@ Every action supports these optional parameters:
   - `faces`: (Mapping) Defines expansion structures per direction.
 - `creraces:claim_territory`: Attempts to claim the island of chunks around the player as clan territory. Fires result-branch actions based on the outcome. Requires `creraces:enable_territory: true` in the race JSON.
   - `valid_biomes`: (List) Biome IDs, `#tag`s, or temperature comparisons (`temp>=X`, `temp<=X`, `temp>X`, `temp<X`). The chunk containing the placement position must meet the race's `territory_biome_threshold`; per-chunk expansion uses the same check. Empty = any biome.
-  - `on_success`: (List) [[Actions]] when all chunks in the island were freshly claimed.
-  - `on_partial`: (List) [[Actions]] when some chunks in the island were already owned by the same clan (e.g. the node is being relocated inside existing territory).
-  - `on_invalid_biome`: (List) [[Actions]] if the player's position is not in a `valid_biomes` biome.
-  - `on_enemy_territory`: (List) [[Actions]] if the center chunk is already claimed by a different clan.
-  - `on_inside_own`: (List) [[Actions]] if the player is already inside their own territory (node relocation).
-  - **Note**: When the race uses a `creraces:faction_group`, only the faction leader may trigger a successful claim. Non-leaders receive a chat notification and the action returns `false`.
+  - `leader_only`: (Boolean) If true, only the faction leader can trigger a claim. Default: `false`.
+  - `anchor_y_offset`: (Int) Y offset applied to the interact position when placing the root anchor block. Default: `-1` (one block below, matching the Dryad sapling pattern).
+  - `spirit_realm_dimension`: (String) Dimension ID of the race's spirit realm. When the player is in this dimension, biome validity is checked against their stored node position in the overworld. Default: `"creraces:spirit_realm"`.
+  - `spirit_node_x_state` / `spirit_node_y_state` / `spirit_node_z_state`: (String) Persistent-state keys used to store the overworld node coordinates (used only in the spirit realm dimension path). Defaults: `"creraces:node_x"`, `"creraces:node_y"`, `"creraces:node_z"`.
+  - `on_success`: (List) [[Actions]] run when new chunks are claimed.
+  - `on_not_leader`: (List) [[Actions]] run when `leader_only` is true and the player is not the faction leader. The action always returns `false` (no resource cost or cooldown).
+  - `on_invalid_biome`: (List) [[Actions]] if the position does not meet the biome requirement.
+  - `on_enemy_territory`: (List) [[Actions]] if the center chunk belongs to a different clan.
+  - `on_inside_own`: (List) [[Actions]] if all chunks in the island are already owned by the same clan (no new territory added).
 - `creraces:sleep`: Forcibly puts the player to sleep without a bed.
   - `set_spawn`: (Boolean) If true, updates the player's respawn point. Default: `false`.
 

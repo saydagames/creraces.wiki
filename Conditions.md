@@ -175,7 +175,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:has_faction_group`: True if the player's race belongs to a faction group (`creraces:faction_group` is set).
 - `creraces:is_faction_leader`: True if the player is the current elected leader of their faction group. Always `false` for races without a faction group.
 - `creraces:in_claimed_territory`: True if the player's current chunk is claimed territory.
-  - `scope`: (String) `own` (player's own faction), `allied` (own faction or ALLY diplomacy), `any`. Default: `own`.
+  - `scope`: (String) `own` (player's own faction), `allied` (own faction or ALLY diplomacy), `any`, `other` (claimed by a different race). Default: `own`.
 
 ---
 *For execution logic, see [[Actions]].*

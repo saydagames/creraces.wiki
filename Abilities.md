@@ -64,6 +64,7 @@ Individual action objects inside `creraces:actions` can project a progress bar o
 Supported source actions:
 - `creraces:set_cooldown` — tracks the named cooldown by `id`.
 - `creraces:modify_value` — tracks a named persistent state by `resource`.
+- `creraces:flight` (trait) — tracks the `exhaustion_cooldown` set on resource depletion. See [[Traits]].
 
 Inline properties on the action object:
 
@@ -72,10 +73,16 @@ Inline properties on the action object:
 | `show_bar` | Boolean | Enables the HUD overlay bar for this action. |
 | `bar_color` | String / Integer | Hex color (`"#RRGGBB"` or `"0xAARRGGBB"`) or integer ARGB. Default: `0xFFAAAAAA`. |
 | `bar_max` | Integer | Maximum value for the bar. Required when `show_bar` is `true` on `modify_resource`/`modify_value`. |
-| `name` | String | Label shown on the bar. Defaults to the cooldown/resource key path. |
+| `label` | String | Text shown on the bar. Defaults to the cooldown/resource key path. Not `name` — that field is reserved on trait objects (e.g. `creraces:flight`) for the trait's own stable ID. |
 
 ### Integration
 Abilities support [[Actions]], [[Conditions]], and [[Creating-Your-First-Ability]] (Remote Documentation section) for extensive customization.
+
+---
+
+## Unlocking Abilities via the Research Table
+
+Abilities can be granted to players through the **Research Table** by matching an essence pattern defined in a [[Research]]. The recipe file must live at `data/<namespace>/research_recipes/<name>.json` and reference this ability's ID.
 
 ---
 

@@ -118,19 +118,20 @@ Any action object may include an optional `chance` field. When present, the engi
 
 ### Overlay Bars
 
-Any action can render an extra resource bar on the player's HUD by including `"show_bar": true` in its JSON object. The engine scans the entire action hierarchy automatically — no top-level ability field is required. Two action types support this feature:
+Any action can render an extra resource bar on the player's HUD by including `"show_bar": true` in its JSON object. The engine scans the entire action hierarchy automatically — no top-level ability field is required. Three action types support this feature:
 
 | Action Type | Required Extra Fields | Bar Source |
 | :--- | :--- | :--- |
 | `creraces:set_cooldown` | _(none beyond the normal `id` and `value`)_ | Tracks the cooldown stored under `id`; the `value` field becomes the bar maximum. |
 | `creraces:modify_resource` / `creraces:modify_value` | `bar_max` (Integer) | Tracks the resource or state stored under `resource`; `bar_max` becomes the bar maximum. |
+| `creraces:flight` (trait, see [[Traits]]) | _(none beyond the normal `exhaustion_cooldown` and `exhaustion_duration`)_ | Tracks the exhaustion cooldown; `exhaustion_duration` becomes the bar maximum. |
 
-Optional companion fields (valid on both types):
+Optional companion fields (valid on all three):
 
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `bar_color` | String or Integer | `0xFFAAAAAA` | ARGB color as a hex string (`"#RRGGBB"` or `"0xAARRGGBB"`) or a raw integer. |
-| `name` | String | ID path | Label displayed next to the bar in the HUD. |
+| `label` | String | ID path | Text displayed next to the bar in the HUD. Deliberately not `name` — on trait objects like `creraces:flight`, `name` is already reserved for the trait's own stable ID. |
 
 ```json
 {
@@ -139,7 +140,7 @@ Optional companion fields (valid on both types):
   "value": 200,
   "show_bar": true,
   "bar_color": "#FF6600",
-  "name": "Charge"
+  "label": "Charge"
 }
 ```
 
