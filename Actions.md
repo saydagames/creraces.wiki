@@ -243,6 +243,11 @@ Every action supports these optional parameters:
   - `save_level_to`: (String) State key to save the enchantment level to (e.g., `state:self:level`).
   - `slot`: (String) `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, or inventory index. Default: `mainhand`.
   - `use_target`: (Boolean) Capture from target instead. Default: `false`.
+- `creraces:durability`: Adds to, sets, multiplies, or fully restores the remaining durability of a damageable item.
+  - `modifier`: ([[Scaling]]) Amount applied to remaining durability. Default: `1.0`.
+  - `operation`: (String) `ADD`, `SET`, `MULTIPLY`, `REMOVE`. Default: `ADD`.
+  - `slot`: (String) `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, or inventory index (0-35). Default: `mainhand`.
+  - `use_target`: (Boolean) Modify target's item instead. Default: `false`.
 
 ---
 

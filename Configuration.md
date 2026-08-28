@@ -412,3 +412,11 @@ Controls the chunk-based territory claiming system.
 | `TERRITORY_MAP_CLAIM_MAX_DISTANCE` | Integer | `256` | Maximum chunk-distance from the player when claiming via the territory map. `-1` disables the check. |
 | `TERRITORY_CLAIM_COST_PER_CHUNK` | Integer | `200` | Coin cost deducted per chunk when claiming territory through the map. `0` = free. |
 | `TERRITORY_ENTRY_MESSAGES` | Boolean | `true` | Show actionbar messages when a player enters or leaves claimed territory. |
+
+---
+
+## Quest
+
+| Config Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `KEEP_QUEST_ITEMS` | Boolean | `false` | When `false`, items credited toward a collect-item quest objective are removed from the player's inventory as they're tracked, instead of being left in place. |
