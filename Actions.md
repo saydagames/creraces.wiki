@@ -61,6 +61,7 @@ Every action supports these optional parameters:
   - `particle`: (String) Particle ID.
   - `block`: (String) Block ID (e.g., `minecraft:dirt`). Required when `particle` is `minecraft:block` or `minecraft:falling_dust`.
   - `item`: (String) Item ID (e.g., `minecraft:diamond`). Required when `particle` is `minecraft:item`.
+  - `color`: (Object) `r`, `g`, `b` floats in the range 0.0-1.0. Used when `particle` is `minecraft:entity_effect`. Default: white. Applies on 1.21.1 only, where the tint became a real particle argument; 1.20.1 ignores it.
   - `count`: ([[Scaling]]) Particles spawned at each location. Default: `1`.
   - `dx/dy/dz`: ([[Scaling]]) Velocity or spread/offset.
   - `spread`: ([[Scaling]]) Fallback for dx/dy/dz if not specified.
