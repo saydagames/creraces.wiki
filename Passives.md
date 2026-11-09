@@ -10,19 +10,22 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
 ## Behavioral Flags
 
 ### Breathing & Environmental
-- `creraces:can_breathe_underwater`: (Boolean) Player gains permanent water breathing and cannot drown. Default: `false`.
-- `creraces:can_breathe_on_land`: (Boolean | Integer) If set to `false`, the player will start drowning when outside of water. Default: `true`.
-  - `true`: Can breathe on land.
-  - `false`: Vanilla decay speed (1 unit per tick).
-  - `Integer (N)`: The interval in ticks between air decay instances (e.g., `3` for 1/3 vanilla speed).
-- `creraces:burns_in_sunlight`: (Boolean | Integer) The player catches fire when exposed to direct sunlight. Default: `false`.
+- `creraces:can_breathe_underwater`: (Boolean) Breathes water: air refills while the eyes are underwater. Default: `false`.
+- `creraces:can_breathe_in_lava`: (Boolean) Breathes lava: air refills while the eyes are in lava. Default: `false`.
+- `creraces:can_breathe_on_land`: (Boolean | Integer) Whether open air is breathable. Default: `true`.
+  - `false`: Loses one point of air a tick out of the liquids it breathes, as fast as drowning.
+  - `Integer (N)`: Loses one point every N ticks instead (e.g., `3` for a third of the speed).
+  - Out of its liquid, a race keeps breathing while its body still stands in that liquid, or under the matching effect: water and rain or Water Breathing for water breathers, lava or Fire Resistance for lava breathers.
+  - Air runs out into `minecraft:drown` damage. A liquid the race can't breathe drains it like water; lava never drains an air breather, as in vanilla.
+  - A lava race: `can_breathe_in_lava: true` and `can_breathe_on_land: false`, usually with `unaffected_by_lava` and `lava_vision`.
+- `creraces:burns_in_sunlight`: (Boolean | Integer) The player catches fire when exposed to direct sunlight. A race immune to `minecraft:on_fire` or `unaffected_by_lava` never does. Default: `false`.
   - `true`: Standard burn behavior — equivalent to `20`. The player catches fire and their helmet loses durability every 20 ticks.
   - `Integer (N)`: The player catches fire in sunlight and their equipped helmet takes damage every N ticks.
     - `0`: Catches fire in sunlight, but the helmet is immune to durability loss.
     - `10`: Damages the helmet every 10 ticks (twice as fast as vanilla undead).
     - `40`: Damages the helmet every 40 ticks (twice as slow as vanilla undead).
 - `creraces:immune_to_damage`: (List) Damage source IDs that the player is completely immune to.
-  - Example: `["minecraft:fire", "minecraft:lava", "minecraft:in_wall"]`
+  - Example: `["minecraft:in_fire", "minecraft:on_fire", "minecraft:lava", "minecraft:in_wall"]`
 - `creraces:negate_effects`: (List) Mob effect IDs that cannot be applied to the player.
   - Example: `["minecraft:poison", "minecraft:wither"]`
 
@@ -31,23 +34,20 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
 - `creraces:lava_vision`: (Boolean) Grants clearer vision while submerged in lava.
 
 ### Movement & Physics
-- `creraces:can_fly`: (Boolean) Enables vanilla-style creative flight.
-  - > [!TIP]
-  - > For advanced flight with resource costs or "soggy wings" mechanics, use the modular `creraces:flight` trait instead.
+- Flight is the `creraces:flight` trait (see [[Traits]]), with resource costs and conditions.
 - `creraces:liquid_speed_multiplier`: ([[Scaling]]) Multiplier for the **base fluid movement constant** (Vanilla: `0.02f`). Effectively scales the acceleration and swimming speed of the player. Requires the player to be "submerged" without the `unaffected_by_water` flag. Default: `1.0`.
 - `creraces:unaffected_by_water`: (Boolean) Completely bypasses all liquid physics (buoyancy, fluid pushing, swimming animations, and movement slowdown). Allows the player to walk and jump on the seabed as if it were dry land.
 - `creraces:unaffected_by_lava`: (Boolean) Completely bypasses liquid physics for lava. Allows walking through it like air (requires direct damage/fire immunity to survive).
 - `creraces:cannot_sprint`: (Boolean) Prevents the player from sprinting.
 
 ### Health & Regeneration
-- `creraces:no_natural_regeneration`: (Boolean) Disables vanilla health regeneration from food/saturation.
-- `creraces:regeneration_multiplier`: ([[Scaling]]) Multiplier for all health regeneration. Default: `1.0`.
+- `creraces:regeneration_multiplier`: ([[Scaling]]) Multiplies the health natural regeneration (from a full food bar) restores. `0` stops it, along with the hunger it costs. Default: `1.0`.
 
 ### Biological Toggles
 - `creraces:is_undead`: (Boolean) Tags the player as undead.
-  - Inherits ALL vanilla **MobType.UNDEAD** behaviors (Smite vulnerability, inverted healing/harming, Poison/Regeneration immunity).
+  - Inherits vanilla undead behaviors (Smite vulnerability, inverted healing/harming, Poison/Regeneration immunity, ignored by the Wither, can't drown). See [[Races#special-identity-flags]] for how 1.21.1 does this.
 - `creraces:is_aquatic`: (Boolean) Tags the player as aquatic.
-  - Inherits ALL vanilla **MobType.WATER** behaviors (Impaling vulnerability).
+  - Inherits vanilla aquatic behaviors (Impaling vulnerability, pufferfish don't puff up at them).
   - Primarily used as a condition for aquatic-only traits.
   - Interacts with environmental effects (e.g., Camouflage removes if dry).
 - `creraces:is_spirit`: (Boolean) Tags the player as a spirit.
@@ -59,7 +59,6 @@ Passives (or "Behavioral Flags") are hardcoded engine properties intrinsic to a 
  
 ### Combat & Vitality
 - `creraces:immune_to_knockback`: (Boolean) Grants 100% knockback resistance.
-- `creraces:invulnerability_ticks_multiplier`: ([[Scaling]]) Multiplier for "i-frames" after taking damage. Default: `1.0`.
 
 ### Food & Hunger
 - `creraces:no_hunger`: (Boolean) Completely removes the hunger bar.

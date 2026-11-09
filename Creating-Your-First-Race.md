@@ -20,13 +20,12 @@ Fine-tune the baseline power and physical scale of your race.
 
 - `creraces:scale`: (Object) Adjusts the physical size of the player using specific sub-scales (e.g., `{"base": 2.0}`).
 - `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Baseline engine stats (Ability Power, Attack Damage, Haste, Crit).
-- `creraces:resource_type`: Defines the energy system used. Available types: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, `STACKS`, or `NONE`.
+- `creraces:resource_type`: Defines the energy system used. Available types: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, or `NONE`.
 
 ### Inheritance & Social
-- `creraces:parent_race`: (String) Inherits all fields/mechanics from another race ID. Ideal for single inheritance sub-races.
-- `creraces:parent_races`: (Array) List of race IDs to inherit from. Parents are resolved in order (first parents have higher priority).
+- `creraces:parent_races`: (List) Race IDs to inherit every field and mechanic from, e.g. `["creraces:fairy"]`. Parents are resolved in order (earlier parents have higher priority).
 - `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
-- `creraces:state`: (Enum) Development status: `"FINISHED"`, `"NEW"`, `"UNFINISHED"`, or `"EXPERIMENTAL"`. This determines the UI overlay icon in selection screens. Leave empty for state `"FINISHED"` by default.
+- `creraces:state`: (Enum) Development status: `"finished"`, `"new"`, `"unfinished"`, or `"experimental"`. This determines the UI overlay icon in selection screens. Default: `"finished"`.
 
 ### Advanced Behaviors
 - **Passive flags** such as `creraces:burns_in_sunlight`, `creraces:can_breathe_underwater`, and `creraces:no_hunger` are defined at the **root level** of the race JSON — there is no wrapper key. See the full catalog in the **[[Passives]]** documentation.
@@ -62,22 +61,20 @@ The Kitsune is a classic example of a resource-heavy race with custom traits.
 ```json
 {
   "creraces:name": "race.creraces.kitsune.name",
-  "creraces:resource_type": "MANA",
+  "creraces:resource_type": "mana",
   "creraces:base_ap": 10,
   "kitsune_traits": [
     { 
       "id": "kitsune_mana",
       "type": "creraces:attribute_modifier",
       "attribute": "creraces:max_mana",
-      "value": { "base": 150.0 }, 
-      "operation": "addition"
+      "value": { "base": 150.0 }
     },
     { 
       "id": "kitsune_health",
       "type": "creraces:attribute_modifier",
       "attribute": "minecraft:generic.max_health",
-      "value": { "base": 20.0 },
-      "operation": "addition"
+      "value": { "base": 20.0 }
     }
   ],
   "creraces:starting_abilities": ["creraces:foxfire"]
@@ -105,7 +102,7 @@ Set the actual texture assets displayed in the selection and race-browser screen
 
 - `creraces:description`: (String) Translation key for a long-form lore description shown in the race browser.
 - `creraces:index`: (Number) Sort position in the race selection screen; lower values appear first. Default: `MAX_VALUE` (appended last).
-- `creraces:difficulty`: (Integer) UI difficulty rating displayed on the selection card. Default: `0`.
+- `creraces:difficulty`: (Integer) UI difficulty rating displayed on the selection card, `0` to `4`. Default: `0`.
 - `creraces:selectable`: (Boolean) Whether this race appears in the player selection screen. Set to `false` for template or programmatically-assigned races that should not be player-choosable. Default: `true`.
 
 ---
@@ -133,8 +130,7 @@ In addition to the free-form category-array syntax used in the Kitsune example (
       "id": "example_health",
       "type": "creraces:attribute_modifier",
       "attribute": "minecraft:generic.max_health",
-      "value": { "base": 10.0 },
-      "operation": "addition"
+      "value": { "base": 10.0 }
     }
   ]
 }

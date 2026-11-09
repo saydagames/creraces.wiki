@@ -10,19 +10,22 @@ CreRaces adds a robust set of custom attributes to broaden the RPG mechanics of 
 ## Technical Routing
 The engine includes a built-in "Routing" system to ensure compatibility with major attribute libraries (specifically **Apothic Attributes / AttributesLib**).
 
-1.  **Direct Resolution**: If `attributeslib` is loaded, CreRaces attributes automatically redirect to their equivalents in that library (e.g., `creraces:crit_rate` -> `attributeslib:crit_chance`).
+1.  **Direct Resolution**: If Apothic Attributes is loaded (`attributeslib` on 1.20.1 Forge, `apothic_attributes` on 1.21.1 NeoForge), some CreRaces attributes redirect to its equivalents (e.g. `creraces:crit_rate` -> `crit_chance`). See the [routing table](#apothic-attributes-routing-table).
 2.  **Universal Scaling**: This routing ensures that if another mod grants a routed attribute, your CreRaces abilities will benefit from it automatically.
-3.  **Range Normalization**: The engine detects if an attribute uses a 0.0-1.0 range (common in libraries) or a 0-100 range and normalizes it for [[Scaling]] formulas.
+3.  **Range Normalization**: `creraces:crit_rate` and Apothic's 0-1 percentages (`crit_chance`, `cooldown_reduction`, `armor_shred`, `prot_shred`, `life_steal`, `overheal`, `current_hp_damage`, `dodge_chance`) are written 0-100 in JSON (`20` = 20%) and read 0-100 in [[Scaling]].
 
 ---
 
 ## Attribute Catalog
 
 ### RPG Stats (Core)
-- `creraces:ability_power`: Increases the effectiveness of magical/special abilities. Shortcuts: `creraces:ap`. Range: `0.0 - 100.0` (Internal).
-- `creraces:attack_damage`: Increases physical damage. Each point increases vanilla attack damage by 0.2% (multiplicative) at default config. Shortcuts: `creraces:ad`. Range: `0.0 - 100.0` (Internal).
-- `creraces:ability_haste`: Reduces ability cooldowns. Configurable cap: `40.0`. Range: `0.0 - 10.0` (Internal).
-- `creraces:crit_rate`: Chance for critical strikes/effects. Shortcuts: `creraces:crit`. Range: `0.0 - 10.0` (Internal).
+- `creraces:ability_power`: Increases the effectiveness of magical/special abilities. Range: `0.0 - 1000.0` (Internal).
+- `creraces:attack_damage`: Increases physical damage. Each point increases vanilla attack damage by 0.2% (multiplicative) at default config. Range: `0.0 - 1000.0` (Internal).
+- `creraces:ability_haste`: Reduces ability cooldowns by this percentage, capped by the `ABILITY_HASTE_CAP` config (default `40.0`). Range: `0.0 - 100.0` (Internal).
+- `creraces:crit_rate`: Chance for any hit to crit, written in percent (`25` = 25%). Above 100% a hit can crit again, each extra crit adding 85% of the previous bonus.
+- `creraces:crit_damage`: Damage multiplier of a crit. Default: `1.5` (150%). Vanilla jump crits deal at least this much.
+
+Damage types in `#creraces:cannot_critically_strike` never crit (default: `#minecraft:bypasses_invulnerability`). The crit system is adapted from Apothic Attributes by Shadows_of_Fire (MIT License).
 
 ### Resources
 - `creraces:max_mana`: Maximum mana capacity. Default: `500.0`.
@@ -50,10 +53,8 @@ Control how quickly resources recover or drain over time.
 ### Special
 - `creraces:double_jump`: Internally tracks available multi-jump counts.
 
-### Entity Keywords
-These are non-attribute values resolved directly from the entity state:
-- `creraces:health`: Resolves to the entity's current health.
-- `creraces:max_health`: Resolves to the entity's maximum health.
+### Other Attributes
+For current health in a [[Scaling]] value use `resource:health`; maximum health is the vanilla attribute `minecraft:generic.max_health`.
 - `twilight_lib:mining_penalty`: (TwilightLib) Controls whether the player is subject to underwater and flight mining speed penalties. 
   - **Value <= 0.0**: Penalties are removed (Fast mining).
   - **Value > 0.0**: Penalties are applied (Slow mining).
@@ -71,13 +72,12 @@ When referencing attributes in JSON, the engine follows these rules:
 ## Attribute Modifiers
 Used in both [[Actions]] and [[Traits]] to modify player stats.
 
-- `attribute`: (String) Registry ID (e.g. `minecraft:generic.luck`) or alias (e.g. `hp`, `ad`, `speed`, `ap`, `crit`, `luck`, `armor`).
-- `value`: ([[Scaling]]) Amount to modify.
-- `operation`: `ADDITION`, `MULTIPLY_BASE`, `MULTIPLY_TOTAL`.
-- `method`: (String) Optional. `ADD` (default) or `REMOVE`. Use `REMOVE` to actively strip a modifier by its ID.
-- `managed`: (Boolean) Optional. If `true`, the modifier periodically re-syncs its [[Scaling]] value every `interval`.
-- `condition`: ([[Conditions]]) Optional. If `managed` is true, this is a **Lifecycle Check** (it auto-purges if false). If `managed` is false, it's a **Gate** (checked only once on application).
-- `interval`: (Int) Optional. Ticks between sync/lifecycle checks. Default: `20`.
+- `id`: (String) The modifier's identity. A trait uses its own `id`; an action needs one, and applying the same `id` again replaces the modifier.
+- `attribute`: (String) The attribute's full registry ID, e.g. `minecraft:generic.luck` or `creraces:ability_power`. When Apothic Attributes is installed, CreRaces attributes it replaces (crit rate, ability haste, ...) use Apothic's.
+- `value`: ([[Scaling]]) Amount to modify. Default: `0`.
+- `operation`: `add_value`, `add_multiplied_base`, `add_multiplied_total`, the same on both game versions. Default: `add_value`.
+- **As a trait**: re-evaluated every second, so scaling values stay current, and present only while `condition` holds.
+- **As an action**: applied once, on the caster by default (`entity`). With `keep_while` ([[Conditions]], players only) the value is re-evaluated every second and the modifier removes itself once the condition fails. `creraces:remove_modifier` takes it off by `id`.
 
 ---
 *For attribute-based math, see [[Scaling]].*
@@ -85,15 +85,15 @@ Used in both [[Actions]] and [[Traits]] to modify player stats.
 ---
 ## Apothic Attributes Routing Table
 
-All `creraces:` attributes that redirect to their `attributeslib:` equivalents when Apothic Attributes is loaded:
+`creraces:` attributes that redirect to Apothic's when it is loaded:
 
-- `creraces:crit_rate` → `attributeslib:crit_chance`
-- `creraces:ability_haste` → `attributeslib:cooldown_reduction`
-- `creraces:attack_damage` → `attributeslib:attack_damage`
-- `creraces:magic_resist` → `attributeslib:magic_resistance`
-- `creraces:healing_received` → `attributeslib:healing_received`
+- `creraces:crit_rate` → `crit_chance`
+- `creraces:ability_haste` → `cooldown_reduction` (1.21.1 only; 1.20.1 has no equivalent)
+- `creraces:crit_damage`, `creraces:healing_received`, `creraces:armor_pierce`, `creraces:armor_shred` → the same name
 
-All other attributes fall back to their `creraces:` versions.
+All others keep their `creraces:` version. Apothic applies crits and healing received itself (CreRaces' own crit roll then stays off), while CreRaces' damage formula reads the redirected armor pierce and shred. Effects that change CreRaces' own `healing_received` (Grievous Wounds) still apply alongside Apothic's.
+
+Apothic's own attributes can be used directly, e.g. `attributeslib:life_steal`. The 1.20.1 namespace `attributeslib` works on both versions.
 
 ---
 ## Race JSON Base Stats
@@ -114,15 +114,4 @@ These race JSON fields initialize the player's RPG stat variables the moment a r
 `creraces:max_mana` automatically receives a flat bonus equal to `AP * 0.3` (30% of the player's current ability power). This bonus is applied by `eikiJudgment` on every attribute sync and is an engine-level behavior — it cannot be removed or overridden via JSON.
 
 `creraces:healing_received` has a **default value of `1.0`** (100% — normal healing). Values below 1.0 reduce incoming healing; values above 1.0 amplify it. The Grievous Wounds effect sets it to `0.6` (40% reduction).
-
----
-## Additional Attribute Aliases
-
-The following aliases are resolved by the engine but not listed in the main alias table:
-
-- `mana`, `max_mana` → `creraces:max_mana`
-- `energy`, `max_energy` → `creraces:max_energy`
-- `rage`, `max_rage` → `creraces:max_rage`
-- `grit`, `max_grit` → `creraces:max_grit`
-- `life_steal`, `lifesteal` → `attributeslib:life_steal` (Apothic Attributes only; resolves to `null` if the mod is absent)
 

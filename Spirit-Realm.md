@@ -11,8 +11,10 @@ The **Spirit Realm** is a logical overlay in the CreRaces engine. It is not a se
 
 The engine tracks if a player **is** a spirit separately from whether they are currently **in** the spirit realm.
 
-- **Presence** (`creraces:spirit`): Returns true if the player is currently in the Spirit Realm.
-- **Identity** (`is_spirit`): A passive flag that defines the player as a spirit race.
+- **Presence** (flag `in_spirit_realm`): True while the player is in the Spirit Realm. Mobs carry it as the `creraces:in_spirit_realm` tag.
+- **Identity** (flag `spirit`): A spirit is a player whose race sets `creraces:is_spirit`, or who has the `spirit` flag. Mobs are spirits when tagged `creraces:spirit`. A spirit stays a spirit outside the realm, and a non-spirit inside the realm stays what it is.
+
+Both are read with the `creraces:flag` condition and set with `creraces:set_flag`.
 
 ### Dimensional Transit
 - **Spirits**: Can use **Torii Gates** to enter or leave the dimension at will.
@@ -40,15 +42,15 @@ Players who are **in the Spirit Realm** automatically receive the following pass
 The Spirit Realm uses a **9-Day Lunar Cycle** (independent of the standard 8-day moon).
 
 - **Convergence**: Occurs on the **9th Day** at **Night**.
-- **Global State**: `creraces:is_spirit_moon` becomes true, triggering world-effects and ability scaling.
+- **Global State**: `creraces:spirit_moon` becomes true, triggering world-effects and ability scaling.
 
 ---
 
 ## 4. Conditions
 
-- `creraces:is_spirit_moon`: (Boolean) True during the 9th-night convergence. See [[World-States]].
-- `creraces:entity_data`: (`key: is_spirit`) Returns `1.0` if the entity is a spirit-identity race (physiological flag, not realm presence).
-- `creraces:is_spirit`: (Boolean, `value` default `true`) True if the player belongs to a spirit-identity race. Evaluates `vars.isSpirit()` — the physiological identity flag. This is distinct from `creraces:spirit`, which checks realm presence (`isInSpiritRealm()`).
+- `creraces:spirit_moon`: (Boolean) True during the 9th-night convergence. See [[World-States]].
+- `creraces:flag` with `"flag": "spirit"`: True if the player is a spirit by race or by flag, inside the realm or not.
+- `creraces:flag` with `"flag": "in_spirit_realm"`: True while the player is in the realm.
 
 ---
 

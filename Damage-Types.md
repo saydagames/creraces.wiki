@@ -67,7 +67,7 @@ Custom damage types are referenced by their registry ID in the `creraces:damage`
 ```json
 {
   "type": "creraces:damage",
-  "amount": { "base": 5.0, "scales_with": "creraces:ap" },
+  "amount": { "base": 5.0, "scales_with": "creraces:ability_power" },
   "damage_type": "creraces:boiling"
 }
 ```

@@ -8,6 +8,13 @@ The CreRaces engine uses the `creraces:` prefix to identify **Engine Components*
 
 Any root-level key that is **unprefixed** is automatically treated as a **Category**. This allows the engine to discover and load modular traits from custom collections (e.g., `utility` or `combat_traits`) to better keep track of logic.
 
+### Common Keys
+- Times are in ticks; a duration of `-1` is infinite. Values like operations and modes are lowercase.
+- Colors are `"#RRGGBB"` or `"#AARRGGBB"`. Addon colors are called `tint`, as in Twilight Lib.
+- `entity` (`self` / `target`) picks who an action or condition works on, and `position` (see [[Positions]]) where.
+- `item`, `block` and `entity_type` take an ID or a `#tag`; `not_<key>` negates one.
+- Any stored number (resources, states, cooldowns, attributes, ...) is a [[Scaling]] stat: check it with `compare`, change it with `modify_value`.
+
 ---
 
 ## Documentation Index
@@ -16,12 +23,17 @@ Any root-level key that is **unprefixed** is automatically treated as a **Catego
 - [[Races]]: How to define race JSON files and metadata.
 - [[Passives]]: Root-level behavioral flags and hardcoded properties.
 - [[Traits]]: Modular components for complex behaviors.
+- [[Globals]]: Event handlers not tied to a race or ability.
 
 ### Logic & Scaling
 - [[Actions]]: Catalog of available action verbs for effects.
 - [[Conditions]]: Logic gates for actions and traits.
 - [[Scaling]]: Dynamic math and attribute-based scaling.
+- [[Data-Values]]: Typed persistent-data reads and writes.
 - [[Target-Filter]]: Complex targeting logic (enemies vs allies).
+- [[Positions]]: Where block actions, particles, summons and area searches happen.
+- [[Templates]]: Reusable action lists with arguments.
+- [[Clones]]: Copies of a player that repeat their movement, abilities and attacks.
 
 ### Systems
 - [[Attributes]]: Custom attributes added by CreRaces.

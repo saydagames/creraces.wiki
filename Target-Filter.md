@@ -1,6 +1,6 @@
 # Target Filter
 
-Target Filters allow you to precisely define who is affected by [[Actions]] or [[Traits]]. They are used in AoE actions, auras, and entity conditions.
+Target Filters decide which entities an area or event picks: `aoe`, `raycast`, `beam`, `has_entities`, the `target_filter` condition, and the `on_hit` / `on_kill` / `on_hurt` traits. Single-target actions pick their entity with `entity` instead (see [[Actions]]).
 
 > [!NOTE]
 > Target Filters follow the global [[Engine Formatting Standards|Home]].
@@ -22,10 +22,11 @@ Categories are evaluated in two steps:
 ### Deny-Only Shorthand
 If the `targets` array contains **only** negation entries and no positive allow categories, the engine automatically treats `"all"` as the allow baseline. This means `["!self"]` behaves identically to `["all", "!self"]` — you do not need to add `"all"` explicitly when your intent is "everyone except X".
 
+### Typos
+A rule that isn't recognized is reported at load time. If every allow rule failed to parse, the filter allows nobody, so a typo never widens what an action hits.
+
 ### Default Behavior
-If the `targets` key is missing, the engine uses **Context-Aware Defaults** to balance safety and convenience:
-- **Single-Target Buffs & Visuals**: `["enemies", "self"]` (e.g., `apply_effect` with radius 0, `modify_resource`, `spawn_particles`).
-- **AOE & Damage Actions**: `["enemies"]` (e.g., `aoe`, `damage`, `beam`, `apply_effect` with radius > 0).
+Without a `targets` key: `["enemies"]` for `aoe`, `raycast`, `beam`, `has_entities`, `on_hit` and `on_kill`; `["all"]` for `on_hurt`.
 
 ---
 
@@ -36,14 +37,15 @@ If the `targets` key is missing, the engine uses **Context-Aware Defaults** to b
 - `self`: (Category) The player or entity that triggered the effect.
 - `allies`: (Category) Entities on the same team as the caster. This includes the caster themselves and any tamed animals (pets) owned by the caster or their teammates.
 - `enemies`: (Category) Entities that can be hurt by the caster (includes neutral mobs).
-- `players`: (Category) Filters for player entities only.
-- `mobs`: (Category) Filters for non-player living entities.
+- `players`: (Category) Every player, allied or not, including the caster. Narrow it with `!self` or `!allies`.
+- `mobs`: (Category) Every non-player living entity, allied or not (pets included). Narrow it with `!allies`.
+- `owned`: (Category) Pets, servants and other mobs whose owner is the caster.
 
-### Parameterized Selectors
-These accept a value after the colon and can be negated with `!` like standard selectors.
-- `is_spirit`: Matches players currently in the spirit realm.
-- `has_effect:<id>`: Matches entities that have the specified mob effect active (e.g., `has_effect:minecraft:poison`). Namespace defaults to `minecraft:` if omitted.
-- `race:<id>`: Matches players whose active race matches the given ID (e.g., `race:creraces:elf`). Namespace defaults to `creraces:` path match if no colon is provided.
+### What an Entity Is or Has
+Rules only describe how an entity relates to the caster. Its type, race, effects or flags are checked with a `condition` next to the `targets` (on `aoe`, `raycast`, `beam`, `has_entities` and the event traits), with each candidate as the target:
+- Zombies only: `"condition": { "type": "creraces:entity_type", "entity_type": "minecraft:zombie" }`
+- Poisoned enemies: `"condition": { "type": "creraces:has_effect", "effect": "minecraft:poison" }`
+- Spirits: `"condition": { "type": "creraces:flag", "flag": "spirit", "entity": "target" }`
 
 ### Operators
 - `!`: (Prefix) Negates the following category. If a target matches a negated category, they are excluded even if they match an allowed one.

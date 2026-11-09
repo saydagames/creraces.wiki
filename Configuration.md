@@ -15,11 +15,11 @@ These settings prevent abilities from causing excessive world damage or server l
 
 ### `REMOVE_BLOCK_HARDNESS_LIMIT`
 - **Default**: `-1.0` (Unrestricted)
-- **Description**: Sets the maximum hardness of blocks that can be removed by the `creraces:remove_block` action.
+- **Description**: Sets the maximum hardness of blocks the `creraces:break_blocks` action can break.
 - **Logic**:
-    - If set to `-1.0`, all blocks (including Bedrock) can be removed.
-    - If set to a positive value (e.g., `50.0`), any block with `hardness < 0` (indestructible) is protected, and only blocks with `0 <= hardness <= limit` can be removed.
-- **Override**: Abilities can bypass this limit using the `"bypass": true` parameter in their JSON definition.
+    - If set to `-1.0`, there is no hardness limit. Indestructible blocks (`hardness < 0`, e.g. Bedrock) are always protected.
+    - If set to a positive value (e.g., `50.0`), only blocks with `0 <= hardness <= limit` can be broken.
+- **Override**: `"bypass": true` on the action ignores both the limit and the protection.
 
 ### `BREAK_BLOCKS_MAX_RADIUS`
 - **Default**: `-1` (Unrestricted)
@@ -27,7 +27,7 @@ These settings prevent abilities from causing excessive world damage or server l
 
 ### `AOE_MAX_RADIUS`
 - **Default**: `-1` (Unrestricted)
-- **Description**: Caps the maximum radius for Area of Effect (`creraces:aoe`) actions.
+- **Description**: Caps the radius of area searches: `aoe`, `beam` (width), `recall_projectiles` and the `has_entities` condition.
 
 ### `BEAM_MAX_LENGTH`
 - **Default**: `-1` (Unrestricted)
@@ -50,7 +50,7 @@ These settings prevent abilities from causing excessive world damage or server l
 - **Description**: Caps the string length of NBT keys used in entity data modification. Set to `-1` to disable.
 
 ### Scaling Integration
-Configuration fields can be read dynamically by the engine using the `config:` prefix. See **[[Scaling Values#configuration-values-config]]** for usage details.
+Configuration fields can be read dynamically by the engine using the `config:` prefix. See **[[Scaling#configuration-values-config]]** for usage details.
 
 ---
 
@@ -62,7 +62,7 @@ Configuration fields can be read dynamically by the engine using the `config:` p
 
 ### `MASS_SUMMON_MAX_COUNT`
 - **Default**: `-1` (Unrestricted)
-- **Description**: Caps the maximum number of entities summoned in a single mass-summon action.
+- **Description**: Caps the `count` of a single `creraces:summon_entity` action.
 
 ---
 
@@ -70,7 +70,7 @@ Configuration fields can be read dynamically by the engine using the `config:` p
 
 ### `ABILITY_HASTE_CAP`
 - **Default**: `40.0`
-- **Description**: The maximum percentage reduction for ability cooldowns. 40.0 = 40% reduction.
+- **Description**: The maximum percentage reduction for ability cooldowns. 40.0 = 40% reduction. Values above 100 have no further effect.
 
 ### `FORCED_SELECTION`
 - **Default**: `true`
@@ -170,7 +170,7 @@ Controls Tiny-race micro-block placement and crafting.
 | Config Key | Default | Description |
 | :--- | :--- | :--- |
 | `MINI_BUILD_ENABLED` | `true` | Master toggle for micro-block building. |
-| `MINIBUILD_REQUIRES_LEARNED` | `true` | Players must learn the ability before building. |
+| `MINI_BUILD_REQUIRES_LEARNED` | `true` | Players must learn the ability before building. |
 | `MINI_FURNACE_ENABLED` | `true` | Enables micro-furnace functionality. |
 | `MINI_PLACE_WHITELIST_ENABLED` | `true` | Enforces the block placement whitelist. |
 | `MINI_CRAFTING_DISTANCE_SQR` | `64.0` | Squared block distance from micro-crafting table. |
@@ -280,7 +280,7 @@ Per-tick damage scaling for custom DoT effects:
 
 ### `SAG_WINGS`
 - **Default**: `true`
-- **Description**: Whether wings sag/droop when the player is not flying.
+- **Description**: Whether rain soaks fairy wings (`creraces:soggy`) as well as water. Read from race JSON as `config:SAG_WINGS`.
 
 ### `GSTATE_ENABLED`
 - **Default**: `true`
@@ -366,6 +366,18 @@ Controls the Fairy Realm dimension boundary.
 | Config Key | Default | Description |
 | :--- | :--- | :--- |
 | `FAIRY_REALM_BORDER_SIZE` | `1000` | World-border size (in blocks) of the Fairy Realm dimension. |
+| `VEILWOOD_FOREST_ENABLED` | `true` | Generates the Veilwood Forest overworld biome. Requires TerraBlender. |
+| `FAIRY_SOURCE_PICKUP_ENABLED` | `false` | Lets buckets pick up Fairy Source. |
+| `FAIRY_SOURCE_CONVERSION_ENABLED` | `false` | Lets Fairy Source form a new source block between two sources, like water's `waterSourceConversion`. |
+
+---
+
+## Essence
+
+| Config Key | Default | Description |
+| :--- | :--- | :--- |
+| `ESSENCE_VORTEX_WORLDGEN_ENABLED` | `true` | Lets essence vortex structures generate in the world. |
+| `ESSENCE_VORTEX_CONVERSION_ENABLED` | `true` | Right-clicking an essence vortex with a shard converts it to that shard's essence type. |
 
 ---
 

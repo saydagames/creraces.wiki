@@ -8,7 +8,7 @@
 
 World states provide a reliable way to trigger events that should happen for everyone at the same time.
 
-- **Global Consistency**: A condition like `creraces:is_spirit_moon` will always return the same value for every player on the server.
+- **Global Consistency**: A condition like `creraces:spirit_moon` will always return the same value for every player on the server.
 - **Zero Overhead**: These states do not occupy data slots on the player; they are calculated by the world itself.
 
 ---
@@ -19,7 +19,7 @@ The **Spirit Moon** is a recurring celestial event used primarily by Spirit race
 
 - **Occurrence**: Every 9th night (Night of Day 9, 18, 27, etc.).
 - **Night Window**: Ticks `12500` (Dusk) through `23500` (Sunrise) within that day.
-- **Condition**: Use `creraces:is_spirit_moon` to check for this state.
+- **Condition**: Use `creraces:spirit_moon` to check for this state.
 
 ### JSON Example
 This example shows a trait that only activates during the Spirit Moon:
@@ -30,9 +30,8 @@ This example shows a trait that only activates during the Spirit Moon:
   "type": "creraces:attribute_modifier",
   "attribute": "minecraft:generic.attack_damage",
   "value": { "base": 5.0 },
-  "operation": "addition",
   "condition": {
-    "type": "creraces:is_spirit_moon"
+    "type": "creraces:spirit_moon"
   }
 }
 ```
@@ -72,44 +71,32 @@ Any namespaced ID is a valid state key. Bare keys without a colon default to the
 
 For the full JSON field listing for reading and writing states, see:
 - **[[Scaling]]** — `state:` prefix in ScalingValue fields (reading a state as a numeric input to any scaled parameter).
-- **[[Actions]]** — `creraces:modify_value` (set/add/multiply a state, capture coordinates, mark persistent) and `creraces:toggle_state` (flip a state between two values with transition actions).
-- **[[Conditions]]** — `creraces:state_equals` / `creraces:state` (compare a state value) and `creraces:resource_level` with `resource: "state:<key>"`.
+- **[[Actions]]** — `creraces:modify_value` (set/add/multiply a state, mark persistent) and `creraces:toggle_state` (flip a state between two values with transition actions).
+- **[[Conditions]]** — `creraces:compare` with a `state:` stat (compare a state value).
 
 ---
 
 ## 4. Coordinate Node Pattern (`state_x` / `state_y` / `state_z`)
 
-A common race design pattern stores a world position across three separate state variables by using `creraces:modify_value` with a positional `mode`. This is the **coordinate node pattern**, used for abilities that need to remember a location for a later teleport or distance check.
+A common race design pattern stores a world position across three separate state variables. This is the **coordinate node pattern**, used for abilities that need to remember a location for a later teleport or distance check. `claim_territory` stores its anchor this way by itself.
 
 ### JSON Example: Storing a Position
 
 ```json
 [
-  { "type": "creraces:modify_value", "resource": "state:node_x", "mode": "BLOCK_X", "operation": "set" },
-  { "type": "creraces:modify_value", "resource": "state:node_y", "mode": "BLOCK_Y", "operation": "set" },
-  { "type": "creraces:modify_value", "resource": "state:node_z", "mode": "BLOCK_Z", "operation": "set" }
+  { "type": "creraces:modify_value", "state": "node_x", "value": { "scales_with": "position(self, x)", "math": "floor" } },
+  { "type": "creraces:modify_value", "state": "node_y", "value": { "scales_with": "position(self, y)", "math": "floor" } },
+  { "type": "creraces:modify_value", "state": "node_z", "value": { "scales_with": "position(self, z)", "math": "floor" } }
 ]
 ```
+
+`position(...)` reads `self`, `target`, `block` (the interacted block) or `look`; see [[Scaling]] and [[Positions]].
 
 ### JSON Example: Recalling a Position
 
 ```json
 {
   "type": "creraces:teleport",
-  "x": "state:node_x",
-  "y": "state:node_y",
-  "z": "state:node_z"
+  "position": { "from": "origin", "x": { "base": 0.5, "scales_with": "state:node_x" }, "y": "state:node_y", "z": { "base": 0.5, "scales_with": "state:node_z" } }
 }
 ```
-
-### Available `mode` values for coordinate capture
-
-| `mode` | Stored value |
-| :--- | :--- |
-| `"STATIC"` | The `value` field (default, no coordinate capture) |
-| `"POS_X"` / `"POS_Y"` / `"POS_Z"` | Player's precise sub-block position + `offset_x/y/z` |
-| `"BLOCK_X"` / `"BLOCK_Y"` / `"BLOCK_Z"` | Player's block-grid position + `offset_x/y/z` (integer) |
-| `"TARGET_X"` / `"TARGET_Y"` / `"TARGET_Z"` | Target entity's precise position + `offset_x/y/z` |
-| `"TARGET_BLOCK_X"` / `"TARGET_BLOCK_Y"` / `"TARGET_BLOCK_Z"` | Block targeted by the player's look-ray (or `interact_pos`) + `offset_x/y/z` |
-
-`offset_x`, `offset_y`, and `offset_z` are [[Scaling]] fields, all defaulting to `0.0`.

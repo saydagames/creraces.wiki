@@ -40,7 +40,7 @@ The `custom:` prefix allows scaling and conditions to interact with persistent p
 ### 1. Scaling Logic
 Reference a custom numeric value in any [[Scaling]] block:
 ```json
-"power": {
+"amount": {
   "base": 0.0,
   "scales_with": "custom:stored_energy",
   "factor": 1.0
@@ -50,15 +50,15 @@ Reference a custom numeric value in any [[Scaling]] block:
 > **Persistent States**: For purely numerical variables (like ability stacks or energy counters), it is recommended to use the `state:` prefix instead. See [[Scaling]] for details.
 
 > [!TIP]
-> You can also use `var:gstate` to scale values based on the player's gender state (0 or 1).
+> You can also use `resource:gstate` to scale values based on the player's gender state (0 or 1).
 
 ### 2. Condition Logic
-Check the current value of a customization key or special variable using `creraces:customization_equals`:
+Check the current value of a customization key using `creraces:customization` (an unset key reads as the race's default; without `values` it checks the key is set). Use `creraces:race` for the race, and `creraces:compare` on `resource:gstate` for the gender state.
 ```json
 {
-  "type": "creraces:customization_equals",
-  "id": "race",
-  "values": ["creraces:human", "creraces:elf"]
+  "type": "creraces:customization",
+  "customization": "tail_count",
+  "values": ["3", "4", "5"]
 }
 ```
 
@@ -66,24 +66,14 @@ Check the current value of a customization key or special variable using `crerac
 
 ## Modifying Data
 
-Use the `creraces:set_customization` action to save data mid-game. This is powerful for tracking coordinates, dimensions, or custom counters.
+Use the `creraces:set_customization` action to save data mid-game.
 
 ### Action Parameters
 - `key`: The customization ID to save to.
-- `value`: Static value (used if mode is `STATIC`).
-- `mode`: The source of the new value.
-- `offset_x/y/z`: optional [[Scaling]] applied to positions.
+- `value`: A [[Data-Values]] value, stored as text: a literal (`"blue"`), a [[Scaling]] value (`{ "type": "double", "scaling": "position(self, x)" }` for a coordinate), or something read off an entity.
+- `operation`: `set` or `remove` (deletes the key). Default: `set`.
 
-| Mode | Description |
-| :--- | :--- |
-| `STATIC` | Saves the literal string provided in `value`. |
-| `POS_X/Y/Z` | Saves the player's current coordinate. |
-| `POS_DIM` | Saves the player's current dimension (e.g., `minecraft:overworld`). |
-| `BLOCK_X/Y/Z` | Saves the player's current block position (integer). |
-| `TARGET_X/Y/Z` | Saves the coordinate of the entity being interacted with. |
-| `TARGET_BLOCK_X/Y/Z` | Saves the position of the block being interacted with. |
-| `TARGET_BLOCK_DIM` | Saves the dimension of the block being interacted with. |
-| `REMOVE` | Deletes the customization key from the player. |
+For numbers you only calculate with, `modify_value` with `custom:<key>` is simpler.
 
 ---
 
@@ -118,18 +108,17 @@ Customization options are declared in the `creraces:customization` array of a ra
 | `id` | String | `"unknown"` | The key used in placeholders (`{id}`) and `custom:` references. Must be unique within the race. |
 | `type` | String | `"property"` | Option type. See types table below. |
 | `options` | Array\<String\> | `[]` | Allowed values. If empty, the Mirror shows a free-text field; if populated, it shows a cycle button. |
-| `defaultValue` / `default` | String | `""` | Value used before the player has customized this option. Either spelling is accepted. |
+| `default` | String | `""` | Value used before the player has customized this option. |
 | `hidden` | Boolean | `false` | If `true`, the option is invisible in the Mirror GUI but still readable by placeholders and logic. Useful for engine-managed keys. |
-| `addonId` | String | `null` | A single Twilight Lib addon ID that is always activated when this customization is applied. If `type` is `tint`, the current value is applied as a hex tint to this addon. |
+| `addon` | String | `null` | A single Twilight Lib addon ID that is always activated when this customization is applied. If `type` is `tint`, the current value tints this addon. |
 | `addons` | Object | `null` | Maps option values to addon IDs. See below. |
-| `race_defaults` / `creraces:race_defaults` | Object | `{}` | Per-race overrides for this entry's default value. Keys are race IDs, values are default strings. Merged with the top-level `creraces:race_defaults` block. |
 
 ### Option Types
 
-| Type | Behaviour |
+| Type | Behavior |
 | :--- | :--- |
 | `property` | General-purpose string value. No automatic cosmetic side-effect. |
-| `tint` | Treats the value as a hex color string (`#RRGGBB`) and applies it as a tint to the addon referenced by `addonId`. |
+| `tint` | Treats the value as a hex color (`#RRGGBB`) and tints the addon referenced by `addon` with it. |
 
 ### Example: Cycle Cosmetic Option
 
@@ -140,7 +129,7 @@ Customization options are declared in the `creraces:customization` array of a ra
       "id": "tail_style",
       "type": "property",
       "options": ["fluffy", "thin", "none"],
-      "defaultValue": "fluffy",
+      "default": "fluffy",
       "addons": {
         "fluffy": "twilight_lib:fluffy_tail",
         "thin":   "twilight_lib:thin_tail"
@@ -157,8 +146,8 @@ When the player selects `thin`, the engine activates `twilight_lib:thin_tail`. T
 {
   "id": "fur_color",
   "type": "tint",
-  "defaultValue": "#CC8844",
-  "addonId": "twilight_lib:wolf_fur"
+  "default": "#CC8844",
+  "addon": "twilight_lib:wolf_fur"
 }
 ```
 The addon `twilight_lib:wolf_fur` is always activated, and the hex value stored in `fur_color` is applied as its color tint.
@@ -170,8 +159,8 @@ Each key in `addons` corresponds to an option value. Its value can be:
 - **A string** — the addon ID to activate directly. Supports placeholders such as `{color}` or `{tail_count}`.
 - **An array** — a fallback chain. Entries resolve in order; the first to succeed stops evaluation. A string or a conditionless object always succeeds. An object with a `condition` succeeds only when the condition passes; otherwise evaluation continues to the next entry.
 - **An object** with:
-  - `id` (string, required) — the addon ID to activate. Supports placeholders.
-  - `tint` (string, optional) — a hex literal or `{key}` placeholder applied as a tint to this addon.
+  - `addon` (string, required) — the addon ID to activate. Supports placeholders.
+  - `tint` (string, optional) — a hex literal or `{customization}` placeholder that tints this addon.
   - `condition` (object, optional) — a standard [[Conditions]] block; this entry is skipped when the condition fails.
 
 Additionally, the object may contain a special `"pattern"` key whose value is a string where `{self}` is substituted with the current option value to form an addon ID:
@@ -192,22 +181,22 @@ If the player's choice is `angel`, this resolves to `twilight_lib:angel_wings`.
       "id": "tail_count",
       "type": "property",
       "options": ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
-      "defaultValue": "1",
+      "default": "1",
       "hidden": true
     },
     {
       "id": "tail_style",
       "type": "property",
       "options": ["standard", "alt"],
-      "defaultValue": "standard",
+      "default": "standard",
       "addons": {
         "standard": "kitsune_tails_{tail_count}",
         "alt": [
           {
-            "id": "kitsune_tails_{tail_count}_alt",
+            "addon": "kitsune_tails_{tail_count}_alt",
             "condition": {
-              "type": "creraces:customization_equals",
-              "id": "tail_count",
+              "type": "creraces:customization",
+              "customization": "tail_count",
               "values": ["3", "4", "5"]
             }
           },
@@ -218,17 +207,17 @@ If the player's choice is `angel`, this resolves to `twilight_lib:angel_wings`.
     {
       "id": "feather_color",
       "type": "tint",
-      "addonId": "twilight_lib:harpy_wings",
-      "defaultValue": "#FFFFFF"
+      "addon": "twilight_lib:harpy_wings",
+      "default": "#FFFFFF"
     },
     {
       "id": "leg_style",
       "type": "property",
       "options": ["standard", "alt"],
-      "defaultValue": "standard",
+      "default": "standard",
       "addons": {
-        "standard": { "id": "twilight_lib:harpy_legs", "tint": "{feather_color}" },
-        "alt":      { "id": "twilight_lib:harpy_legs_alt", "tint": "{feather_color}" }
+        "standard": { "addon": "twilight_lib:harpy_legs", "tint": "{feather_color}" },
+        "alt":      { "addon": "twilight_lib:harpy_legs_alt", "tint": "{feather_color}" }
       }
     }
   ]
@@ -250,7 +239,7 @@ Translation keys used by the GUI:
 
 ### Inheritance Behavior
 
-When a child race inherits from a parent via `creraces:parent_race` or `creraces:parent_races`, the `creraces:customization` array is **merged by `id`**: a child entry whose `id` matches a parent entry fully replaces that parent entry. Entries with new IDs are appended. This differs from trait category arrays, which always append.
+When a child race inherits from a parent via `creraces:parent_races`, the `creraces:customization` array is **merged by `id`**: a child entry whose `id` matches a parent entry fully replaces that parent entry. Entries with new IDs are appended. This differs from trait category arrays, which always append.
 
 ---
 *For logic filters using these values, see [[Conditions]].*

@@ -25,8 +25,8 @@ Every ability requires basic identification and configuration:
 ## 2. Activation Types
 
 - **`ACTIVE`**: Manually triggered via the skill wheel or a keybind.
-- **`PASSIVE`**: Always active when enabled; can be toggled via the GUI.
-- **`INNATE`**: Permanent race traits that cannot be disabled by the player.
+- **`PASSIVE`**: Re-runs its actions every second while equipped in any slot, for lasting bonuses.
+- **`INNATE`**: Runs the same way as `PASSIVE`.
 - **`ULTIMATE`**: High-power active abilities that typically have long cooldowns.
 
 ---
@@ -36,7 +36,7 @@ Every ability requires basic identification and configuration:
 The `creraces:actions` list is where you define what actually happens when the ability is triggered.
 
 - **`creraces:actions`**: Executed on activation. 
-- **`creraces:on_deactivate`**: Executed when a `PASSIVE` or persistent ability is turned off.
+- **`creraces:on_deactivate`**: Executed when the ability is unequipped or its active time runs out.
 
 ### Execution Logic
 - **Fail-Safe**: If any action returns `false` (e.g., a raycast misses a target), subsequent actions are skipped, and **no cost or cooldown is applied**. This ensures players aren't punished for missed skillshots.
@@ -51,7 +51,7 @@ This active ability toggles a Foxfire state. On activation it jumps the player u
 {
   "creraces:name": "ability.creraces.foxfire.name",
   "creraces:description": "ability.creraces.foxfire.description",
-  "creraces:type": "ACTIVE",
+  "creraces:type": "active",
   "creraces:icon": "minecraft:textures/item/blaze_powder.png",
   "creraces:cooldown": 0,
   "creraces:cost": 0,
@@ -75,13 +75,11 @@ This active ability toggles a Foxfire state. On activation it jumps the player u
           "particle": "minecraft:soul_fire_flame",
           "count": 20,
           "speed": 0.1,
-          "dx": 0.5,
-          "dy": 0.5,
-          "dz": 0.5
+          "spread": 0.5
         },
         {
           "type": "creraces:dash",
-          "power": { "base": 0.4 },
+          "strength": { "base": 0.4 },
           "direction": "up"
         }
       ],
@@ -105,7 +103,7 @@ Any action object may include an optional `chance` field. When present, the engi
 
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `chance` | [[Scaling\|ScalingValue]] | `1.0` | Probability (0.0–1.0) the action fires. `0.5` fires roughly half the time. |
+| `chance` | [[ScalingValue\|Scaling]] | `1.0` | Probability (0.0–1.0) the action fires. `0.5` fires roughly half the time. |
 
 ```json
 {
@@ -118,30 +116,12 @@ Any action object may include an optional `chance` field. When present, the engi
 
 ### Overlay Bars
 
-Any action can render an extra resource bar on the player's HUD by including `"show_bar": true` in its JSON object. The engine scans the entire action hierarchy automatically — no top-level ability field is required. Three action types support this feature:
-
-| Action Type | Required Extra Fields | Bar Source |
-| :--- | :--- | :--- |
-| `creraces:set_cooldown` | _(none beyond the normal `id` and `value`)_ | Tracks the cooldown stored under `id`; the `value` field becomes the bar maximum. |
-| `creraces:modify_resource` / `creraces:modify_value` | `bar_max` (Integer) | Tracks the resource or state stored under `resource`; `bar_max` becomes the bar maximum. |
-| `creraces:flight` (trait, see [[Traits]]) | _(none beyond the normal `exhaustion_cooldown` and `exhaustion_duration`)_ | Tracks the exhaustion cooldown; `exhaustion_duration` becomes the bar maximum. |
-
-Optional companion fields (valid on all three):
-
-| Field | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `bar_color` | String or Integer | `0xFFAAAAAA` | ARGB color as a hex string (`"#RRGGBB"` or `"0xAARRGGBB"`) or a raw integer. |
-| `label` | String | ID path | Text displayed next to the bar in the HUD. Deliberately not `name` — on trait objects like `creraces:flight`, `name` is already reserved for the trait's own stable ID. |
+An ability can show HUD bars for a state, cooldown or resource by listing them in `creraces:overlay_bars`. See [[Abilities#hud-overlay-bars]].
 
 ```json
-{
-  "type": "creraces:set_cooldown",
-  "id": "creraces:my_charge",
-  "value": 200,
-  "show_bar": true,
-  "bar_color": "#FF6600",
-  "label": "Charge"
-}
+"creraces:overlay_bars": [
+  { "source": "cooldown:creraces:my_charge", "max": 200, "color": "#FF6600", "name": "Charge" }
+]
 ```
 
 ---

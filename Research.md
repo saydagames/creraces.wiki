@@ -1,6 +1,6 @@
 # Research
 
-Research recipes define the hex-grid essence patterns players must assemble at the **Research Table** to unlock an [[Abilities|Ability]] scroll. They are loaded from `data/<namespace>/research_recipes/` at server-data reload.
+Research recipes define the hex-grid essence patterns players must assemble at the **Research Table** to unlock an [[Ability|Abilities]] scroll. They are loaded from `data/<namespace>/research_recipes/` at server-data reload.
 
 > [!NOTE]
 > Research recipes follow the global [[Engine Formatting Standards|Home]].
@@ -73,4 +73,4 @@ The stored pattern coordinates are compared directly against the grid with no no
 - Loaded by `HexRecipeManager` (`SimplePreparableReloadListener`) registered in `CreRaces.init()`.
 - The recipe list is cleared and rebuilt on every `/reload`.
 - Non-positioned patterns are stored pre-normalised at load time; positioned patterns are stored as written.
-- `ResearchTableBlockEntity.attemptCraft()` calls `HexRecipeManager.match()` — it requires an **Ink & Quill** in slot 0 and a **Blank Scroll** in slot 1. On success the quill is consumed and the scroll gains the ability NBT tag.
+- `ResearchTableBlockEntity.attemptCraft()` calls `HexRecipeManager.match()`, which requires an **Ink & Quill** in slot 0 and a **Blank Scroll** in slot 1. On success (outside creative) one essence per grid cell is drawn from storage next to the table, then from the Essence Belt, the quill loses one point of durability, and the scroll gains the ability NBT tag.
