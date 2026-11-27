@@ -1,12 +1,12 @@
 # Damage Types
 
-While Minecraft handles the registry and JSON structure for damage types, the CreRaces engine provides specific hooks for **dynamic scaling** and **specialized resistance logic** via custom damage tags and source-attribution.
+Damage types are vanilla JSON. CreRaces adds the tags below.
 
 ---
 
 ## Engine-Specific Tags
 
-The engine uses standard Minecraft damage tags to categorize sources for specialized trait logic. To integrate a new damage type into the resistance systems, add it to these tags in `data/creraces/tags/damage_type/`:
+To make a damage type count for resistances, add it to one of these tags in `data/creraces/tags/damage_type/`:
 
 | Tag | Purpose |
 | :--- | :--- |
@@ -31,7 +31,7 @@ minecraft:stalagmite, creraces:feather, creraces:bleeding
 #minecraft:is_fire, minecraft:magic, minecraft:indirect_magic
 minecraft:thorns, minecraft:dragon_breath, minecraft:fireball
 minecraft:unattributed_fireball, minecraft:wither_skull
-minecraft:lightning_bolt
+minecraft:lightning_bolt, creraces:ambush
 ```
 
 ### `#creraces:is_true` members
@@ -44,19 +44,24 @@ minecraft:in_wall, minecraft:generic, minecraft:sonic_boom
 creraces:ratvenom, creraces:boiling
 ```
 
+### `creraces:ambush`
+Magic damage that ignores the victim's hit cooldown, so it brings its own knockback and hurt flash even right after a hit.
+
+### `#creraces:smelts_loot`
+A mob killed by damage in this tag drops its loot cooked, as if it had died on fire. Members: `creraces:boiling`.
+
 ### `minecraft:no_knockback` (vanilla tag)
-The engine also references `minecraft:no_knockback` to suppress knockback on certain damage types. This is a standard vanilla tag — add damage types to it in your datapack to prevent knockback.
+Damage types in this tag cause no knockback.
 
 ---
 
 ## Persistent Source Attribution
 
-The engine extends combat by allowing effects (like `Ratvenom`) to "remember" who applied them even after a projectile or initial attack is gone. This enables **Ability Power (AP)** or **Attack Damage (AD)** scaling to be applied dynamically on every tick of an effect.
+Effects like Rat Venom credit their damage to whoever applied them, and scale with that entity's current stats. `apply_effect` records this for you.
 
 ### NBT Attribution
-When applying custom effects in Java, ensure you store the attacker's UUID in the victim's data under `creraces:source`.
-- **Scaling**: This allows the ticking logic to dynamically calculate damage based on the *attacker's* current stats.
-- **Death Messages**: Ensures that when a player dies to a periodic effect, they see the `<id>.player` variant of the death message for proper credit.
+From Java, store the attacker's UUID in the victim's persistent data under `creraces:source`.
+- A player killed by the effect gets the `<id>.player` death message.
 
 ---
 
@@ -73,13 +78,10 @@ Custom damage types are referenced by their registry ID in the `creraces:damage`
 ```
 
 ---
-*For damage-related logic, see [[Actions]].*
-
----
 
 ## Race-Level Damage Immunity
 
-A race can declare hard immunities in the top-level `creraces:immune_to_damage` array. The engine zeroes the incoming damage **before** any trait `modifyDamageTaken` callbacks run, so it cannot be overridden by trait scaling.
+A race's `creraces:immune_to_damage` list blocks those damage types outright, before any trait multipliers.
 
 ```json
 "creraces:immune_to_damage": [
@@ -88,5 +90,4 @@ A race can declare hard immunities in the top-level `creraces:immune_to_damage` 
 ]
 ```
 
-Each entry is matched against both the full namespaced registry ID (`minecraft:fall`) and the bare path segment (`fall`), so either form is accepted. This field lives at the **root level** of the race JSON alongside `creraces:name`, `creraces:traits`, etc.
-
+Entries can be `minecraft:fall` or just `fall`.

@@ -1,9 +1,9 @@
 # Actions
 
-Actions are the "verbs" of the engine, they perform changes to the world, the player, or entities. They are primarily used inside [[Traits]] components like `on_tick` or `on_hurt`.
+Actions change the world, the player or other entities. They run from [[Abilities]], [[Traits]] and [[Globals]].
 
 > [!NOTE]
-> Actions follow the global [[Engine Formatting Standards|Home]] and all actions that use **(Scaling)** values support the `state:self` pattern. When used within an ability, `state:self` will resolve to that specific ability's persistent state variables.
+> Actions follow the global [[Engine Formatting Standards|Home]]. In an ability, `state:self` is that ability's own state.
 
 ---
 
@@ -26,7 +26,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 
 ## Logic & Timing
 
-- `creraces:delay`: Delays execution of child actions. The event that triggered them (see `event:` in [[Scaling]]) is kept for them.
+- `creraces:delay`: Delays execution of child actions. The event that triggered them (see `event:` in [[Scaling]]) is kept for them. If the player dies before the delay is up, the actions don't run, unless the delay was started by their death (`on_death`).
   - `duration`: ([[Scaling]]) Ticks to wait. Subject to `DELAY_ACTION_MAX_TICKS` config. Default: `20`.
   - `actions`: (List) [[Actions]] to execute after the delay.
 - `creraces:conditional`: Executes different actions based on a condition.
@@ -88,14 +88,14 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `condition`: ([[Conditions]]) Checked with each candidate as the target.
   - `fail_if_empty`: (Boolean) Hitting nothing fails the action. Default: `false`.
   - `actions`: (List) [[Actions]] run on the entity hit.
-- `creraces:beam`: A beam along the caster's view that runs `actions` on every entity inside it.
+- `creraces:beam`: A beam from the caster's eyes along their view that runs `actions` on every entity it touches. Fired once, it flashes briefly; held, it follows the caster's view.
   - `range`: ([[Scaling]]) Length. Subject to `BEAM_MAX_LENGTH` config. Default: `16.0`.
-  - `radius`: ([[Scaling]]) Width. Subject to `AOE_MAX_RADIUS` config. Default: `0.25`.
-  - `yaw` / `pitch`: ([[Scaling]]) Degrees the beam turns right (negative: left) / up from the caster's view. A row of beams with stepped `yaw` in `delay`s makes a sweep. A held beam is always drawn along the view, so offsets suit instant beams. Default: `0`.
-  - `duration`: ([[Scaling]]) Ticks the beam stays up; with a duration or drain it becomes a held ability. Default: `0.0`.
-  - `drain_rate`: ([[Scaling]]) Resource drained per tick. Default: `0.0`.
+  - `radius`: ([[Scaling]]) How far from the beam's line a hitbox can be and still be hit; the beam is drawn this thick. Subject to `AOE_MAX_RADIUS` config. Default: `0.25`.
+  - `yaw` / `pitch`: ([[Scaling]]) Degrees the beam turns right (negative: left) / up from the caster's view. Default: `0`.
+  - `pierce_blocks`: (Boolean) Whether the beam goes through blocks; otherwise it ends at the first solid one. Default: `false`.
+  - `duration`: ([[Scaling]]) Ticks the beam stays up; with a duration or drain it becomes a held ability, which only an ability in a slot can be (anywhere else it fires once). Default: `0.0`.
+  - `drain_rate`: ([[Scaling]]) Resource drained per tick; a held beam with only a drain lasts until the resource runs out. Default: `0.0`.
   - `color`: (String) `#RRGGBB` or `#AARRGGBB`. Default: white.
-  - `sync_interval`: (Int) Ticks between client syncs. Default: `2`.
   - `targets`: Default: `["enemies"]`. See [[Target-Filter]].
   - `condition`: ([[Conditions]]) Checked with each candidate as the target.
   - `actions`: (List) [[Actions]] run on each entity hit.
@@ -117,7 +117,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `position`: ([[Positions]]) Default: a block above the target, or the caster when there is no target.
   - `block`: (String) Block ID, for `minecraft:block` and `minecraft:falling_dust`.
   - `item`: (String) Item ID, for `minecraft:item`.
-  - `color`: (String) `#RRGGBB`, for `minecraft:entity_effect`. Default: white. On 1.20.1 the colour is carried by the particle's motion, so `speed` has no effect on tinted particles there.
+  - `color`: (String) `#RRGGBB`, for `minecraft:entity_effect`. Default: white. On 1.20.1 `speed` has no effect on tinted particles.
   - `count`: ([[Scaling]]) Without a `shape`, the particles spawned. With one, the total spread over its `points`. Default: `10`.
   - `spread`: ([[Scaling]]) Scatter on every axis. `spread_x` / `spread_y` / `spread_z` set one axis. Default: `0.0`.
   - `speed`: ([[Scaling]]) Particle motion.
@@ -144,7 +144,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 
 ## Combat & Movement
 
-- `creraces:apply_effect`: Applies mob effects.
+- `creraces:apply_effect`: Applies mob effects. `creraces:charmed` keeps the target looking at the caster, unable to hurt them or walk away from them; a mob walks up to the caster and waits there.
   - `effect`: (String) Mob effect ID, or `effects`: (List) objects with `effect`, `duration` and `amplifier`.
   - `duration`: ([[Scaling]]) Ticks; `-1` is infinite. Default: `200`.
   - `amplifier`: ([[Scaling]]) Default: `0`.
@@ -171,6 +171,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `y_multiplier`: ([[Scaling]]) Vertical part of `forward` and `backward` dashes. Default: `0.0`.
   - `y_boost`: ([[Scaling]]) Flat vertical boost. Default: `0.0`.
   - `reset_fall`: (Boolean) Resets fall distance.
+  - `glide_animation`: (Boolean) Once in open air, the caster shows the elytra gliding pose until they land or touch liquid. Movement is unchanged. A dash from the ground or underwater has 1 second to reach open air. Default: `false`.
 - `creraces:apply_velocity`: Moves an entity.
   - `mode`: (String) `vector` (`x`, `y`, `z` as given), `look` (`x` along the entity's view, plus `y`), `push` (away from the caster) or `pull` (towards the caster). Default: `vector`.
   - `x` / `y` / `z`: ([[Scaling]]) Components. `push`/`pull` add `y` on top.
@@ -180,6 +181,8 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `position`: ([[Positions]]) Required, e.g. `{ "from": "origin", "x": "state:node_x", ... }`.
   - `dimension`: (String) Optional dimension ID.
   - `save_return_point`: (Boolean) Remembers where the player stood, so a tree gateway in the destination sends them back there. Default: `false`.
+  - `safety`: (String) Where to look for room when the entity wouldn't fit at `position` (its hitbox, at its current size, would overlap something solid; water, cobwebs and plants count as room). If it fits, it goes there as normal. `up` climbs a block at a time until it fits, `down` sinks a block at a time and can end in the void, `sideways` tries the blocks around it at the same height in widening squares. Finding no room fails the teleport. Default: `none` (go there regardless).
+  - `safety_range`: ([[Scaling]]) How far `sideways` looks. Default: `8`.
 - `creraces:change_size`: Applies a `scale` (same shape as a race's `creraces:scale`) to a player.
 - `creraces:disable_shield`: Knocks a player's shield down.
   - `duration`: ([[Scaling]]) Ticks, or `0` for vanilla's axe-hit time. Default: `60`.
@@ -244,7 +247,37 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `persistent`: (Boolean) Summoned mobs never despawn. Default: `false`.
   - `tag_data`: (List) Persistent data written before the entity enters the world: `{ "key": "...", "value": <[[Data-Values]]> }`. Values resolve against the caster and the target, not the new entity.
   - `actions`: (List) [[Actions]] run with each summoned living entity as the target.
-- `creraces:summon_clones`: Summons copies of the caster that repeat their movement, and can repeat their abilities and attacks. See [[Clones]].
+- `creraces:summon_clones`: Summons copies of the caster that repeat their movement around `center`: turned, mirrored, offset or a little behind. They look like the caster and keep their current size. They vanish when the caster dies, changes dimension or gets 96 blocks away, and are never saved. The caster's own hits never hurt them, nor do teammates' unless friendly fire is on.
+  - `clones`: (List) One entry per clone, at most 16:
+    - `rotation`: ([[Scaling]]) Degrees the caster's movement is turned around `center`. Default: `0`.
+    - `mirror`: (String) `none`, `left_right` or `front_back`, from the way the caster faced when casting. Default: `none`.
+    - `offset`: (Object) `right` / `up` / `forward` ([[Scaling]]) blocks, from the way the caster faced when casting. Default: `0`.
+    - `delay`: ([[Scaling]]) Ticks the clone lags behind, up to `100`. Default: `0`.
+  - `center`: ([[Positions]]) The point movement is turned and mirrored around. A clone with no rotation, mirror or offset stands where the caster does. Default: the caster.
+  - `duration`: ([[Scaling]]) Ticks until the clones vanish, `-1` until they break. Default: `200`.
+  - `health`: ([[Scaling]]) Damage a clone takes from attackers before it breaks. Default: `1`.
+  - `copy_abilities`: (Boolean) Clones cast every ability the caster casts, from where they stand and look, with no cost or cooldown. `self`, the `self` / `look` / `forward` [[Positions]] and aimed actions mean the clone; damage and ownership stay the caster's. Actions that only make sense on the caster (`teleport`, `modify_value`, `give_item`, the body actions, ...) are skipped, and a held `beam` fires once. Default: `false`.
+  - `copy_attacks`: (Boolean) When the caster swings, each clone hits whatever is in its own reach. Default: `false`.
+  - `damage_multiplier`: ([[Scaling]]) Scales copied hits and copied `damage` actions. Default: `1`.
+  - `damage_to_owner`: ([[Scaling]]) Share of each hit on a clone the caster takes too. Default: `0`.
+  - `distract`: (Boolean) Mobs hunting the caster near a clone go after the clone. Default: `false`.
+  - `replace`: (Boolean) The caster's earlier clones vanish first. Default: `true`.
+  - `on_break` / `on_expire`: (List) [[Actions]] run with the clone as `self` when it breaks (the attacker is the target) or runs out of time.
+- `creraces:split_body`: Moves half of the caster's `state`, rounded down to `step`, and the same share of their health into a new body beside them that walks on its own. The owner's race sizes the body and sets its max health and addon colours from the body's own values. Bodies are saved with their chunk, never despawn and go when their owner changes race. Fails if either part would be under `min`, or the caster already has `max_parts` parts.
+  - `state`: (String) The state the bodies share out.
+  - `min` / `step`: ([[Scaling]]) Default: `0` (no rounding).
+  - `max_parts`: ([[Scaling]]) Parts in all, the caster included. Default: `16`.
+  - `copy_states` / `copy_customizations`: (List of Strings) States and customizations the body starts with a copy of, its own from then on. They trade places on every swap. Default: none.
+  - `follow`: (Boolean) The body follows the caster, teleporting to them from 12 blocks behind like a tamed wolf. Default: `true`.
+  - `follow_start` / `follow_stop`: ([[Scaling]]) How far away the caster gets before the body sets off, and how close it comes. Default: `3` / `1`.
+  - `take_over_on_death`: (Boolean) A hit that would kill the caster moves them into their sturdiest such body instead, taking what it carries and its health. Damage nothing survives, such as `/kill`, still kills. Default: `false`.
+- `creraces:merge_bodies`: Merges the caster's bodies back in, adding their `state` and health. Fails if none could be merged.
+  - `state`: (String) As in `split_body`.
+  - `radius`: ([[Scaling]]) Default: `2`.
+  - `max`: ([[Scaling]]) The caster's state never goes above this. Default: no limit.
+  - `tallies`: (List) `{ "customization": ..., "state": ... }` pairs kept as a tug of war, as by the `shift_affinity` [[Templates|template]]. Each side counts as its strongest part, and the strongest side stays ahead by its lead over the runner-up; a tie leaves none.
+- `creraces:swap_body`: The caster and the target, one of their bodies, trade places, health and everything the body carries.
+- `creraces:command_body`: Tells the target body, or every body with `"all": true`, to `follow`, `stay` or `toggle` (`mode`, default `toggle`).
 - `creraces:remove_entity`: Silently discards the target (no death event or drops). Never removes players.
 - `creraces:morph`: Transforms the player into an entity (requires Twilight Lib).
   - `entity_type`: (String) Entity ID. Leave empty to clear the morph.
@@ -298,6 +331,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `key`: (String) Subject to `ENTITY_DATA_KEY_MAX_LENGTH` config.
   - `value`: ([[Data-Values]])
   - `operation`: (String) `set`, `add`, `multiply` (numbers only), `remove`. Default: `set`.
+- `creraces:refresh_stats`: Brings the caster's race attribute modifiers and size up to date at once instead of at the next regular check. Put it right after changing a state they scale with, before anything that reads them, such as healing to full.
 - `creraces:set_customization`: Stores a customization value.
   - `customization`: (String) Customization ID.
   - `value`: ([[Data-Values]]) Literal, [[Scaling]] value, or something read off an entity; stored as text.

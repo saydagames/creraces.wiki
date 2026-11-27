@@ -1,6 +1,6 @@
 # Customization & Integration
 
-The Customization system bridges player choices (via the `Mirror GUI`) and persistent script data with the engine's core logic. It allows for dynamic visual states, coordinate tracking, and color-coded transformations.
+Customizations are per-player values, set in the Mirror GUI or by actions, and read by placeholders, [[Scaling]] and [[Conditions]].
 
 > [!NOTE]
 > All customization root keys in a Race JSON (like `creraces:customization` and `creraces:race_defaults`) MUST be prefixed as per the [[Engine Formatting Standards|Home]].
@@ -9,7 +9,7 @@ The Customization system bridges player choices (via the `Mirror GUI`) and persi
 
 ## Placeholders
 
-Placeholders allow you to inject player-defined values into text, resource paths, or action parameters. They are primarily used in **Race Metadata**, **Addons**, and **Morphs**.
+`{key}` in a string is replaced with the player's value.
 
 ### Universal Syntax
 Wrap any customization key in curly braces: `{key}`.
@@ -17,8 +17,8 @@ Wrap any customization key in curly braces: `{key}`.
 | Placeholder | Resolution | Source |
 | :--- | :--- | :--- |
 | `{race}` | `creraces:human`, etc. | Player's current Race ID |
-| `{gstate}` | `0` or `1` | Gender state (0=Male, 1=Female) |
-| `{gender}` | `male` or `female` | Human-readable gender string |
+| `{gstate}` | `0` or `1` | The appearance the player shows (0=Masculine, 1=Feminine): their pick, or on Automatic their race's |
+| `{gender}` | `male` or `female` | The same, as a word |
 | `{any_key}` | `blue`, `1.5`, etc. | Value stored in the customization map |
 
 ### Example: Dynamic Morph
@@ -47,10 +47,9 @@ Reference a custom numeric value in any [[Scaling]] block:
 }
 ```
 > [!TIP]
-> **Persistent States**: For purely numerical variables (like ability stacks or energy counters), it is recommended to use the `state:` prefix instead. See [[Scaling]] for details.
+> For plain numbers such as stacks or counters, use `state:` instead. See [[Scaling]].
 
 > [!TIP]
-> You can also use `resource:gstate` to scale values based on the player's gender state (0 or 1).
 
 ### 2. Condition Logic
 Check the current value of a customization key using `creraces:customization` (an unset key reads as the race's default; without `values` it checks the key is set). Use `creraces:race` for the race, and `creraces:compare` on `resource:gstate` for the gender state.
@@ -109,7 +108,7 @@ Customization options are declared in the `creraces:customization` array of a ra
 | `type` | String | `"property"` | Option type. See types table below. |
 | `options` | Array\<String\> | `[]` | Allowed values. If empty, the Mirror shows a free-text field; if populated, it shows a cycle button. |
 | `default` | String | `""` | Value used before the player has customized this option. |
-| `hidden` | Boolean | `false` | If `true`, the option is invisible in the Mirror GUI but still readable by placeholders and logic. Useful for engine-managed keys. |
+| `hidden` | Boolean | `false` | If `true`, the option is invisible in the Mirror GUI but still readable by placeholders and logic. |
 | `addon` | String | `null` | A single Twilight Lib addon ID that is always activated when this customization is applied. If `type` is `tint`, the current value tints this addon. |
 | `addons` | Object | `null` | Maps option values to addon IDs. See below. |
 
@@ -224,22 +223,14 @@ If the player's choice is `angel`, this resolves to `twilight_lib:angel_wings`.
 }
 ```
 
-### Mirror GUI Behavior
-
-| Condition | Widget Rendered |
-| :--- | :--- |
-| `options` is empty | Free-text `EditBox` (any string, e.g. a hex color) |
-| `options` is populated | `CycleButton` cycling through the listed values |
-| `hidden: true` | Not rendered; value is accessible server-side only |
-
-Translation keys used by the GUI:
+### Translation Keys
 
 - **Field label**: `cust.creraces.<id>`
 - **Cycle button value**: `gui.creraces.mirror.<id>.<value>`
 
 ### Inheritance Behavior
 
-When a child race inherits from a parent via `creraces:parent_races`, the `creraces:customization` array is **merged by `id`**: a child entry whose `id` matches a parent entry fully replaces that parent entry. Entries with new IDs are appended. This differs from trait category arrays, which always append.
+A child entry whose `id` matches a parent entry replaces it. Entries with new IDs are appended.
 
 ---
 *For logic filters using these values, see [[Conditions]].*

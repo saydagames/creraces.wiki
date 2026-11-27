@@ -1,16 +1,16 @@
 # CreRaces Engine Wiki
 
-Welcome to the CreRaces Engine Wiki. This documentation provides a comprehensive guide to defining races, abilities, traits and more within the CreRaces engine.
+How to define races, abilities and traits in JSON.
 
 ## Engine Formatting Standards
 
-The CreRaces engine uses the `creraces:` prefix to identify **Engine Components**, such as metadata, [[Passives]], and built-in flags. This ensures a clean separation between core engine logic and user-defined data. Any [[Traits]] used within any **Engine Components** MUST be namespaced (e.g. `creraces:dash`).
+Engine fields (metadata, [[Passives]], built-in flags) use the `creraces:` prefix. [[Traits]] used inside them must be namespaced (e.g. `creraces:dash`).
 
-Any root-level key that is **unprefixed** is automatically treated as a **Category**. This allows the engine to discover and load modular traits from custom collections (e.g., `utility` or `combat_traits`) to better keep track of logic.
+Any unprefixed root-level key is a **category**: a list of [[Traits]] under a name of your choice (e.g. `utility`).
 
 ### Common Keys
 - Times are in ticks; a duration of `-1` is infinite. Values like operations and modes are lowercase.
-- Colors are `"#RRGGBB"` or `"#AARRGGBB"`. Addon colors are called `tint`, as in Twilight Lib.
+- Colors are `"#RRGGBB"` or `"#AARRGGBB"`.
 - `entity` (`self` / `target`) picks who an action or condition works on, and `position` (see [[Positions]]) where.
 - `item`, `block` and `entity_type` take an ID or a `#tag`; `not_<key>` negates one.
 - Any stored number (resources, states, cooldowns, attributes, ...) is a [[Scaling]] stat: check it with `compare`, change it with `modify_value`.
@@ -19,37 +19,34 @@ Any root-level key that is **unprefixed** is automatically treated as a **Catego
 
 ## Documentation Index
 
-### Core Architecture
+### Core
 - [[Races]]: How to define race JSON files and metadata.
-- [[Passives]]: Root-level behavioral flags and hardcoded properties.
-- [[Traits]]: Modular components for complex behaviors.
+- [[Passives]]: Root-level race flags.
+- [[Traits]]: Event hooks and modifiers on a race.
 - [[Globals]]: Event handlers not tied to a race or ability.
 
 ### Logic & Scaling
-- [[Actions]]: Catalog of available action verbs for effects.
+- [[Actions]]: Every action.
 - [[Conditions]]: Logic gates for actions and traits.
-- [[Scaling]]: Dynamic math and attribute-based scaling.
+- [[Scaling]]: Numbers that read stats and resources.
 - [[Data-Values]]: Typed persistent-data reads and writes.
-- [[Target-Filter]]: Complex targeting logic (enemies vs allies).
+- [[Target-Filter]]: Which entities an action picks.
 - [[Positions]]: Where block actions, particles, summons and area searches happen.
 - [[Templates]]: Reusable action lists with arguments.
-- [[Clones]]: Copies of a player that repeat their movement, abilities and attacks.
 
 ### Systems
 - [[Attributes]]: Custom attributes added by CreRaces.
 - [[Configuration]]: Global server and platform-specific settings.
 - [[Customization]]: Player choices and persistent data.
 - [[Damage-Types]]: How to add custom damage, tags, and source tracking.
-- [[Abilities]]: Active ability slot system and keybinds.
-- [[Territory]]: Chunk-based territory claiming, race factions and clans.
+- [[Abilities]]: Ability files, types and slots.
 
-### Dimensional Architecture
-- [[Spirit-Realm]]: State-driven dimensional overlays and Temporal Synchronization.
-- [[World-States]]: Global celestial events (Spirit Moon, Lunar Cycles).
+### Spirit Realm
+- [[Spirit-Realm]]: Entering it and what it changes.
+- [[World-States]]: The Spirit Moon and per-player states.
 
 ---
 
 ### Guides
 - [[Creating-Your-First-Race]]
 - [[Creating-Your-First-Ability]]
-- [[Advanced-JSON-Inheritance]] (Coming Soon)

@@ -1,6 +1,6 @@
 # Creating Your First Ability
 
-Abilities are the core of a race's power, defining active and passive skills that players can trigger. All abilities are defined as JSON files in `data/creraces/abilities/`.
+Abilities are JSON files in `data/creraces/abilities/`.
 
 ---
 
@@ -25,9 +25,9 @@ Every ability requires basic identification and configuration:
 ## 2. Activation Types
 
 - **`ACTIVE`**: Manually triggered via the skill wheel or a keybind.
-- **`PASSIVE`**: Re-runs its actions every second while equipped in any slot, for lasting bonuses.
-- **`INNATE`**: Runs the same way as `PASSIVE`.
-- **`ULTIMATE`**: High-power active abilities that typically have long cooldowns.
+- **`PASSIVE`**: Re-runs its actions every second while equipped and `creraces:condition` holds.
+- **`INNATE`**: Like `PASSIVE`, but always on.
+- **`ULTIMATE`**: Same as `ACTIVE`.
 
 ---
 
@@ -39,7 +39,7 @@ The `creraces:actions` list is where you define what actually happens when the a
 - **`creraces:on_deactivate`**: Executed when the ability is unequipped or its active time runs out.
 
 ### Execution Logic
-- **Fail-Safe**: If any action returns `false` (e.g., a raycast misses a target), subsequent actions are skipped, and **no cost or cooldown is applied**. This ensures players aren't punished for missed skillshots.
+- **Fail-Safe**: If any action returns `false` (e.g. a raycast misses), the rest are skipped and **no cost or cooldown is applied**.
 - **Auto-Raycast**: Block-based actions inside these lists automatically receive a `lookTarget` position based on the player's crosshair (5-block range).
 
 ---
@@ -103,7 +103,7 @@ Any action object may include an optional `chance` field. When present, the engi
 
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `chance` | [[ScalingValue\|Scaling]] | `1.0` | Probability (0.0–1.0) the action fires. `0.5` fires roughly half the time. |
+| `chance` | [[Scaling]] | `1.0` | Probability (0.0–1.0) the action fires. `0.5` fires roughly half the time. |
 
 ```json
 {
@@ -130,7 +130,7 @@ An ability can show HUD bars for a state, cooldown or resource by listing them i
 The `creraces:ability_haste` attribute dynamically reduces your base cooldowns.
 
 - **Formula**: `Effective Cooldown = Base Cooldown * (1.0 - (Haste / 100))`
-- **Standard Cap**: By default, haste is capped at `40.0` (40% reduction) to prevent infinite spam, though this can be changed in server configs.
+- **Standard Cap**: `40.0` (40% reduction), set by `ABILITY_HASTE_CAP`.
 
 ---
 
@@ -139,6 +139,3 @@ You can connect in-game tooltips directly to this wiki:
 - `creraces:wiki_page`: URL to the full wiki page.
 - `creraces:remote_description`: CSS selector for the short tooltip snippet.
 - `creraces:remote_full_description`: CSS selector for the expansive in-game wiki view.
-
-> [!TIP]
-> Explore the list of available [[Actions]] and [[Conditions]] to build complex logic for your abilities.

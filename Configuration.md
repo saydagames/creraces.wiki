@@ -74,7 +74,7 @@ Configuration fields can be read dynamically by the engine using the `config:` p
 
 ### `FORCED_SELECTION`
 - **Default**: `true`
-- **Description**: If `true`, players who have not chosen a race are shown the race selection screen on login.
+- **Description**: If `true`, players who have not chosen a race get the race menu until they pick one. Esc opens the pause menu, so they can still save and quit.
 
 ### `RITUAL_MODE`
 - **Default**: `2`

@@ -32,19 +32,7 @@ data/<namespace>/research_recipes/<name>.json
 | :--- | :--- | :--- |
 | `q` | Integer | Axial column coordinate. |
 | `r` | Integer | Axial row coordinate. |
-| `essence` | String | Essence type ID: `fire`, `water`, `air`, `earth`, `light`, `dark`, `life`, `death`, `void`, `arcane`, `soul`. |
-
----
-
-## Matching Behaviour
-
-### `positioned: false` (default)
-
-The engine normalises both the stored pattern and the player's current grid so that the minimum `(q, r)` corner sits at `(0, 0)`, then compares them. The pattern can therefore be placed **anywhere** in the hex grid as long as the relative shape and essence types are correct.
-
-### `positioned: true`
-
-The stored pattern coordinates are compared directly against the grid with no normalisation. Useful for large or spatially significant recipes that must occupy specific positions.
+| `essence` | String | Essence type ID: `fire`, `water`, `air`, `earth`, `light`, `dark`, `life`, `death`, `void`, `arcane`, `soul`, `time`. |
 
 ---
 
@@ -64,13 +52,8 @@ The stored pattern coordinates are compared directly against the grid with no no
 }
 ```
 
-`positioned` is omitted, so the cross pattern matches anywhere on the grid.
-
 ---
 
-## Implementation Notes
+## Crafting
 
-- Loaded by `HexRecipeManager` (`SimplePreparableReloadListener`) registered in `CreRaces.init()`.
-- The recipe list is cleared and rebuilt on every `/reload`.
-- Non-positioned patterns are stored pre-normalised at load time; positioned patterns are stored as written.
-- `ResearchTableBlockEntity.attemptCraft()` calls `HexRecipeManager.match()`, which requires an **Ink & Quill** in slot 0 and a **Blank Scroll** in slot 1. On success (outside creative) one essence per grid cell is drawn from storage next to the table, then from the Essence Belt, the quill loses one point of durability, and the scroll gains the ability NBT tag.
+Needs an **Ink & Quill** in slot 0 (feather, glass bottle and ink sac) and a **Blank Scroll** in slot 1 (three paper and a string). Outside creative, each grid cell takes one essence from storage next to the table, then from the Essence Belt, and the quill loses one durability.

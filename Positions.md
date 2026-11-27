@@ -32,7 +32,7 @@ Every action and condition that works at a place reads it from a `position` obje
 | `look` | The block under the caster's crosshair, within `range`. Missing when nothing is in sight. |
 | `origin` | `0, 0, 0`, so `x` / `y` / `z` are absolute coordinates, e.g. `"x": "state:node_x"`. |
 
-While a [[Clones|clone]] repeats a cast, `self`, `look` and `forward` measure from the clone.
+While a clone (`summon_clones`) repeats a cast, `self`, `look` and `forward` measure from the clone.
 
 Entities resolve to their exact position; blocks to their corner coordinates, so add `0.5` for a block's centre. A position that can't be found (no target, nothing in sight) fails the action.
 

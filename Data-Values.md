@@ -1,6 +1,6 @@
 # Data Values
 
-The Data Value system reads or writes a single typed piece of entity persistent data (string, int, double, boolean, or uuid) — either a literal, or resolved from an entity's data at execution time. It is the non-numeric counterpart to [[Scaling]]: Scaling only ever produces a `double`; Data Values carry an explicit `type` and can also resolve a `uuid` or a `string`.
+A Data Value is one typed piece of entity data: a literal, or read from an entity. Unlike [[Scaling]], it can be a string, boolean or UUID.
 
 > [!NOTE]
 > Data Values follow the global [[Engine Formatting Standards|Home]] standards.
@@ -50,7 +50,7 @@ Exactly one of `value` / `key` / `property` / `scaling` is used per Data Value. 
 | Property | Type | Description |
 | :--- | :--- | :--- |
 | `uuid` | uuid | The entity's own UUID. |
-| `owner` | uuid | The entity's owner, resolved as `OwnableEntity.getOwnerUUID()` (tamed animals, mod summonables) falling back to the `creraces:servant_of` tag. Reads the stored UUID directly — works even if the owner is offline or in another dimension. |
+| `owner` | uuid | The entity's owner, or its `creraces:servant_of` tag. Works while the owner is offline. |
 | `entity_type` | string | The entity's registry id (e.g. `minecraft:zombie`). |
 | `name` | string | The entity's display name. |
 
@@ -58,7 +58,7 @@ Exactly one of `value` / `key` / `property` / `scaling` is used per Data Value. 
 
 ## Type Coercion
 
-Reading a persistent-data `key` interprets the stored NBT according to the declared `type` (`getString`/`getInt`/`getDouble`/`getBoolean`, or a UUID-aware read for `type: uuid` that accepts both NBT encodings below). Reading a `property` coerces its natural type to the declared `type` (e.g. `property: owner` with `type: string` stringifies the UUID).
+A stored `key` or a `property` is converted to the declared `type`; `property: owner` with `type: string` gives the UUID as text.
 
 ## Persistent Data Keys In Use
 
@@ -66,7 +66,8 @@ Reading a persistent-data `key` interprets the stored NBT according to the decla
 | :--- | :--- | :--- |
 | `creraces:servant_of` | uuid | Owned by this player — used for both living servants and their Remains. |
 | `creraces:stored_entity` | string | The entity type Remains restore to when raised. |
-| `creraces:source` | uuid (stored as a String tag) | Attribution for a handful of DoT effects (rat venom, boiling, bleeding). Still readable as `type: uuid` — the uuid read accepts both NBT encodings. |
+| `creraces:source` | uuid | Who applied a damage-over-time effect (rat venom, boiling, bleeding). |
+| `creraces:charm_source` | uuid | Who applied Charmed. |
 
 ---
-*For write access to these keys, see [[Actions]]'s `modify_entity_data`, `summon_entity`'s `tag_data` and `place_block`'s `data`. For read access as a condition, see [[Conditions]]'s `entity_data` and `block_data`. Player flags such as small build are read with the `flag` condition, not here.*
+*For write access to these keys, see [[Actions]]'s `modify_entity_data`, `summon_entity`'s `tag_data` and `place_block`'s `data`. For read access as a condition, see [[Conditions]]'s `entity_data` and `block_data`.*

@@ -1,6 +1,6 @@
 # Races
 
-Races are defined via JSON files in `data/creraces/races/`. They serve as the central configuration for player identity, baseline stats, and available [[Traits]].
+Races are JSON files in `data/creraces/races/`.
 
 > [!NOTE]
 > Races follow the global [[Engine Formatting Standards|Home]].
@@ -24,7 +24,7 @@ Races are defined via JSON files in `data/creraces/races/`. They serve as the ce
 - `creraces:index`: (Double) Sorting index for the selection menu.
 - `creraces:difficulty`: Difficulty rating shown in the UI, `0` to `4` (one `difficulty_<n>` texture each); anything else shows as `0`. Default: `0`.
 - `creraces:selectable`: (Boolean) If `false`, the race is hidden from the selection screen (abstract parent). Default: `true`.
-- `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
+- `creraces:gstate`: The race's appearance: `"MALE"`, `"FEMALE"`, or `"BOTH"`. Players on Automatic, the default in the race menu, show it, and a `"BOTH"` race shows masculine. A player who picks Masculine or Feminine in the menu keeps that pick whatever the race says.
 - `creraces:state`: Development status: `"finished"`, `"new"`, `"unfinished"`, or `"experimental"`.
 
 ### Special Identity Flags
@@ -33,7 +33,7 @@ Races are defined via JSON files in `data/creraces/races/`. They serve as the ce
 - `creraces:is_aquatic`: (Boolean) Tags the player as aquatic. Grants Impaling vulnerability, stops pufferfish puffing up at them, and enables aquatic-only traits.
 - `creraces:is_undead`: (Boolean) Tags the player as undead. Grants Smite vulnerability, inverted healing/harming potions, Poison/Regeneration immunity, and the Wither ignores them.
 
-1.20.1 applies these through MobType. 1.21.1 has no MobType, so these players also count as a stand-in entity type whenever an entity type tag is checked: `creraces:undead_player` (in `#minecraft:undead`) and `creraces:aquatic_player` (in `#minecraft:aquatic` and `#minecraft:not_scary_for_pufferfish`). Add them to other entity type tags to extend this.
+On 1.21.1 these players also count as `creraces:undead_player` / `creraces:aquatic_player` when an entity type tag is checked. Add those to other tags to extend this.
 
 ---
 
@@ -41,7 +41,7 @@ Races are defined via JSON files in `data/creraces/races/`. They serve as the ce
 For a step-by-step guide on building a race from scratch, see the **[[Creating-Your-First-Race]]** tutorial.
 
 ### Core Configuration
-- `creraces:scale`: Global size modifier. See [[Scaling]].
+- `creraces:scale`: Global size modifier. See [[Scaling]]. A scale that reads a state or resource follows it as it changes; a `change_size` holds until the race's own value for that scale moves.
 - `creraces:resource_type`: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, or `NONE`.
 - `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Engine stats.
 
@@ -70,7 +70,3 @@ Used by race selection, default respawn, and [[Scaling]] in actions such as `cre
 - `creraces:territory_valid_biomes`: (List) Biome IDs, `#tag`s, or temperature comparisons (`temp>=X`, `temp<=X`, `temp>X`, `temp<X`) this race may claim. Empty = any biome.
 - `creraces:territory_biome_threshold`: (Float, 0.0–1.0) Fraction of biome grid samples (4×4 per chunk) that must match `territory_valid_biomes` for a chunk to be claimable. Default: `0.5`.
 - `creraces:territory_biome_preview`: (Boolean) Highlights claimable chunks by biome on the territory map. Default: `false`.
-
----
-
-View the available trait components in the [[Traits]] documentation.

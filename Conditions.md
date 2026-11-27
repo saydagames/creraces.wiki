@@ -57,6 +57,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `slot`: (String) `mainhand`, `offhand`, `hands`, `head`, `chest`, `legs`, `feet`, `armor`, `any`, or an inventory index. Default: `hands`.
   - `item`: (String) ID or `#tag` a stack must match.
   - `not_item`: (String) ID or `#tag` a (non-empty) stack must not match, e.g. any armor that isn't light.
+  - `repaired_with`: (String) ID or `#tag` of an item that repairs the stack in an anvil, which is how armor and tools show their material: `minecraft:iron_ingot` matches iron and chainmail armor and iron tools, from any mod.
   - With neither, any non-empty stack counts.
 - `creraces:smeltable`: The caster's item in `slot` (default `mainhand`) has a smelting recipe.
 - `creraces:entity_type`: What kind of entity it is. Every given key must match.

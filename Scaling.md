@@ -1,12 +1,10 @@
 # Scaling Values
 
-The Scaling system allows numeric parameters (damage, duration, etc.) to change dynamically based on player stats, resources, or world conditions.
+Numbers in JSON can read player stats, resources and world state.
 
 ## Basic Formula
 
-The engine resolves the final scalar using a **linear summation model**:
-`V_final = Base + Σ (Stat_i * Factor_i)`
-where each `Stat_i` is a resolved attribute or internal state variable, and each `Factor_i` can itself be a scaling value (so two stats can be multiplied).
+The result is the `base` plus each stat multiplied by its `factor`. A `factor` can itself be a scaling value.
 
 > [!NOTE]
 > Scaling Values follow the global [[Engine Formatting Standards|Home]] standards.
@@ -58,12 +56,10 @@ The primary object for multi-source scaling and clamping.
 | `math` | String | Operation applied to the *final* result: `round`, `floor`, `ceil`, `sqrt`, `abs`. |
 | `min` / `max` | Double | Clamps the final value within this range. |
 
-Any other key in the object is reported as unknown, so a typo shows up in the log instead of quietly reading as `0`.
-
 ---
 
-### Inferred Attribute Mapping & Nomenclature Prefixes
-The engine supports several categories of state-resolution. Keys are lowercased before lookup. Any key that matches none of the prefixes below is looked up as an attribute ID (e.g. `minecraft:generic.armor`, `minecraft:generic.max_health`); unprefixed keys default to the `minecraft` namespace. Unknown attributes resolve to `0` and are reported once at load time.
+### Stats
+A stat is one of the prefixes below, or an attribute ID (`minecraft:generic.armor`; no namespace means `minecraft`). Unknown attributes read as `0`.
 
 ### RPG Attributes
 Attributes are written with their full ID, the same one `attribute_modifier` uses. When Apothic Attributes is installed, the CreRaces ones read its equivalent instead.
@@ -78,7 +74,7 @@ Attributes are written with their full ID, the same one `attribute_modifier` use
 > **Percent Normalization**: Attributes stored as a 0-1 fraction are multiplied by 100 before being used in the formula. This covers `creraces:crit_rate`, `creraces:armor_shred` and, when Apothic Attributes is installed, its percentage attributes (`crit_chance`, `cooldown_reduction`, `life_steal`, `dodge_chance`, and similar).
 
 ### Resources (`resource:`)
-The same names `modify_value` uses: `resource:mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `gstate` (read-only; 0 masculine, 1 feminine), `health`, `air`, `food`, `saturation`.
+The same names `modify_value` uses: `resource:mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `gstate` (read-only; the appearance the player shows, 0 masculine, 1 feminine), `health`, `air`, `food`, `saturation`.
 
 ### States, Cooldowns and Ability Levels (`state:`, `cooldown:`, `ability_level:`)
 A player's per-ID numbers, `0` for other entities. Each takes an ID or `self` (the casting ability: the one in the triggering slot, or the active ability).
@@ -91,17 +87,15 @@ A player's per-ID numbers, `0` for other entities. Each takes an ID or `self` (t
 `flag:<flag>` reads `1` while one of the [[Conditions]] `flag` flags is set, else `0`: `in_spirit_realm`, `spirit`, `mini_build`, `tiny`, `morphed`. E.g. `{ "base": 1, "scales_with": "flag:morphed", "factor": -1 }` is `1`, or `0` while morphed.
 
 ### Customization Variables (`custom:`)
-Pull numeric values from the player's persistent customization choices.
 - `custom:<customization>`: The value stored in that customization, parsed as a number (`0` when it isn't one).
 
 ### Race Metadata (`race:`)
-Reads numeric fields from the player's **active race** JSON (resolved via `RaceRegistry`). Returns `0.0` if the race or field is missing.
+Reads a number from the player's race JSON. `0` if missing.
 - `race:respawn_x` / `race:respawn_y` / `race:respawn_z`: Components of `creraces:respawn_pos` on the active race. See [[Races#dimensional-spawn]].
 
 ### Configuration Values (`config:`)
-Directly reads a value from the server's global configuration (`CreRacesConfig`).
-- `config:<FIELD_NAME>`: Replaces with the numeric or boolean value of the configuration field.
-- **Reference**: See **[[Configuration]]** for a full list of available fields like `MAX_RAT_TUNNELS`.
+Reads a server config value.
+- `config:<FIELD_NAME>`: See [[Configuration]].
 
 ### Events (`event:`)
 Read the event that triggered the running trait. `0` outside such an event.
@@ -150,15 +144,12 @@ When a race definition includes a `creraces:scale` block, each sub-field accepts
 | `fall_speed` | `FALL_SPEED` | `1.0` | Falling speed multiplier. |
 
 > [!NOTE]
-> `base` is a master multiplier that compounds with all other sub-scales. Setting only `base` is the simplest way to uniformly resize a race. Set individual sub-fields to decouple visual size from hitbox or movement.
 
 ---
 
-## Pro-Tip: Recursive State-Based Scaling
+## Example: Size From a State
 
-If you want a race's size to change only when an ability is active, you can use a **dynamic scale** in your `race.json`. 
-
-By referencing the ability's `state:` and using a **base** of 1.0 with a **factor** of `-0.6`, you can shrink a Kitsune to a height of 0.4 whenever their `fox_form` state is `1.0`.
+A Kitsune at height 0.4 while `fox_form` is `1`:
 
 ```json
 "creraces:scale": {
@@ -169,8 +160,6 @@ By referencing the ability's `state:` and using a **base** of 1.0 with a **facto
   }
 }
 ```
-
-This ensures that the engine's periodic refreshes correctly maintain the size as long as the state is active.
 
 ---
 *For logic tests using these values, see [[Conditions]]. For non-numeric (string/uuid/boolean) values, see [[Data-Values]].*

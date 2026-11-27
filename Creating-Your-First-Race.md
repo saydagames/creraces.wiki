@@ -1,11 +1,11 @@
 # Creating Your First Race
 
-This guide walks you through the process of defining a custom race in CreRaces. All races are defined as JSON files located in `data/creraces/races/`.
+Races are JSON files in `data/creraces/races/`.
 
 ---
 
 ## 1. Minimal Configuration
-A basic race requires at least a name and that's technically it if you want nothing from it.
+A race only needs a name.
 
 ```json
 {
@@ -16,7 +16,6 @@ A basic race requires at least a name and that's technically it if you want noth
 ---
 
 ## 2. Core Stats & Scaling
-Fine-tune the baseline power and physical scale of your race.
 
 - `creraces:scale`: (Object) Adjusts the physical size of the player using specific sub-scales (e.g., `{"base": 2.0}`).
 - `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Baseline engine stats (Ability Power, Attack Damage, Haste, Crit).
@@ -24,25 +23,22 @@ Fine-tune the baseline power and physical scale of your race.
 
 ### Inheritance & Social
 - `creraces:parent_races`: (List) Race IDs to inherit every field and mechanic from, e.g. `["creraces:fairy"]`. Parents are resolved in order (earlier parents have higher priority).
-- `creraces:gstate`: Forced gender state: `"MALE"`, `"FEMALE"`, or `"BOTH"`.
+- `creraces:gstate`: The race's appearance: `"MALE"`, `"FEMALE"`, or `"BOTH"`. Players on Automatic, the default in the race menu, show it, and a `"BOTH"` race shows masculine. A player who picks Masculine or Feminine in the menu keeps that pick whatever the race says.
 - `creraces:state`: (Enum) Development status: `"finished"`, `"new"`, `"unfinished"`, or `"experimental"`. This determines the UI overlay icon in selection screens. Default: `"finished"`.
 
 ### Advanced Behaviors
-- **Passive flags** such as `creraces:burns_in_sunlight`, `creraces:can_breathe_underwater`, and `creraces:no_hunger` are defined at the **root level** of the race JSON — there is no wrapper key. See the full catalog in the **[[Passives]]** documentation.
+- **Passive flags** such as `creraces:burns_in_sunlight`, `creraces:can_breathe_in_water`, and `creraces:no_hunger` are defined at the **root level** of the race JSON — there is no wrapper key. See the full catalog in the **[[Passives]]** documentation.
 - **Special Identity Flags**: Fields like `creraces:is_spirit`, `creraces:is_tiny`, `creraces:is_aquatic`, and `creraces:is_undead` determine core physical behaviors. See the **[[Races#special-identity-flags]]** reference.
 
 ---
 
 ## 3. UI & Personalization
-Customize how the race appears in the selection screens.
 
 ### Dimensions
-Fine-tune the placement of splash art and name textures:
 - `creraces:splash_x/y/w/h`: Position and size of the featured splash art.
 - `creraces:name_tex_x/y/w/h`: Position and size of the name texture boxes.
 
 ### Discovery
-Link your race to this wiki or other external resources:
 - `creraces:wiki_page`: The wiki slug (URL segment) for the in-game documentation browser.
 - `creraces:remote_description`: CSS selector used to scrape the description from the wiki page.
 - `creraces:remote_passive`: Configuration for scraping passive ability documentation.
@@ -56,7 +52,6 @@ Define what a player receives upon choosing this race:
 - `creraces:customization`: Definitions for the Mirror GUI (hair styles, colors, etc.). See [[Customization]].
 
 ### Example: Kitsune Pattern
-The Kitsune is a classic example of a resource-heavy race with custom traits.
 
 ```json
 {
@@ -81,9 +76,6 @@ The Kitsune is a classic example of a resource-heavy race with custom traits.
 }
 ```
 
-> [!TIP]
-> Use the [[Traits]] documentation to explore more components you can add to your race.
-
 ---
 
 ## 5. Appearance Textures
@@ -103,7 +95,7 @@ Set the actual texture assets displayed in the selection and race-browser screen
 - `creraces:description`: (String) Translation key for a long-form lore description shown in the race browser.
 - `creraces:index`: (Number) Sort position in the race selection screen; lower values appear first. Default: `MAX_VALUE` (appended last).
 - `creraces:difficulty`: (Integer) UI difficulty rating displayed on the selection card, `0` to `4`. Default: `0`.
-- `creraces:selectable`: (Boolean) Whether this race appears in the player selection screen. Set to `false` for template or programmatically-assigned races that should not be player-choosable. Default: `true`.
+- `creraces:selectable`: (Boolean) `false` hides the race from the selection screen. Default: `true`.
 
 ---
 
@@ -120,7 +112,7 @@ Teleport a player to a specific location when they choose this race, or define a
 
 ## 8. Explicit Trait Array
 
-In addition to the free-form category-array syntax used in the Kitsune example (`"kitsune_traits": [...]`), traits can be declared under the reserved key `creraces:traits`. Both forms are collected and merged — category arrays are processed first, then `creraces:traits` entries are appended.
+Traits can also go under `creraces:traits`, alongside category lists.
 
 ```json
 {
@@ -136,5 +128,3 @@ In addition to the free-form category-array syntax used in the Kitsune example (
 }
 ```
 
-> [!NOTE]
-> Use `creraces:traits` when you want traits to be clearly separated from custom category groups, or when writing a race that has no category-specific grouping at all.

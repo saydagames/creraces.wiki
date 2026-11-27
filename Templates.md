@@ -37,13 +37,14 @@ Any string may hold `$(name)` placeholders:
 }
 ```
 
-The template runs like any action list, with the caller's target, position and event. A missing argument is reported once per reload and the action fails. Templates are read on first use and again after every data reload, so they can call other templates.
+The template runs like any action list, with the caller's target, position and event. A missing argument fails the action. Templates can call other templates.
 
 ## Built-in Templates
 
 | ID | Arguments | Purpose |
 | :--- | :--- | :--- |
 | `creraces:territory/claim_node` | `anchor_y_offset`, `on_claimed`, `msg_already_has_node`, `msg_claimed`, `msg_relocated`, `msg_invalid_biome`, `msg_enemy_territory` | Placing a nymph node block: refuses a second node, claims territory, then runs `on_claimed`. |
+| `creraces:shift_affinity` | `customization`, `state`, `value` | A tug-of-war affinity. With no affinity, or the same `value`, sets `customization` to `value` and adds 1 to `state`; any other value takes 1 off, and at 0 the customization is removed. |
 | `creraces:territory/remove_node` | `on_removed`, `on_inspect` | Sneak-using the node block clears the node and runs `on_removed`; using it without sneaking runs `on_inspect`. |
 
 ---
