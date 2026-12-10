@@ -40,6 +40,7 @@ Any unprefixed root-level key is a **category**: a list of [[Traits]] under a na
 - [[Customization]]: Player choices and persistent data.
 - [[Damage-Types]]: How to add custom damage, tags, and source tracking.
 - [[Abilities]]: Ability files, types and slots.
+- [[Spellcrafting]]: Spells players design, and the data that prices them.
 
 ### Spirit Realm
 - [[Spirit-Realm]]: Entering it and what it changes.

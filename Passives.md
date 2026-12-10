@@ -32,13 +32,25 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 ### Vision & Perception
 - `creraces:water_vision`: (Boolean) Grants permanent Water Breathing vision (clearer water).
 - `creraces:lava_vision`: (Boolean) Grants clearer vision while submerged in lava.
+- `creraces:conduit_power_on_land`: (Boolean) Conduit Power brightens the player's view on land as it does under water.
+- `creraces:shaking`: (Boolean) The player's model shakes, as a freezing creature's does.
+- `creraces:hidden_render_layers`: (List) Parts of the player's model nobody sees: `armor`, `elytra`, `held_item`, `cape`, `head` (worn blocks and skulls), `stuck_arrows`, `stuck_stingers`, `shoulder_parrot`, `trident_riptide`, `deadmau5`.
 
 ### Movement & Physics
 - Flight is the `creraces:flight` trait (see [[Traits]]), with resource costs and conditions.
+- `creraces:air_speed_multiplier`: ([[Scaling]]) Multiplies how fast the player moves in the air when not flying, e.g. `{ "scales_with": "minecraft:generic.movement_speed", "factor": 10 }` so speed effects work in the air too. Default: `1.0`.
 - `creraces:liquid_speed_multiplier`: ([[Scaling]]) Multiplies swimming speed and acceleration. No effect with `unaffected_by_water`. Default: `1.0`.
 - `creraces:unaffected_by_water`: (Boolean) Completely bypasses all liquid physics (buoyancy, fluid pushing, swimming animations, and movement slowdown). Allows the player to walk and jump on the seabed as if it were dry land.
 - `creraces:unaffected_by_lava`: (Boolean) Completely bypasses liquid physics for lava. Allows walking through it like air (requires direct damage/fire immunity to survive).
 - `creraces:cannot_sprint`: (Boolean) Prevents the player from sprinting.
+- `creraces:cannot_glide`: (Boolean) The player can't glide with an elytra, and stops if they already are.
+- `creraces:grounded`: (Boolean) The player counts as standing on something even in the air, so they can jump from mid-air.
+- `creraces:swimming`: (Boolean) Sprinting puts the player in the swimming pose anywhere, not only in water.
+- `creraces:phasing`: (Object) Walks through blocks. Blocks the player passes through don't act on them (no cobweb slowdown, berry bush pricks or fire) and don't suffocate them, and their texture isn't drawn over the screen. A grant replaces the race's phasing.
+  - `blocks`: (List) Block IDs or `#tags`.
+  - `blacklist`: (Boolean) Passes through every block except `blocks`. Default: `false`.
+  - `phase_down`: (Condition) While it holds, the player sinks through what they stand on. Default: sneaking.
+  - `view_distance`: (Number) Inside a block, the view closes in to this many blocks of black fog. `0` leaves the view alone. Default: `0`.
 - `creraces:bouncy`: (Number) Lands as if on a slime block, wherever they are: bounces back up and takes no fall damage, without being slowed. The number is the least fall in blocks that bounces, scaled with the player's height (`0.25` is a quarter block); a shorter fall lands normally, so bounces die down. Sneaking lands normally. Their bodies (`split_body`) bounce too. A `creraces:passives` grant replaces it, so a race can bounce only under a condition, such as with nothing on its feet. `-1` is off. Default: `-1`.
 
 ### Health & Regeneration
@@ -59,6 +71,11 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 ### Combat & Vitality
 - `creraces:immune_to_knockback`: (Boolean) Grants 100% knockback resistance.
 
+### Armor
+- `creraces:blocked_armor`: (List) Item IDs or `#tags` the player can't wear.
+- `creraces:max_armor`: (Object) `head`, `chest`, `legs`, `feet`: the most armor points one piece may give in that slot. A slot left out has no cap; pieces that give no armor, like an elytra, always fit.
+- The armor slots, right-click equipping and dispensers refuse such armor, and armor already worn moves to the inventory (or drops when it's full). Separate from Twilight Lib's `allow_<slot>` attributes. A grant adds to `blocked_armor` and keeps the lower cap of each slot.
+
 ### Food & Hunger
 - `creraces:no_hunger`: (Boolean) Completely removes the hunger bar.
 - `creraces:no_hunger_drain`: (Boolean) The hunger bar never decreases over time.
@@ -67,6 +84,7 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
   - Keywords: `meat`, `vegetable`, `fruit`, `grain`, `sweet`, `dairy`, `seafood` (native keywords), `#tag` (vanilla/mod tags), or `namespace:item_id`.
 - `creraces:blocked_food_types`: (List) Forbidden food items.
 - `creraces:can_eat_when_full`: (Boolean) Allows the player to consume food even if their hunger bar is full.
+- `creraces:exhaustion_multiplier`: ([[Scaling]]) Multiplies the exhaustion actions cost (sprinting, jumping, mining, healing). The `exhaustion` resource isn't scaled. Default: `1.0`.
 
 ### Social & Interaction
 - `creraces:hated_by_entities`: (List) Entity types that will attack the player on sight.
@@ -75,6 +93,12 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - `creraces:can_command_socials`: (Boolean) Allows the player to use a Commanding Staff to direct "respected" mobs.
 
 ### Special Mechanics
+- `creraces:experience_multiplier`: ([[Scaling]]) Multiplies the experience the player collects. Default: `1.0`.
+- `creraces:blocked_game_events`: (List) Game event IDs or `#tags` the player sets off no vibrations for, e.g. `["minecraft:step"]` for silent steps.
+- `creraces:unselectable_blocks`: (List) Block IDs or `#tags` the player's crosshair passes through, so they can reach what is behind, e.g. cobwebs.
+- `creraces:keep_inventory`: (Boolean) Keeps items and experience on death, as the `keepInventory` gamerule does, for this player only. Whether it applies is settled as they die.
+- `creraces:insomnia_multiplier`: ([[Scaling]]) Multiplies how long the player counts as having gone without sleep when phantoms decide whether to spawn: `0` keeps them away, `2` brings them twice as soon. Default: `1.0`.
+- `creraces:allowed_effects`: (List) The only effect IDs the player can get; every other effect is refused, potions included. Empty (the default) allows all. A grant adds to the list.
 - `creraces:spawn_on_death`: (Object) Configuration for spawning entities when the player dies.
   - `entity_type`: The ID of the entity to spawn.
   - `nbt`: NBT string for the spawned entity.

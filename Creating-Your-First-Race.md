@@ -23,7 +23,7 @@ A race only needs a name.
 
 ### Inheritance & Social
 - `creraces:parent_races`: (List) Race IDs to inherit every field and mechanic from, e.g. `["creraces:fairy"]`. Parents are resolved in order (earlier parents have higher priority).
-- `creraces:gstate`: The race's appearance: `"MALE"`, `"FEMALE"`, or `"BOTH"`. Players on Automatic, the default in the race menu, show it, and a `"BOTH"` race shows masculine. A player who picks Masculine or Feminine in the menu keeps that pick whatever the race says.
+- `creraces:gstate`: The race's appearance: `"MALE"`, `"FEMALE"`, or `"BOTH"`. Players on Automatic, the default in the race menu, show it, and a `"BOTH"` race shows the one they prefer, set with the Prefers buttons under Automatic in the menu (masculine at first). A player who picks Masculine or Feminine in the menu keeps that pick whatever the race says.
 - `creraces:state`: (Enum) Development status: `"finished"`, `"new"`, `"unfinished"`, or `"experimental"`. This determines the UI overlay icon in selection screens. Default: `"finished"`.
 
 ### Advanced Behaviors
@@ -95,6 +95,7 @@ Set the actual texture assets displayed in the selection and race-browser screen
 - `creraces:description`: (String) Translation key for a long-form lore description shown in the race browser.
 - `creraces:index`: (Number) Sort position in the race selection screen; lower values appear first. Default: `MAX_VALUE` (appended last).
 - `creraces:difficulty`: (Integer) UI difficulty rating displayed on the selection card, `0` to `4`. Default: `0`.
+- `creraces:skill_wheel`: (Object) Skill wheel ratings on the race page: `damage`, `toughness`, `crowd_control`, `mobility` and `utility`, each `0` to `3`, or `{ "base": n, "potential": n }` for a race that grows. Default: none.
 - `creraces:selectable`: (Boolean) `false` hides the race from the selection screen. Default: `true`.
 
 ---

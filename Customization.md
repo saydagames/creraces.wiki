@@ -17,7 +17,7 @@ Wrap any customization key in curly braces: `{key}`.
 | Placeholder | Resolution | Source |
 | :--- | :--- | :--- |
 | `{race}` | `creraces:human`, etc. | Player's current Race ID |
-| `{gstate}` | `0` or `1` | The appearance the player shows (0=Masculine, 1=Feminine): their pick, or on Automatic their race's |
+| `{gstate}` | `0` or `1` | The appearance the player shows (0=Masculine, 1=Feminine): their pick, or on Automatic their race's, or their preference where the race allows both |
 | `{gender}` | `male` or `female` | The same, as a word |
 | `{any_key}` | `blue`, `1.5`, etc. | Value stored in the customization map |
 

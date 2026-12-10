@@ -28,9 +28,17 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
   - Damage that `on_hit` actions deal to the victim adds to the hit in full, without another knockback. A projectile's `on_hit` and the `on_entity_hurt` global work the same way.
 - `creraces:on_death`: The player died. The killer (if any) is the target, so name `"entity": "self"` for the player; `damage_type` reads the killing blow. It runs before respawning resets resources and states.
 - `creraces:on_land`: The player landed. The block landed on is the `block` position; `event:fall_distance` is how far they fell.
-- `creraces:on_item_pickup`: The player picked an item up; `event_item` and `event:item_count` read it.
+- `creraces:on_item_pickup`: The player picked an item up; `event_item` and `event:item_count` read it, and the target is whoever threw it, when known. With `cancel: true` the item stays on the ground instead, and the actions run each time the player touches it.
 - `creraces:on_ability_use`: The player used an ability; `event_ability` reads which.
 - `creraces:on_respawn` / `creraces:on_select`: The player respawned / picked this race.
+- `creraces:on_wake_up`: The player woke up. The bed is the `block` position.
+- `creraces:on_item_use`: The player finished using an item they held the use key on, such as eating or drinking; `event_item` reads the item as it was.
+- `creraces:on_block_break`: The player is breaking a block, which is still there: it is the `block` position, and `event_item` reads their tool.
+- `creraces:prevent_death`: A blow would kill the player: they are left at half a heart instead, before any totem, and the actions run. `damage_type` and `event:damage` read the blow, and the attacker is the target.
+- `creraces:on_key`: The player pressed the key binding `key`, by its name (`key.attack`, `key.use`, `key.loadToolbarActivator`, ...), on whatever key they bound it to. The key still does its usual job. With `continuous: true` it runs every tick the key is held.
+- `creraces:on_deselect`: The player is leaving this race, which is still theirs until the actions finish.
+- `creraces:on_interacted_with`: Another player right-clicked this one. They are the target, and `event_item` reads what they hold. With `cancel: true` nothing else comes of the click.
+- `creraces:on_game_event`: A game event that sculk could hear happened within `radius` ([[Scaling]], default `16`, at most `64`): one of `events` (game event IDs or `#tags`; any event without it). Whatever set it off is the target, and where it happened is the `block` position. Steady events such as steps fire often, so give it a `cooldown`.
 
 ---
 
@@ -48,15 +56,27 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
   - `exhaustion_cooldown`: (String) Cooldown ID set when flight fails, which the condition can wait on.
   - `exhaustion_duration`: ([[Scaling]]) Ticks for that cooldown.
   - `on_fail`: (List) [[Actions]] run once when flight fails.
-- `creraces:damage_multiplier`: Multiplies damage the player takes by `multiplier` ([[Scaling]]) while `condition` holds. The attacker is the target, and `damage_type` reads the incoming hit, e.g. fire immunity: `"multiplier": 0` with `{ "type": "creraces:damage_type", "damage_type": "#minecraft:is_fire" }`.
+- `creraces:damage_multiplier`: Changes damage the player takes while `condition` holds: `add` ([[Scaling]], default `0`) is added, then the sum is multiplied by `multiplier` ([[Scaling]]). With `dealt: true` it changes the damage the player deals instead, and the one hit is the target. Otherwise the attacker is the target, and `damage_type` reads the incoming hit, e.g. fire immunity: `"multiplier": 0` with `{ "type": "creraces:damage_type", "damage_type": "#minecraft:is_fire" }`.
 - `creraces:passives`: Grants race [[Passives]], written with the same keys, while `condition` holds, e.g. `"creraces:unaffected_by_lava": true` for a fire form. Switches and lists add to the race's own; a number or interval replaces it. Checked every 5 ticks.
-- `creraces:food_multiplier`: Multiplies food from eating by `multiplier` ([[Scaling]]) while `condition` holds. Several multiply together.
+- `creraces:mining`: Changes mining while `condition` holds for the block being mined (the `block` position): `speed` ([[Scaling]]) multiplies how fast it breaks, and `harvest` `true` makes it drop as if mined with the right tool, `false` never.
+- `creraces:effect_modifier`: Changes effects the player gets while `condition` holds: `duration` ([[Scaling]]) multiplies how long they last and `amplifier` ([[Scaling]]) adds to their level. `effects` (List) limits it to these effect IDs or `#tags`. Effects that last forever keep doing so.
+- `creraces:food_multiplier`: Multiplies food from eating by `multiplier` ([[Scaling]]) while `condition` holds. Every one that holds applies, multiplied together. The condition sees the food as `creraces:event_item`.
+- `creraces:slipperiness`: Multiplies how slippery the ground is by `multiplier` ([[Scaling]]) while `condition` holds for the block walked on (the `block` position). Most blocks are `0.6` and ice `0.98`, so higher slides further.
+- `creraces:pass_through_entities`: The player and the creatures `condition` holds for (the target; every one without it) neither push nor block each other.
+- `creraces:enchantment_bonus`: Adds `levels` ([[Scaling]], default `1`) of `enchantment` to the player while `condition` holds, where the game asks how enchanted the wearer is, such as Respiration or Depth Strider on 1.20.1. A tool's own enchantments stay as they are, and 1.21.1 reads most enchantments from the item itself, so it counts in fewer places there.
+- `creraces:loot_table`: While `condition` holds, `replace` maps table IDs (regular expressions) to the table rolled instead, e.g. `{ "minecraft:blocks/gravel": "minecraft:blocks/diamond_block" }`. It applies to blocks the player breaks, chests they open, creatures they kill and fish they catch. A table is known by its `random_sequence`, which vanilla's and generated tables have.
 
 ---
 
 ## Interaction
+- `creraces:inventory`: An inventory of the player's own, opened with `open_inventory` ([[Actions]]). Its items are saved with the player and kept on respawn; a player whose race no longer has it gets them back.
+  - `inventory`: (ID) Required. Races sharing an ID share the items.
+  - `title`: (Text) Default: `container.inventory`.
+  - `columns` / `rows`: (Integer) Up to 9 by 6. Default: 9 by 3.
+  - `drop_on_death`: (Boolean) Its items drop with the player's own, unless those are kept. Default: `false`.
+  - `drop_filter`: (List) Item IDs or `#tags`: only these drop.
 
-- `creraces:block_interaction` / `creraces:block_place`: Runs `actions` when the player right-clicks or places `block` (ID or `#tag`), with that block as the `block` position. A completed `block_interaction` takes over the click.
+- `creraces:block_interaction` / `creraces:block_place`: Runs `actions` when the player right-clicks or places `block` (ID or `#tag`), with that block as the `block` position. A completed `block_interaction` takes over the click. `block_place` without `block` is any block; with `cancel` the block isn't placed while `condition` holds, and the actions run instead, with the spot it would have gone in as the `block` position.
 - `creraces:entity_interaction`: Runs `actions` when the player right-clicks an entity, with that entity as the target. A completed run takes over the click.
   - `targets`: Which entities count. Default: `["all"]`. See [[Target-Filter]].
   - Entity conditions here read the clicked entity; use `"entity": "self"` to check the player, e.g. their sneaking.
@@ -68,6 +88,11 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
 - `creraces:aquatic_movement`: Buoyancy in water.
   - `neutral_buoyancy`: (Boolean) Prevents sinking in water. Default: `false`.
 
+- `creraces:recipe`: A crafting recipe only this race can make. `recipe` is written as in a datapack recipe file, shaped or shapeless, with an optional `id` that `creraces:crafting` can name it by. The result's item may be written `item` or `id` on either version. Where a vanilla recipe fits the same grid, vanilla's wins.
+- `creraces:crafting`: While `condition` holds, crafting `recipe` (an ID), or a result that is one of `items` (IDs or `#tags`), gives `result` (`{ "item", "count" }`) instead, and `actions` run each time the player takes it out.
+- `creraces:item_on_item`: Clicking an item from `using` onto one from `on` in an inventory (IDs or `#tags`; any item without them), while `condition` holds, uses up `use_up` of the first and `use_up_on` of the second, gives `result` and runs `actions`; the click does nothing else. `click` is `right` (default) or `left`.
+- `creraces:grindstone`: While `condition` holds, the player's grindstone gives `result` for an item from `top` in the top slot and one from `bottom` in the bottom slot (IDs or `#tags`; anything, even nothing, without them).
+
 ---
 
 ## Cosmetics & Misc
@@ -76,11 +101,16 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
   - `addon`: (String or List of Strings) The addon ID, or several, to attach. Several are shown and tinted alike, e.g. `["opaque_body", "chest"]`. Supports `{customization}` placeholders.
   - `tint`: (String) Optional `#RRGGBB` color, a `{customization}` placeholder holding one, or `addon:<id>` for another addon's current colour (what this race's traits give it, else the colour stored for it).
   - Several `addon` traits can share one addon, e.g. one per form: it shows while any of their conditions hold, tinted by the first that does.
-  - `config`: (String) Config gate group. `"race_addons"` (default) requires `RACE_ADDONS_ENABLED`; `"lore_addons"` additionally requires `LORE_ADDONS_ENABLED`.
 - `creraces:tint`: Colours addons without showing or hiding them, e.g. a chest only some players have: whoever has it sees it in this colour. Rechecked as the race goes on, and it takes over the colour from any `creraces:addon` trait on the same addon. Changing race puts addons only other races tint back to white.
   - `addon`: (String or List of Strings) The addon ID, or several.
   - `tint`: (String) Required. Same forms as `creraces:addon`'s, e.g. `"addon:opaque_body"` to match the body.
   - `condition`: Optional.
+- `creraces:hide_entities`: The player can't see creatures `condition` holds for; the creature is the target. Only their own client stops drawing them.
+- `creraces:glowing_entities`: Creatures `condition` holds for glow for the player, as with the Glowing effect; the creature is the target.
+- `creraces:screen_overlay`: Colours the player's screen while `condition` holds: `color` (`#RRGGBB`) at `strength` ([[Scaling]], 0 to 1, default `0.5`), or a `texture` stretched over the view in that colour.
+- `creraces:shader`: Puts a post-processing `shader` over the player's view while `condition` holds, e.g. `minecraft:shaders/post/invert.json`. The first one that holds is used.
+- `creraces:block_render`: The player sees `blocks` (IDs or `#tags`) drawn as `render_as` (a block ID; `minecraft:air` hides them), e.g. ores as stone. Only their own client draws the world differently.
+- `creraces:item_tooltip`: Adds `text` (a text, or a list of lines) to the tooltips of `items` (IDs or `#tags`; every item without it), for this race's players only.
 - `creraces:ambient_particles`: Particles that keep coming off the player, such as the fairies' sparkle. Each client spawns them, so nobody sees them for spectators or for players they can't see.
   - `particle`: (String) Particle ID, with `block` / `item` as in `spawn_particles`.
   - `tint`: (String) Optional `#RRGGBB` color, or a `{customization}` placeholder holding one.

@@ -74,7 +74,7 @@ Attributes are written with their full ID, the same one `attribute_modifier` use
 > **Percent Normalization**: Attributes stored as a 0-1 fraction are multiplied by 100 before being used in the formula. This covers `creraces:crit_rate`, `creraces:armor_shred` and, when Apothic Attributes is installed, its percentage attributes (`crit_chance`, `cooldown_reduction`, `life_steal`, `dodge_chance`, and similar).
 
 ### Resources (`resource:`)
-The same names `modify_value` uses: `resource:mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `gstate` (read-only; the appearance the player shows, 0 masculine, 1 feminine), `health`, `air`, `food`, `saturation`.
+The same names `modify_value` uses: `resource:mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `gstate` (read-only; the appearance the player shows, 0 masculine, 1 feminine), `health`, `air`, `food`, `saturation`, `exhaustion` (0 to 40; every 4 points cost a point of saturation, then food), `fire_ticks`, `frozen_ticks`.
 
 ### States, Cooldowns and Ability Levels (`state:`, `cooldown:`, `ability_level:`)
 A player's per-ID numbers, `0` for other entities. Each takes an ID or `self` (the casting ability: the one in the triggering slot, or the active ability).
@@ -105,6 +105,9 @@ Read the event that triggered the running trait. `0` outside such an event.
 
 ### Other Values
 - `random`: A random number from 0 up to (not including) 1, new every time. `{ "base": 3, "scales_with": "random", "factor": 3, "math": "floor" }` is 3, 4 or 5.
+- `light_level`: The light level at the entity's eyes, 0 to 15.
+- `brightness`: How bright it looks there, 0 to 1, as vanilla works it out from the light level and the dimension's ambient light.
+- `experience_level` / `experience_points`: The player's experience level / total points.
 
 ### Functions
 - `effect(id, property)`: An active effect's `duration`, `amplifier`, `visible` (1/0) or `ambient` (1/0). `0` when absent. Namespace defaults to `minecraft:`.

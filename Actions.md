@@ -29,6 +29,8 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 - `creraces:delay`: Delays execution of child actions. The event that triggered them (see `event:` in [[Scaling]]) is kept for them. If the player dies before the delay is up, the actions don't run, unless the delay was started by their death (`on_death`).
   - `duration`: ([[Scaling]]) Ticks to wait. Subject to `DELAY_ACTION_MAX_TICKS` config. Default: `20`.
   - `actions`: (List) [[Actions]] to execute after the delay.
+- `creraces:repeat`: Runs `actions` `times` times ([[Scaling]], default `1`), `interval` ticks apart (default `20`), the first right away. The runs stop as a delay's would, or when the caster leaves the dimension.
+  - `anchor`: ([[Positions]]) Found once, at the start; every run gets that block as the interacted block (`"from": "block"`), so a field stays where it was cast.
 - `creraces:conditional`: Executes different actions based on a condition.
   - `condition`: ([[Conditions]]) The test to perform.
   - `if_true`: (List) [[Actions]] to execute if successful.
@@ -74,8 +76,11 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 - `creraces:aoe`: The engine's area action. Runs `actions` once per entity found, with that entity as the target. Each entity's actions run on their own, so one failing does not stop the rest.
   - `position`: ([[Positions]]) Center. Default: the caster's feet.
   - `radius`: ([[Scaling]]) Subject to `AOE_MAX_RADIUS` config. Default: `5.0`.
-  - `shape`: (String) `sphere` or `cube`, or their flat versions `circle` and `square`, which measure only across the ground. Round shapes measure to the closest point of each hitbox. Default: `sphere`.
-  - `height`: ([[Scaling]]) How tall `circle` and `square` reach, centered on `position`. Default: `2` (one block up and down).
+  - `shape`: (String) `sphere` or `cube`; their flat versions `circle` and `square`, which measure only across the ground; `ring` and `shell`, the outer edge of a circle and a sphere; `cone` and `line`, which start at `position` and point where the caster looks, `radius` blocks long; or `disc` and `wall`, which stand across the caster's view, centered on `position`: a disc faces wherever the caster looks, while a wall stays upright and reaches `radius` blocks to either side. `dome` is a shell's top half standing on `position`, and `pillar` rises `radius` blocks from it. `dot` is only the spot at `position`: the block it touches and the space just before it along the caster's view, so a dot can place a block on what the caster aims at or break or use the block itself. Round shapes measure to the closest point of each hitbox. Default: `sphere`.
+  - `height`: ([[Scaling]]) How tall `circle`, `square`, `ring` and `wall` reach, centered on `position`. Default: `2` (one block up and down).
+  - `angle`: ([[Scaling]]) How wide a `cone` opens, in degrees. Default: `60`.
+  - `width`: ([[Scaling]]) How thick a `line`, `disc`, `wall` or `pillar` is, and how far a `ring`, `shell` or `dome` reaches in from its edge. Default: `1`.
+  - `pierce_blocks`: (Boolean) `line` only: whether it goes through blocks. Otherwise it ends at the first solid one, which counts as part of it, as `beam` does. Default: `true`.
   - `targets`: Default: `["enemies"]`. See [[Target-Filter]].
   - `condition`: ([[Conditions]]) Checked with each candidate as the target, e.g. `has_effect`.
   - `max_targets`: ([[Scaling]]) Optional cap.
@@ -91,6 +96,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 - `creraces:beam`: A beam from the caster's eyes along their view that runs `actions` on every entity it touches. Fired once, it flashes briefly; held, it follows the caster's view.
   - `range`: ([[Scaling]]) Length. Subject to `BEAM_MAX_LENGTH` config. Default: `16.0`.
   - `radius`: ([[Scaling]]) How far from the beam's line a hitbox can be and still be hit; the beam is drawn this thick. Subject to `AOE_MAX_RADIUS` config. Default: `0.25`.
+  - `position`: ([[Positions]]) Where a beam fired once starts. A held beam always starts at the eyes. Default: the caster's eyes.
   - `yaw` / `pitch`: ([[Scaling]]) Degrees the beam turns right (negative: left) / up from the caster's view. Default: `0`.
   - `pierce_blocks`: (Boolean) Whether the beam goes through blocks; otherwise it ends at the first solid one. Default: `false`.
   - `duration`: ([[Scaling]]) Ticks the beam stays up; with a duration or drain it becomes a held ability, which only an ability in a slot can be (anywhere else it fires once). Default: `0.0`.
@@ -118,16 +124,21 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `block`: (String) Block ID, for `minecraft:block` and `minecraft:falling_dust`.
   - `item`: (String) Item ID, for `minecraft:item`.
   - `color`: (String) `#RRGGBB`, for `minecraft:entity_effect`. Default: white. On 1.20.1 `speed` has no effect on tinted particles.
-  - `count`: ([[Scaling]]) Without a `shape`, the particles spawned. With one, the total spread over its `points`. Default: `10`.
+  - `count`: ([[Scaling]]) Without a `shape`, the particles spawned. With one, the total spread over its points. Default: `10`, or one on each point of a shape.
   - `spread`: ([[Scaling]]) Scatter on every axis. `spread_x` / `spread_y` / `spread_z` set one axis. Default: `0.0`.
   - `speed`: ([[Scaling]]) Particle motion.
-  - `shape`: (String) Optional: `circle`, `disc`, `sphere` or `helix`, laid out around `position`, or `line`, running from `position` along the caster's view.
-  - `points`: ([[Scaling]]) Locations in the shape. Defaults to `count`.
+  - `shape`: (String) Optional: `circle`, `disc`, `square`, `cube` (the box's edges), `sphere` or `helix`, laid out around `position`, or `line` and `cone` (its side), running from `position` along the caster's view.
+  - `points`: ([[Scaling]]) Locations in the shape. Defaults to `count`, or `10`.
+  - `spacing`: ([[Scaling]]) Instead of `points`, blocks between neighbouring points, so a bigger shape gets more. At most 400 points.
   - `radius`: ([[Scaling]]) Shape size. Default: `1.0`.
-  - `axis`: (String) `x`, `y` or `z` (circle and disc). Default: `y`.
-  - `height` / `rotations`: ([[Scaling]]) Helix only. Default: `2.0` / `2.0`.
-  - `length`: ([[Scaling]]) Line only. Default: `5.0`.
-  - `yaw` / `pitch`: ([[Scaling]]) Line only: degrees it turns right / up from the caster's view, as on `beam`. Default: `0`.
+  - `axis`: (String) The plane of a circle, disc or square: across `x`, `y` or `z`; `look`, facing wherever the caster looks; or `facing`, upright across the way the caster faces. Default: `y`.
+  - `height`: ([[Scaling]]) How tall a helix rises. On a square or cube, makes it that tall instead (a square's along `z` when it lies flat). Default: `2.0` for a helix.
+  - `fill`: (Boolean) Square only: points all across it rather than round its edge. Default: `false`.
+  - `rotations`: ([[Scaling]]) Helix only. Default: `2.0`.
+  - `length`: ([[Scaling]]) Line and cone. Default: `5.0`.
+  - `angle`: ([[Scaling]]) Cone only: degrees it opens, as on `aoe`. Default: `60`.
+  - `yaw` / `pitch`: ([[Scaling]]) Line and cone: degrees they turn right / up from the caster's view, as on `beam`. Default: `0`.
+  - `pierce_blocks`: (Boolean) Line only: whether it goes through blocks; otherwise it stops at the first solid one. Default: `true`.
   - `spin`: ([[Scaling]]) Rotation per tick for circles, spheres and helixes.
 - `creraces:play_sound`: Plays a sound for everyone nearby.
   - `sound`: (String) Sound ID.
@@ -146,12 +157,12 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 
 - `creraces:apply_effect`: Applies mob effects. `creraces:charmed` keeps the target looking at the caster, unable to hurt them or walk away from them; a mob walks up to the caster and waits there.
   - `effect`: (String) Mob effect ID, or `effects`: (List) objects with `effect`, `duration` and `amplifier`.
-  - `duration`: ([[Scaling]]) Ticks; `-1` is infinite. Default: `200`.
+  - `duration`: ([[Scaling]]) Ticks; `-1` is infinite. Default: `200`. Instant effects, such as `minecraft:instant_health`, go off once and ignore it.
   - `amplifier`: ([[Scaling]]) Default: `0`.
   - `ambient` / `visible`: (Boolean) Default: `true`.
   - `show_icon`: (Boolean) Defaults to `visible`.
   - `increment_amplifier`: (Boolean) Stacks onto an effect already present.
-- `creraces:remove_effect`: Removes one `effect` or a list of `effects` (IDs).
+- `creraces:remove_effect`: Removes one `effect` or a list of `effects` (IDs), or with `all: true` every effect.
 - `creraces:damage`: Hurts the target. Allies are never hurt while friendly fire is off.
   - `amount`: ([[Scaling]]) Default: `1.0`.
   - `damage_type`: (String) Default: `minecraft:player_attack`.
@@ -173,7 +184,8 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `reset_fall`: (Boolean) Resets fall distance.
   - `glide_animation`: (Boolean) Once in open air, the caster shows the elytra gliding pose until they land or touch liquid. Movement is unchanged. A dash from the ground or underwater has 1 second to reach open air. Default: `false`.
 - `creraces:apply_velocity`: Moves an entity.
-  - `mode`: (String) `vector` (`x`, `y`, `z` as given), `look` (`x` along the entity's view, plus `y`), `push` (away from the caster) or `pull` (towards the caster). Default: `vector`.
+  - `mode`: (String) `vector` (`x`, `y`, `z` as given), `look` (`x` along the entity's view, `z` to its left, plus `y`), `push` (away from the caster) or `pull` (towards the caster). Default: `vector`.
+  - `horizontal`: (Boolean) For `look`: `x` goes straight ahead, level, whether the entity looks up or down. Default: `false`.
   - `x` / `y` / `z`: ([[Scaling]]) Components. `push`/`pull` add `y` on top.
   - `strength`: ([[Scaling]]) For `push`/`pull`. Default: `1.0`.
   - `operation`: (String) `add` pushes, `set` replaces the motion. Default: `add`.
@@ -183,6 +195,8 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `save_return_point`: (Boolean) Remembers where the player stood, so a tree gateway in the destination sends them back there. Default: `false`.
   - `safety`: (String) Where to look for room when the entity wouldn't fit at `position` (its hitbox, at its current size, would overlap something solid; water, cobwebs and plants count as room). If it fits, it goes there as normal. `up` climbs a block at a time until it fits, `down` sinks a block at a time and can end in the void, `sideways` tries the blocks around it at the same height in widening squares. Finding no room fails the teleport. Default: `none` (go there regardless).
   - `safety_range`: ([[Scaling]]) How far `sideways` looks. Default: `8`.
+  - `max_distance`: ([[Scaling]]) A destination in the same dimension farther than this from the entity fails the teleport.
+- `creraces:swap_places`: The caster and the target trade places, each keeping its facing.
 - `creraces:change_size`: Applies a `scale` (same shape as a race's `creraces:scale`) to a player.
 - `creraces:disable_shield`: Knocks a player's shield down.
   - `duration`: ([[Scaling]]) Ticks, or `0` for vanilla's axe-hit time. Default: `60`.
@@ -190,16 +204,27 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `projectile`: (String) `minecraft:arrow`, `minecraft:spectral_arrow`, `minecraft:snowball`, `minecraft:egg`, `minecraft:ender_pearl`, `minecraft:fireball`, `minecraft:small_fireball`, any projectile entity ID, or an item ID (thrown as a feather-style projectile). Default: `minecraft:arrow`.
   - `damage` / `speed` / `inaccuracy`: ([[Scaling]]) Default: `1.0` each.
   - `on_hit`: (List) [[Actions]] run when the projectile hurts something, with the victim as the target and the hit as `event:damage`.
+  - `on_hit_block`: (List) [[Actions]] run when the projectile strikes a block, with that block as the interacted block (`"from": "block"`).
 - `creraces:recall_projectiles`: Calls the caster's own projectiles back. Harpy feathers fly home; any other projectile is sent back towards the caster.
   - `radius`: ([[Scaling]]) Subject to `AOE_MAX_RADIUS` config. Default: `64.0`.
   - `projectiles`: (List) Optional entity IDs and `#tags`. Default: every owned projectile.
+- `creraces:explode`: An explosion of `power` ([[Scaling]]; TNT is `4`) at `position` (default: the caster). With the `raceGriefing` game rule off it breaks and burns nothing.
+  - `destruction`: (String) `none`, `break` (blocks drop) or `destroy` (most don't). Default: `break`.
+  - `fire`: (Boolean) Sets fires. Default: `false`.
+  - `damage_self`: (Boolean) `false` spares the caster. Default: `true`.
+  - `indestructible` / `destructible`: (List) Block IDs and `#tags` that stay standing / the only ones that can go.
+- `creraces:random_teleport`: Teleports `entity` (default: the caster) to a random spot up to `width` blocks away sideways and `height` up or down ([[Scaling]], default `8` each), standing on something solid with room to stand. It tries `attempts` spots (default: twice width plus height) and runs `on_fail` (List) if none will do.
+- `creraces:mount` / `creraces:dismount`: Puts `entity` (default: the caster) on `vehicle` (default: the target) / takes `entity` off what it rides.
+- `creraces:riding_actions`: Runs `actions` on the vehicle (`"on": "vehicle"`, the default) or the passengers (`"on": "passengers"`) of `entity`, each as the target, for those `condition` holds for. `recursive` goes all the way up or down the stack.
+- `creraces:tame` / `creraces:breed` / `creraces:leash`: The caster tames the target animal / puts it in love as food would / ties it to themselves. Each fails on a target it doesn't suit.
+- `creraces:swing_hand`: Swings `hand` (`main` or `off`, default `main`) of `entity`.
 
 ---
 
 ## Items & Blocks
 
 - `creraces:modify_value`: Changes a stored number, named by exactly one of:
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `health`, `air`, `food`, `saturation`. Mana, energy, grit and rage stay between `0` and their max attribute, as health does. Attributes are changed with `attribute_modifier`.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `health`, `air`, `food`, `saturation`, `exhaustion`, `fire_ticks` (ticks left burning; `0` puts the fire out), `frozen_ticks` (ticks spent freezing; at `140` the entity is frozen). Mana, energy, grit and rage stay between `0` and their max attribute, as health does. Attributes are changed with `attribute_modifier`.
   - `state`: (String) State ID or `self` (the casting ability's state).
   - `cooldown`: (String) Cooldown in ticks: an ability ID, any other ID used as a timer, or `self`. `"operation": "add"` with a negative value shortens it.
   - `value`: ([[Scaling]])
@@ -213,14 +238,22 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 - `creraces:steal_item`: Moves an item from the target player to the caster. Use `chance` for a chance to fail.
   - `slot`: (String) `mainhand`, `offhand`, `random` (a filled hotbar slot). Default: `random`.
 - `creraces:smelt_item`: Instantly smelts `amount` ([[Scaling]], default `1`) items from the caster's main hand.
-- `creraces:place_block`: Places `block` at `position` (default: the caster's feet).
-  - `overwrite`: (Boolean) Replaces whatever is there. Without it the spot must be free, and placing the same block again fails. Default: `false`.
+- `creraces:place_block`: Places `block` at `position` (default: the caster's feet). With a `shape` and the other `aoe` shape keys, it fills every free spot in that area instead.
+  - `overwrite`: (Boolean) Replaces whatever is there. Without it the spot must be free, as in vanilla: replaceable, with no creature other than the caster where the new block is solid. Placing the same block again fails. Default: `false`.
+  - Water placed in the Nether boils away, as from a bucket.
   - `state`: (Object) Block state properties, e.g. `{ "facing": "north" }`.
   - `data`: (List) Block entity data: `{ "key": ..., "value": <[[Data-Values]]> }`, or `"operation": "remove"`. Store the caster as owner with `{ "type": "uuid", "property": "uuid", "entity": "self" }`.
-- `creraces:break_blocks`: Breaks the block at `position`, or every block in a cube of `radius` around it.
+  - `lifetime`: ([[Scaling]]) Ticks until the block is removed again. `creraces:conjured_block` and `creraces:light_orb` fade on their own, even across a restart; any other block is only cleaned up while the server keeps running. `-1` keeps it for good.
+  - `consume`: (Boolean) Each block placed uses up one of its item from the caster's inventory (none in creative), and goes only where it can stay. Default: `false`.
+- `creraces:break_blocks`: Breaks the block at `position`, or every block in a cube of `radius` around it. With a `shape` and the other `aoe` shape keys, it breaks every block inside that area instead.
   - `radius`: ([[Scaling]]) Subject to `BREAK_BLOCKS_MAX_RADIUS` config. Default: `0`.
   - `drop_items`: (Boolean) Default: `true`.
   - `bypass`: (Boolean) Ignores the `REMOVE_BLOCK_HARDNESS_LIMIT` config and unbreakable blocks. Default: `false`.
+  - `max_hardness`: ([[Scaling]]) Leaves harder blocks alone, on top of the config limit.
+  - `exclude`: (List) Block IDs and `#tags` to leave alone.
+  - `silk_touch` / `fortune`: (Boolean / [[Scaling]] level) Drops what a pickaxe enchanted that way would get. Default: `false` / `0`.
+- `creraces:smelt_blocks`: Smelts an area (the `aoe` shape keys) as a furnace would: blocks that smelt into a block turn into it (sand into glass), others stay, and dropped items smelt a stack at a time. Changing blocks needs the `raceGriefing` game rule.
+- `creraces:phase_blocks`: Makes the blocks in an area (the `aoe` shape keys) intangible for `duration` ticks ([[Scaling]], default `100`), even across a restart; a block waits to come back while a creature stands in its spot. Air, fluids, unbreakable blocks, blocks with a block entity or a second half (doors, beds) and `exclude` (IDs and `#tags`) stay. Needs the `raceGriefing` game rule.
 - `creraces:update_block`: Changes the block already at `position`: its `state` and `data` (as in `place_block`).
   - `load_chunk`: (Boolean) Loads an unloaded chunk first. Default: `true`.
 - `creraces:interact_block`: Right-clicks the block at `position` (default: the interacted block).
@@ -233,6 +266,14 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `value`: ([[Scaling]]) Default: `1.0`.
   - `operation`: (String) `set`, `add`, `multiply`. Default: `add`.
   - `slot`: (String) As in `enchant`. Default: `mainhand`.
+- `creraces:set_item`: Puts `count` ([[Scaling]], default `1`) of `item` in `slot` (as in `enchant`; default `mainhand`) of `entity`. `minecraft:air` empties it.
+- `creraces:drop_inventory`: Drops the player's stacks in `slots` (default `["inventory"]`) that match `item` (ID or `#tag`; every stack without it), `amount` of each when given.
+- `creraces:bonemeal`: Grows the block at `position` as bone meal would.
+- `creraces:harvest`: Picks every ripe crop in an area (the `aoe` shape keys): it drops what breaking it would and grows again from the start. Crops, nether wart, cocoa and sweet berry bushes. Needs the `raceGriefing` game rule.
+- `creraces:convert_blocks`: Turns blocks in an area (the `aoe` shape keys) into others. Needs the `raceGriefing` game rule.
+  - `conversions`: (List) `{ "from": <ID or #tag>, "state": { "level": "0" }, "to": <ID> }`; `state` is optional and lists properties the block must have. The first that fits a block is used.
+- `creraces:collect_items`: Brings the items lying in an area (the `aoe` shape keys) to the caster's feet.
+- `creraces:block_area`: Runs `actions` once for every block in an area (the `aoe` shape keys: `radius`, `shape`, `position`, ...) that `condition` holds for, with that block as the `block` position (`"from": "block"`).
 
 ---
 
@@ -247,6 +288,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `persistent`: (Boolean) Summoned mobs never despawn. Default: `false`.
   - `tag_data`: (List) Persistent data written before the entity enters the world: `{ "key": "...", "value": <[[Data-Values]]> }`. Values resolve against the caster and the target, not the new entity.
   - `actions`: (List) [[Actions]] run with each summoned living entity as the target.
+  - `lifetime`: ([[Scaling]]) Ticks until each summon vanishes, even across a restart. `-1` keeps it for good.
 - `creraces:summon_clones`: Summons copies of the caster that repeat their movement around `center`: turned, mirrored, offset or a little behind. They look like the caster and keep their current size. They vanish when the caster dies, changes dimension or gets 96 blocks away, and are never saved. The caster's own hits never hurt them, nor do teammates' unless friendly fire is on.
   - `clones`: (List) One entry per clone, at most 16:
     - `rotation`: ([[Scaling]]) Degrees the caster's movement is turned around `center`. Default: `0`.
@@ -319,11 +361,15 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `command`: (String) `@s` becomes the caster's UUID, `@t` the target's.
   - `as_op`: (Boolean) Keeps operator permission only if the player already has it.
   - `at_entity`: (Boolean) Runs at the caster's position.
+  - `permission_level`: (Integer) Runs at this level, only for commands an installed Origins addon declares; anything else runs as usual and is warned about once.
 - `creraces:message`: Shows a player (the caster by default) a chat or action-bar message.
   - `text`: (String) A translation key, or text with `&` colour codes.
   - `actionbar`: (Boolean) Above the hotbar instead of in chat.
   - `values`: (List) [[Scaling]] values for the translation's `%s` arguments; literal text formats them with `%s` / `%d`, or appends them.
   - `decimals`: (Boolean) Prints values as decimals instead of whole numbers. Default: `false`.
+- `creraces:open_inventory`: Opens one of the caster's own inventories: `inventory`, the ID of a `creraces:inventory` trait their race has ([[Traits]]).
+- `creraces:game_event`: Sets off the game event `event` (an ID) from `entity` (default: the caster), for sculk sensors and `on_game_event` traits to hear.
+- `creraces:award_stat`: Adds `amount` ([[Scaling]]) to the player's custom statistic `stat`, e.g. `minecraft:jump`.
 - `creraces:open_gui`: Opens a container or menu.
   - `gui`: (String) `crafting_table`, `ender_chest`, `chest`, `barrel`, `anvil`, `furnace`, `smoker`, `blast_furnace`, `loom`, `cartography`, `grindstone`, `stonecutter`, `mirror`, `skill_wheel`, `race_selection`, `team_menu`, `debug`.
   - `radius`: ([[Scaling]]) Scan radius for block-based menus. Default: `4.0`.

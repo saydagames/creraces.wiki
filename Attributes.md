@@ -49,6 +49,10 @@ Control how quickly resources recover or drain over time.
 
 ### Special
 - `creraces:double_jump`: Extra air jumps.
+- `creraces:spell_balance`: Added to every crafted spell's total, which must end at `0` or below to cast; `-10` lets a caster use spells worth up to `+10`. The Elf has `-10`. See [[Spellcrafting]].
+
+- `creraces:jump_strength` (1.20.1 only): How hard the player jumps, `0.42` by default, as 1.21's `minecraft:generic.jump_strength`.
+- `creraces:block_break_speed` (1.20.1 only): Multiplies how fast the player breaks blocks, as 1.21's `minecraft:player.block_break_speed`.
 
 ### Other Attributes
 For current health in a [[Scaling]] value use `resource:health`; maximum health is the vanilla attribute `minecraft:generic.max_health`.

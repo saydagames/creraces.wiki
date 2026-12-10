@@ -100,6 +100,10 @@ Configuration fields can be read dynamically by the engine using the `config:` p
 - **Default**: `9.0`
 - **Description**: Maximum value of the Soul resource type.
 
+### `ORIGINS_BRIDGE_ENABLED`
+- **Default**: `true`
+- **Description**: Turns Origins addons into CreRaces races (see [[Races#3-origins-addons]]). Off disables the whole Origins compatibility, even with addons installed. It also stays off while Origins itself is installed. Takes effect on the next world load.
+
 ---
 
 ## Resource Defaults
@@ -290,10 +294,6 @@ Per-tick damage scaling for custom DoT effects:
 - **Default**: `true`
 - **Description**: Master toggle for race cosmetic addons (body parts, etc.).
 
-### `LORE_ADDONS_ENABLED`
-- **Default**: `true`
-- **Description**: Enables lore-style addons (e.g., detailed body parts). Requires `RACE_ADDONS_ENABLED`.
-
 ### `RACE_OVERLAYS_ENABLED`
 - **Default**: `true`
 - **Description**: Enables HUD overlay rendering for race states.
@@ -432,3 +432,25 @@ Controls the chunk-based territory claiming system.
 | Config Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `KEEP_QUEST_ITEMS` | Boolean | `false` | When `false`, items credited toward a collect-item quest objective are removed from the player's inventory as they're tracked, instead of being left in place. |
+
+---
+
+## Spellcrafting
+
+See [[Spellcrafting]]. Pools are `AREA`, `STRENGTH`, `DURATION`, `TIME`, `MANA` and `ORIGIN`.
+
+| Config Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `SPELL_LEVELING_ENABLED` | Boolean | `true` | When `false`, players keep the starting pools and their spellcasting never levels up. |
+| `SPELL_MAX_LEVEL` | Integer | `100` | The highest spellcasting level. |
+| `SPELL_PRESTIGE_INTERVAL` | Integer | `10` | Every this many levels a spell may hold one more area and one more function. |
+| `SPELL_MAX_COMPONENTS` | Integer | `4` | The most areas, and the most functions, one spell can ever hold. |
+| `SPELL_XP_BASE` | Double | `100` | Spellcasting XP needed for the first level-up. |
+| `SPELL_XP_GROWTH` | Double | `1.15` | Each level needs this many times the XP of the one before. |
+| `SPELL_XP_PER_MANA` | Double | `1` | Spellcasting XP gained per point of mana a cast spends. |
+| `SPELL_MAX_KNOWN` | Integer | `12` | How many spells a player can know at once. |
+| `SPELL_INCANTATION_RANGE` | Integer | `32` | How far a spoken incantation carries in chat, in blocks. `-1` reaches everyone. |
+| `SPELL_MAX_PARTICLES` | Integer | `3` | The most particles a spell's design can list, `0` to `6`. |
+| `SPELL_MAX_SOUNDS` | Integer | `2` | The most sounds a spell's design can list, `0` to `6`. |
+| `SPELL_POOL_START_<POOL>` | Integer | `5` | Points a player starts with in that pool. |
+| `SPELL_POOL_MAX_<POOL>` | Integer | `50` | The most points that pool can hold. |
