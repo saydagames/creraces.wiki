@@ -20,7 +20,7 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
   - For a race that breathes water but not air, a turtle helmet charges underwater and lasts 10 seconds on land.
   - Air runs out into `minecraft:drown` damage. A liquid the race can't breathe drains it like water. Lava never drains an air breather.
   - A lava race: `can_breathe_in_lava: true` and `can_breathe_on_land: false`, usually with `unaffected_by_lava` and `lava_vision`.
-- `creraces:burns_in_sunlight`: (Boolean | Integer) The player catches fire when exposed to direct sunlight. A race immune to `minecraft:on_fire` or `unaffected_by_lava` never does. Default: `false`.
+- `creraces:burns_in_sunlight`: (Boolean | Integer) The player catches fire when exposed to direct sunlight. A race immune to `minecraft:on_fire` or `unaffected_by_lava` never does, and an umbrella held in either hand shades the player. Default: `false`.
   - `true`: Standard burn behavior — equivalent to `20`. The player catches fire and their helmet loses durability every 20 ticks.
   - `Integer (N)`: The player catches fire in sunlight and their equipped helmet takes damage every N ticks.
     - `0`: Catches fire in sunlight, but the helmet is immune to durability loss.
@@ -34,6 +34,7 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - `creraces:lava_vision`: (Boolean) Grants clearer vision while submerged in lava.
 - `creraces:conduit_power_on_land`: (Boolean) Conduit Power brightens the player's view on land as it does under water.
 - `creraces:shaking`: (Boolean) The player's model shakes, as a freezing creature's does.
+- `creraces:fov_multiplier`: ([[Scaling]]) Multiplies how far the player's field of view zooms from speed and effects. `0.5` halves the zoom. Default: `1.0`.
 - `creraces:hidden_render_layers`: (List) Parts of the player's model nobody sees: `armor`, `elytra`, `held_item`, `cape`, `head` (worn blocks and skulls), `stuck_arrows`, `stuck_stingers`, `shoulder_parrot`, `trident_riptide`, `deadmau5`.
 
 ### Movement & Physics
@@ -46,11 +47,21 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - `creraces:cannot_glide`: (Boolean) The player can't glide with an elytra, and stops if they already are.
 - `creraces:grounded`: (Boolean) The player counts as standing on something even in the air, so they can jump from mid-air.
 - `creraces:swimming`: (Boolean) Sprinting puts the player in the swimming pose anywhere, not only in water.
+- `creraces:pose`: (String) Holds the player in a pose, such as `standing`, `crouching`, `swimming`, `sleeping`, `fall_flying` or `spin_attack`. A grant replaces the race's pose.
+- `creraces:movement_multiplier`: ([[Scaling]]) Multiplies the player's own movement each tick. It doesn't change pushes, pistons or knockback. Use one value for every axis, or `{ "x": ..., "y": ..., "z": ... }`, where a missing axis stays `1`. Default: `1.0`.
 - `creraces:phasing`: (Object) Walks through blocks. Blocks the player passes through don't act on them (no cobweb slowdown, berry bush pricks or fire) and don't suffocate them, and their texture isn't drawn over the screen. A grant replaces the race's phasing.
   - `blocks`: (List) Block IDs or `#tags`.
   - `blacklist`: (Boolean) Passes through every block except `blocks`. Default: `false`.
   - `phase_down`: (Condition) While it holds, the player sinks through what they stand on. Default: sneaking.
   - `view_distance`: (Number) Inside a block, the view closes in to this many blocks of black fog. `0` leaves the view alone. Default: `0`.
+- `creraces:walk_on_fluids`: (List) Fluid IDs or `#tags` whose surface the player stands on, as a strider does on lava. Only still fluid holds them up.
+- `creraces:climbing`: (Object, or `true`) The player climbs as on a ladder while `condition` holds. A grant replaces the race's climbing.
+  - `condition`: (Condition) Checked every tick, e.g. `creraces:horizontal_collision` to climb walls. Default: always.
+  - `hold`: (Boolean) Whether the player can hold on without sliding down. Default: `true`.
+  - `hold_condition`: (Condition) While it holds, the player holds on. Default: sneaking.
+- `creraces:falling`: (Object) Changes falls while `condition` holds (checked every tick). A grant replaces the race's falling.
+  - `gravity`: ([[Scaling]]) Speed lost to gravity each tick while falling. Vanilla is `0.08`; Slow Falling `0.01`. Default: unchanged.
+  - `fall_damage`: (Boolean) `false` keeps the fall from hurting. Default: `true`.
 - `creraces:bouncy`: (Number) Lands as if on a slime block, wherever they are: bounces back up and takes no fall damage, without being slowed. The number is the least fall in blocks that bounces, scaled with the player's height (`0.25` is a quarter block); a shorter fall lands normally, so bounces die down. Sneaking lands normally. Their bodies (`split_body`) bounce too. A `creraces:passives` grant replaces it, so a race can bounce only under a condition, such as with nothing on its feet. `-1` is off. Default: `-1`.
 
 ### Health & Regeneration
@@ -65,8 +76,12 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - `creraces:is_spirit`: (Boolean) Tags the player as a spirit.
   - Enables interaction with **Torii Gate Bells** to toggle the Spirit Realm.
   - Allows learning spirit-restricted abilities from scrolls.
-- `creraces:is_tiny`: (Boolean) Tags the player as a tiny race: tiny-only abilities (`creraces:tiny` in an ability's `creraces:race`), the `creraces:race` condition and the `tiny` flag count them. A `creraces:passives` grant can make them tiny for a while, such as a Slime at its smallest.
-  - Allows learning tiny-restricted abilities from scrolls.
+- `creraces:is_mini`: (Boolean) Tags the player as a mini race (1:4): mini-only abilities (`creraces:mini` in an ability's `creraces:race`), the `creraces:race` condition and the `mini` flag count them. A `creraces:passives` grant can make them mini for a while, such as a Slime at its smallest, and so does a Shrinking or Enlargement potion that leaves them at Mini size.
+  - Allows learning mini-restricted abilities from scrolls.
+  - May use and build mini builds without the `mini_build` ability (see `MINI_BUILD_REQUIRES_LEARNED`).
+  - Can ride other players by right-clicking their head or a shoulder; sneak to get off. A carrier at least normal height has all three seats, one over half height only the head. Attacking or raising a shield throws off the rider on that arm's shoulder.
+- `creraces:is_large`: (Boolean) Tags the player as a large race (2:1), as `creraces:is_mini` does for mini: `creraces:large` in an ability's `creraces:race`, the `large` flag, grants and an Enlargement or Shrinking potion that leaves them at Large size.
+  - May use and build large blocks without the `large_build` ability (see `LARGE_BUILD_REQUIRES_LEARNED`).
  
 ### Combat & Vitality
 - `creraces:immune_to_knockback`: (Boolean) Grants 100% knockback resistance.
@@ -91,6 +106,8 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - `creraces:respected_by_entities`: (List) Entity types that ignore the player: they never target, attack, ram or flee from them, even after being hurt by them. `#creraces:animals` lists vanilla's peaceful and neutral animals.
 - `creraces:defended_by_entities`: (List) Entity types that will protect the player if they are attacked.
 - `creraces:can_command_socials`: (Boolean) Allows the player to use a Commanding Staff to direct "respected" mobs.
+- `creraces:can_control_turrets`: (Boolean) Allows the player to unpack Turret Crates and to load, upgrade and pack up their own turrets.
+- `creraces:can_tinker`: (Boolean) Allows the player to work a Tinkerer's Workshop, which takes crafted items apart into the ingredients of the crafting-table recipe that makes them, using up one use of an Arcane and a Void Essence Bottle each time. Worn items give back fewer parts. Special recipes, recipes whose ingredients leave something behind or take the item they make (or another of its kind, as recolouring wool does) and items carrying anything beyond damage, enchantments and a name are never taken apart.
 
 ### Special Mechanics
 - `creraces:experience_multiplier`: ([[Scaling]]) Multiplies the experience the player collects. Default: `1.0`.

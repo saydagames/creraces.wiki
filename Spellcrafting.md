@@ -124,7 +124,9 @@ Numbers left out take their defaults; a `duration` of `-1` lasts forever (see [[
 - `ritual`: `strokes`, a list of strokes of `[x, y]` pairs, and `candles` as `[x, y]` points. The table's paint tool builds them from shapes (corners, curved or straight), lines between corners (which is how stars are drawn), freehand strokes and candles on the lines. Its select tool moves any of these or deletes it (Delete key or button); dragging a picked shape's corner resizes and turns it, and candles on a shape move with it.
   - In the world, chalk draws on the floor while right-click is held; left-click or sneak + right-click rubs lines out. Left-clicking a candle with anything in hand takes it off and drops it; chalk takes a candle before the line under it. A candle used on a line stands on it, and flint and steel or a fire charge lights it. Lighting the last candle of a matching drawing casts it from its middle. Like gestures, size doesn't count, and neither do stroke order, direction, turning or mirroring; each candle has to stand near its point.
   - A ritual's **Chalk guide** button in the spellbook shows its shape on the floor to its caster only. It follows the crosshair while chalk is in hand; sneak and scroll to resize it, and right-click to pin it. It goes when the drawing is finished, the caster walks 48 blocks away, or the button is pressed again.
-  - A drawing that matches one of its drawer's rituals is tidied into the spell's clean shape, and its candles move onto the spell's candle spots.
+  - A drawing that matches one of its drawer's rituals is tidied into the spell's clean shape, and its candles move onto the spell's candle spots, still burning if they were lit. Candles only go out when the spell is cast.
+  - Chalk comes in every dye colour (chalk + dye), and its lines keep that colour, tidied or not. An **eraser** rubs out only the bit of line under the crosshair; hold left-click to sweep it across a drawing.
+  - A line rubs out when the block under any part of it goes, unless the `unstable_chalk` config option is off.
 
 While a spell channels, the action bar shows its name and the time left.
 

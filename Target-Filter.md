@@ -38,6 +38,7 @@ Without a `targets` key: `["enemies"]` for `aoe`, `raycast`, `beam`, `has_entiti
 - `mobs`: (Category) Every non-player living entity, allied or not (pets included). Narrow it with `!allies`.
 - `owned`: (Category) Pets, servants and other mobs whose owner is the caster.
 - `bodies`: (Category) The caster's own bodies, made by `split_body`.
+- `source`: (Category) The entity the actions come from: inside `act_from` or a clone's cast, that entity; otherwise the caster.
 
 ### What an Entity Is or Has
 Rules only describe how an entity relates to the caster. Its type, race, effects or flags are checked with a `condition` next to the `targets` (on `aoe`, `raycast`, `beam`, `has_entities` and the event traits), with each candidate as the target:

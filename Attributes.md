@@ -68,7 +68,7 @@ Used in both [[Actions]] and [[Traits]] to modify player stats.
 - `id`: (String) The modifier's identity. A trait uses its own `id`; an action needs one, and applying the same `id` again replaces the modifier.
 - `attribute`: (String) The attribute's full registry ID, e.g. `minecraft:generic.luck` or `creraces:ability_power`. When Apothic Attributes is installed, CreRaces attributes it replaces (crit rate, ability haste, ...) use Apothic's.
 - `value`: ([[Scaling]]) Amount to modify. Default: `0`.
-- `operation`: `add_value`, `add_multiplied_base`, `add_multiplied_total`, the same on both game versions. Default: `add_value`.
+- `operation`: `add_value`, `add_multiplied_base`, `add_multiplied_total`, the same on both game versions. Default: `add_value`. `set`, `at_least` and `at_most` instead make `value` the attribute's value, its lowest or its highest, after everything else that changes it.
 - **As a trait**: re-evaluated every second, so scaling values stay current, and present only while `condition` holds.
 - **As an action**: applied once, on the caster by default (`entity`). With `keep_while` ([[Conditions]], players only) the value is re-evaluated every second and the modifier removes itself once the condition fails. `creraces:remove_modifier` takes it off by `id`.
 

@@ -18,7 +18,7 @@ Abilities are JSON files in `data/creraces/abilities/`.
 | `creraces:cooldown` | Integer | Base cooldown in ticks before the ability can be used again. Default: `0`. |
 | `creraces:cost` | Integer | Resource amount consumed on activation. Default: `0`. |
 | `creraces:persistent` | Boolean | Toggle state survives player death. Default: `false`. |
-| `creraces:race` | String / List | Restricts this ability to specific race IDs. When learning from a scroll, a parent race also admits its sub-races, `creraces:spirit` / `creraces:tiny` match any race with `creraces:is_spirit` / `creraces:is_tiny`, and `creraces:aquatic` / `creraces:undead` also match races with the matching `is_*` flag. |
+| `creraces:race` | String / List | Restricts this ability to specific race IDs. When learning from a scroll, a parent race also admits its sub-races, `creraces:spirit` / `creraces:mini` / `creraces:large` match any race with `creraces:is_spirit` / `creraces:is_mini` / `creraces:is_large`, and `creraces:aquatic` / `creraces:undead` also match races with the matching `is_*` flag. |
 | `creraces:condition` | [[Conditions]] | The ability only fires while this is `true`. Ignored by `INNATE`. |
 | `creraces:condition_fail_message` | String | Translation key shown on the actionbar when `creraces:condition` returns `false`. Falls back to `msg.creraces.condition_failed` if omitted. |
 | `creraces:actions` | List | [[Actions]] executed on activation. |
@@ -60,7 +60,7 @@ On race selection, `creraces:starting_abilities` fill `A1` and `A2`, then each o
 
 ### HUD Overlay Bars
 
-An ability (or race) lists its HUD bars in `creraces:overlay_bars`. A race's bars are shown while it is the player's race (child races add to their parents' bars); an ability's while it is available to the race.
+An ability (or race, or item power) lists its HUD bars in `creraces:overlay_bars`. A race's bars are shown while it is the player's race (child races add to their parents' bars); an ability's while it is available to the race; an item power's while something the player wears or holds gives it.
 
 ```json
 "creraces:overlay_bars": [

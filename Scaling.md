@@ -53,7 +53,7 @@ The primary object for multi-source scaling and clamping.
 | `factor` | Scaling | Multiplier applied to the `scales_with` stat. Default: `1.0`. |
 | `entity` | String | `self` or `target`: whose stat `scales_with` reads. A `target` term adds nothing when there is no target. Default: `self`. |
 | `scales` | Array | More terms: `[{ "stat": "...", "factor": ..., "entity": "..." }]`. `factor` defaults to `1.0` and may be a scaling value. |
-| `math` | String | Operation applied to the *final* result: `round`, `floor`, `ceil`, `sqrt`, `abs`. |
+| `math` | String / Array | Operation applied to the summed result: `round`, `floor`, `ceil`, `sqrt`, `abs`. A list applies several in order, e.g. `["sqrt", "floor"]`. |
 | `min` / `max` | Double | Clamps the final value within this range. |
 
 ---
@@ -74,23 +74,29 @@ Attributes are written with their full ID, the same one `attribute_modifier` use
 > **Percent Normalization**: Attributes stored as a 0-1 fraction are multiplied by 100 before being used in the formula. This covers `creraces:crit_rate`, `creraces:armor_shred` and, when Apothic Attributes is installed, its percentage attributes (`crit_chance`, `cooldown_reduction`, `life_steal`, `dodge_chance`, and similar).
 
 ### Resources (`resource:`)
-The same names `modify_value` uses: `resource:mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `gstate` (read-only; the appearance the player shows, 0 masculine, 1 feminine), `health`, `air`, `food`, `saturation`, `exhaustion` (0 to 40; every 4 points cost a point of saturation, then food), `fire_ticks`, `frozen_ticks`.
+The same names `modify_value` uses: `resource:mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `faith`, `passive_cd`, `gstate` (read-only; the appearance the player shows, 0 masculine, 1 feminine), `health`, `air`, `food`, `saturation`, `exhaustion` (0 to 40; every 4 points cost a point of saturation, then food), `fire_ticks`, `frozen_ticks`.
 
 ### States, Cooldowns and Ability Levels (`state:`, `cooldown:`, `ability_level:`)
 A player's per-ID numbers, `0` for other entities. Each takes an ID or `self` (the casting ability: the one in the triggering slot, or the active ability).
 - `state:<id>`: A persistent state, e.g. `state:stacks`.
+- `total_state:<id>`: The state plus what each of the player's loaded [[split bodies|Actions]] carries, e.g. `total_state:mass`. Takes no `self`.
 - `cooldown:<id>`: Ticks left on a cooldown, e.g. `cooldown:dash`.
 - `ability_level:<id>`: An ability's level, e.g. `ability_level:self`.
 - **Namespace**: If no colon is provided, it defaults to `creraces:`. Example: `state:stacks` -> `state:creraces:stacks`.
 
+### Entity Sets (`entity_set:`)
+`entity_set:<set>` reads how many entities the player's entity set holds (see `modify_entity_set` in [[Actions]]), `0` for other entities.
+
 ### Flags (`flag:`)
-`flag:<flag>` reads `1` while one of the [[Conditions]] `flag` flags is set, else `0`: `in_spirit_realm`, `spirit`, `mini_build`, `tiny`, `morphed`. E.g. `{ "base": 1, "scales_with": "flag:morphed", "factor": -1 }` is `1`, or `0` while morphed.
+`flag:<flag>` reads `1` while one of the [[Conditions]] `flag` flags is set, else `0`: `in_spirit_realm`, `spirit`, `mini_build`, `mini_build_full_scale`, `large_build`, `mini`, `large`, `morphed`. E.g. `{ "base": 1, "scales_with": "flag:morphed", "factor": -1 }` is `1`, or `0` while morphed.
 
 ### Customization Variables (`custom:`)
 - `custom:<customization>`: The value stored in that customization, parsed as a number (`0` when it isn't one).
 
 ### Race Metadata (`race:`)
-Reads a number from the player's race JSON. `0` if missing.
+A number about the player's race. `0` if missing.
+- `race:age`: Days lived as the current race while online. Kept through death, reset by a race change.
+- `race:faith_rank`: The player's place by faith among players of their race seen within `FAITH_RANK_INACTIVE_DAYS`, `1` being the most faithful; ties share a place. `0` if the race has no `creraces:faith`, and always `0` on the client.
 - `race:respawn_x` / `race:respawn_y` / `race:respawn_z`: Components of `creraces:respawn_pos` on the active race. See [[Races#dimensional-spawn]].
 
 ### Configuration Values (`config:`)

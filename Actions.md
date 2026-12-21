@@ -52,11 +52,12 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 - `creraces:unbind`: Clears an ability from a slot or restores a previously saved one.
   - `slot`: (String) `a1`, `a2`, `a3`, `a4`, `a5`.
   - `restore_from`: (String) Optional customization key to restore the ability ID from.
+- `creraces:use_ability`: The caster uses `ability` as if from a slot, whether or not their race has it. Its condition, cost and cooldown apply (a player without a race pays no cost), and `self` means that ability. Fails when there is no such ability or it doesn't run.
 - `creraces:set_flag`: Sets a flag on the caster, or with `"entity": "target"` on the target. Mobs carry flags as `creraces:<flag>` tags, which the spirit realm reads for `spirit` and `in_spirit_realm`.
-  - `flag`: (String) `in_spirit_realm`, `mini_build`, `spirit`, `tiny`.
+  - `flag`: (String) `in_spirit_realm`, `mini_build`, `mini_build_full_scale`, `large_build`, `spirit`, `mini`, `large`.
   - `value`: (Boolean) Default: `true`.
   - `operation`: (String) `set` or `toggle`. Default: `set`.
-  - `mini_build` stays off in the dimensions listed in `MINI_BUILD_DIMENSION_BLACKLIST`. Setting `in_spirit_realm` records the player's position as the return point when it turns on.
+  - `mini_build` stays off in the dimensions listed in `MINI_BUILD_DIMENSION_BLACKLIST`. With `mini_build_full_scale` also on (Mini Build: Special), full-cube blocks placed in slots show their own quarter of the full-size texture instead of the whole texture shrunk. With `large_build` on, each block the player places becomes a large block filling the 2×2×2 cell (on a grid from 0, 0, 0) holding the spot it would have gone; a real block clicked inside that cell counts as a slab, so the large block goes in the next cell out. Nothing is placed unless the whole cell is empty. Setting `in_spirit_realm` records the player's position as the return point when it turns on.
 - `creraces:channel`: Holds a cast bar, with interrupt and panic-cast paths. The action returns as soon as the channel starts; its branches run later, with the event that started it.
   - `duration`: ([[Scaling]]) Channel time in ticks. Default: `60`.
   - `cancelable_by_damage`: (Boolean) Taking damage interrupts it. Default: `false`.
@@ -119,8 +120,9 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 ## Visual & Audio
 
 - `creraces:spawn_particles`: Spawns particles at `position`.
-  - `particle`: (String) Particle ID.
+  - `particle`: (String or Object) Particle ID, or a particle with its options in vanilla's form, e.g. `{ "type": "minecraft:dust", "color": [1, 0, 0], "scale": 1 }`.
   - `position`: ([[Positions]]) Default: a block above the target, or the caster when there is no target.
+  - `viewer_condition`: (Condition) Only players it passes for see the particles, each checked as the target.
   - `block`: (String) Block ID, for `minecraft:block` and `minecraft:falling_dust`.
   - `item`: (String) Item ID, for `minecraft:item`.
   - `color`: (String) `#RRGGBB`, for `minecraft:entity_effect`. Default: white. On 1.20.1 `speed` has no effect on tinted particles.
@@ -197,6 +199,19 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `safety_range`: ([[Scaling]]) How far `sideways` looks. Default: `8`.
   - `max_distance`: ([[Scaling]]) A destination in the same dimension farther than this from the entity fails the teleport.
 - `creraces:swap_places`: The caster and the target trade places, each keeping its facing.
+- `creraces:possess`: The caster, as a spirit, takes over the target's body (see [[Spirit-Realm#possession]]). Fails on creatures in `#creraces:unpossessable`, on players when `POSSESS_PLAYERS` is off, when `POSSESSION_ENABLED` is off, and when either side is already in a possession.
+  - `upkeep`: (Object) Optional cost, paid every tick while the body is a mob; player bodies cost nothing. Each tick costs `base` + `per_health` × the body's current health, times `boss_multiplier` for creatures in `#creraces:bosses`. When the spirit can't pay, it loses its hold.
+    - `resource`: (String) Default: `mana`.
+    - `base` / `per_health`: ([[Scaling]]) Default: `0`.
+    - `boss_multiplier`: (Number) Default: `1`.
+  - `escape`: (Object) How hard a possessed player finds it to break free: a marker sweeps across a bar and they press jump while it is in the green zone. Enough hits throw the spirit out as an exorcism does; a miss takes one back.
+    - `hits`: (Integer) Hits needed. Default: `5`.
+    - `zone`: (Number) Share of the bar the zone covers, above 0 and up to 1. Default: `0.2`.
+    - `sweep_ticks`: (Integer) Ticks the marker takes to cross the bar, at least 2. Default: `24`.
+    - `stun_ticks`: (Integer) Ticks the spirit is stunned once thrown out. Default: `60`.
+- `creraces:end_possession`: Ends the possession the target, or the caster without one, is part of, as spirit or as body. Fails if there is none.
+  - `reveal_spirit`: (Boolean) Leaves the spirit in the normal world, as an exorcism; otherwise a spirit that came from the spirit realm goes back into it. Default: `false`.
+  - `stun_ticks`: (Integer) Ticks the spirit is stunned once it is out. Default: `0`.
 - `creraces:change_size`: Applies a `scale` (same shape as a race's `creraces:scale`) to a player.
 - `creraces:disable_shield`: Knocks a player's shield down.
   - `duration`: ([[Scaling]]) Ticks, or `0` for vanilla's axe-hit time. Default: `60`.
@@ -224,16 +239,20 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 ## Items & Blocks
 
 - `creraces:modify_value`: Changes a stored number, named by exactly one of:
-  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `health`, `air`, `food`, `saturation`, `exhaustion`, `fire_ticks` (ticks left burning; `0` puts the fire out), `frozen_ticks` (ticks spent freezing; at `140` the entity is frozen). Mana, energy, grit and rage stay between `0` and their max attribute, as health does. Attributes are changed with `attribute_modifier`.
+  - `resource`: (String) `mana`, `energy`, `grit`, `rage`, `soul`, `karma`, `coins`, `passive_cd`, `health`, `air`, `food`, `saturation`, `exhaustion`, `fire_ticks` (ticks left burning; `0` puts the fire out), `frozen_ticks` (ticks spent freezing; at `140` the entity is frozen), `death_time` (ticks a dead creature has lain; its body goes at `20`), `fall_distance` (blocks fallen since last standing; `0` cancels the fall). Mana, energy, grit and rage stay between `0` and their max attribute, as health does. Attributes are changed with `attribute_modifier`.
   - `state`: (String) State ID or `self` (the casting ability's state).
   - `cooldown`: (String) Cooldown in ticks: an ability ID, any other ID used as a timer, or `self`. `"operation": "add"` with a negative value shortens it.
   - `value`: ([[Scaling]])
-  - `operation`: (String) `set`, `add`, `multiply`. Default: `set`.
+  - `operation`: (String) `set`, `add`, `multiply`, `at_least` (raises it to `value`) or `at_most` (lowers it to `value`). Default: `set`.
   - `persistent`: (Boolean) Keeps a state across deaths. Default: `false`.
   - `fail_if_insufficient`: (Boolean) A result below `0` changes nothing and fails the action, which is how costs are paid. Default: `false`.
 - `creraces:give_item`: Puts `amount` of `item` in a player's inventory, dropping what doesn't fit.
+  - `slot`: (String or list) Single slots to fill first, in order, as in `enchant` (not `event`). An empty slot takes the item, and one holding the same item is topped up.
+  - `components`: (Object) On 1.21.1, the item's data components, as in a recipe result, e.g. `{ "minecraft:damage": 5 }`.
+  - `nbt`: (String) On 1.20.1, the item's tag as SNBT, e.g. `"{Damage: 5}"`.
 - `creraces:drop_item`: Drops `amount` of `item` at `position` (default: the caster).
 - `creraces:consume_item`: Takes `amount` of `item` (ID or `#tag`) from the caster, held stack first.
+  - `slot`: (String) Takes from this slot only (as in `enchant`); `item` is then optional.
   - `fail_if_insufficient`: (Boolean) Too few takes nothing and fails the action. Default: `false`.
 - `creraces:steal_item`: Moves an item from the target player to the caster. Use `chance` for a chance to fail.
   - `slot`: (String) `mainhand`, `offhand`, `random` (a filled hotbar slot). Default: `random`.
@@ -258,15 +277,22 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `load_chunk`: (Boolean) Loads an unloaded chunk first. Default: `true`.
 - `creraces:interact_block`: Right-clicks the block at `position` (default: the interacted block).
 - `creraces:enchant`: Changes an enchantment on an item.
-  - `enchantment`: (String) ID, or `custom:<customization>` to read the ID from a customization.
-  - `level`: ([[Scaling]]) Default: `1`.
-  - `slot`: (String) `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, or an inventory index. Default: `mainhand`.
+  - `enchantment`: (String) ID, or `custom:<customization>` to read the ID from a customization. Without it, the operation applies to every enchantment on the item.
+  - `level`: ([[Scaling]]) Default: `1`. A level that drops to `0` or below removes the enchantment.
+  - `slot`: (String) `mainhand`, `offhand`, `head`, `chest`, `legs`, `feet`, an inventory index, or `event` (the item the event is about, such as the stack `for_each_item` is on). Default: `mainhand`.
   - `operation`: (String) `set`, `add`, `remove`. Default: `set`.
 - `creraces:durability`: Changes an item's remaining durability.
   - `value`: ([[Scaling]]) Default: `1.0`.
   - `operation`: (String) `set`, `add`, `multiply`. Default: `add`.
   - `slot`: (String) As in `enchant`. Default: `mainhand`.
 - `creraces:set_item`: Puts `count` ([[Scaling]], default `1`) of `item` in `slot` (as in `enchant`; default `mainhand`) of `entity`. `minecraft:air` empties it.
+- `creraces:for_each_item`: Runs `actions` once for each filled stack in `slots` (default `["inventory"]`) of `entity`. During each run that stack is the event item: actions change it with `"slot": "event"`, and `condition` picks stacks with `event_item`.
+  - `per_item`: (Boolean) Runs once per item in the stack instead. Default: `false`.
+  - `limit`: (Integer) Stops after this many runs. Default: no limit.
+- `creraces:merge_item_data`: Merges `data` (SNBT, e.g. `"{charge: 2}"`) into the custom data of the item in `slot` (as in `enchant`).
+- `creraces:modify_item`: Runs the data pack item modifier `modifier` (an ID) on the item in `slot`.
+- `creraces:item_power`: Puts the item power `power` on the item in `slot` (as in `enchant`), for `power_slot` (default `any`; see [[Globals#item-powers]]), replacing one for the same slot. `hidden` and `negative` (Booleans) change how its tooltip shows it. With `"operation": "remove"` it takes the power off instead: from `power_slot`, or from every slot when none is given.
+- `creraces:item_cooldown`: Changes the cooldown of the item type in `slot`. `ticks` ([[Scaling]]) with `operation`: `set` (the default), or `add` / `multiply` on the time left. At `0` or less the cooldown ends.
 - `creraces:drop_inventory`: Drops the player's stacks in `slots` (default `["inventory"]`) that match `item` (ID or `#tag`; every stack without it), `amount` of each when given.
 - `creraces:bonemeal`: Grows the block at `position` as bone meal would.
 - `creraces:harvest`: Picks every ripe crop in an area (the `aoe` shape keys): it drops what breaking it would and grows again from the start. Crops, nether wart, cocoa and sweet berry bushes. Needs the `raceGriefing` game rule.
@@ -308,7 +334,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 - `creraces:split_body`: Moves half of the caster's `state`, rounded down to `step`, and the same share of their health into a new body beside them that walks on its own. The owner's race sizes the body and sets its max health and addon colours from the body's own values. Bodies are saved with their chunk, never despawn and go when their owner changes race. Fails if either part would be under `min`, or the caster already has `max_parts` parts.
   - `state`: (String) The state the bodies share out.
   - `min` / `step`: ([[Scaling]]) Default: `0` (no rounding).
-  - `max_parts`: ([[Scaling]]) Parts in all, the caster included. Default: `16`.
+  - `max_parts`: ([[Scaling]]) Parts in all, the caster included. Never more than the `MAX_BODIES` [[config|Configuration]] plus one. Default: `16`.
   - `copy_states` / `copy_customizations`: (List of Strings) States and customizations the body starts with a copy of, its own from then on. They trade places on every swap. Default: none.
   - `follow`: (Boolean) The body follows the caster, teleporting to them from 12 blocks behind like a tamed wolf. Default: `true`.
   - `follow_start` / `follow_stop`: ([[Scaling]]) How far away the caster gets before the body sets off, and how close it comes. Default: `3` / `1`.
@@ -324,6 +350,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 - `creraces:morph`: Transforms the player into an entity (requires Twilight Lib).
   - `entity_type`: (String) Entity ID. Leave empty to clear the morph.
   - `scale`: ([[Scaling]]) Pehkui scale. Default: `1.0`.
+  - `tint`: (String) `#RRGGBB` or a `{customization}` placeholder. Colours the morph where its texture has a tint mask.
 - `creraces:enter_pocket`: Sends the player to their personal pocket, placing its starting structure on first entry. Used inside the pocket dimension, it returns them to where they entered.
   - `dimension`: (String) Default: `creraces:pocket`.
   - `structure`: (String) Starting structure. Default: `creraces:box`.
@@ -357,28 +384,42 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 
 ## Utility & Meta
 
+- `creraces:act_from`: Runs `actions` from the target, as clones do: `self`, the `self` / `look` / `forward` [[Positions]] and aimed actions mean it, so an `aoe` is around it and a `raycast` follows its view. The caster still owns the damage and kills, and caster-only actions are skipped. Fails without a target. The `source` target filter is the entity acted from.
 - `creraces:command`: Runs a server command.
   - `command`: (String) `@s` becomes the caster's UUID, `@t` the target's.
   - `as_op`: (Boolean) Keeps operator permission only if the player already has it.
   - `at_entity`: (Boolean) Runs at the caster's position.
   - `permission_level`: (Integer) Runs at this level, only for commands an installed Origins addon declares; anything else runs as usual and is warned about once.
 - `creraces:message`: Shows a player (the caster by default) a chat or action-bar message.
-  - `text`: (String) A translation key, or text with `&` colour codes.
+  - `text`: (String) A translation key, or text with `&` colour codes. Also accepts a JSON text component.
   - `actionbar`: (Boolean) Above the hotbar instead of in chat.
+  - `toast`: (Boolean) Shows `text` as the title of a toast in the corner. Its background is `textures/screens/message_toast.png`, which resource packs can replace.
+    - `description`: The line under the title, in the same forms as `text`.
+    - `icon`: (String) An item ID shown beside the text.
+    - `duration`: (Integer) Ticks on screen. Default: `100`.
   - `values`: (List) [[Scaling]] values for the translation's `%s` arguments; literal text formats them with `%s` / `%d`, or appends them.
   - `decimals`: (Boolean) Prints values as decimals instead of whole numbers. Default: `false`.
+- `creraces:modify_entity_set`: Changes the caster's entity set `set`. A set is a named list of entities (the name ignores case), kept on the server and saved with the player. A creature that dies leaves every set. The `entity_set` trait ([[Traits]]) runs actions as entities join and leave.
+  - `operation`: (String) `add` lists `entity` (default `target`), `remove` takes it off, `clear` empties the set. Default: `add`.
+  - `duration`: ([[Scaling]]) Ticks until an added entity leaves again. Default: it stays.
+- `creraces:entity_set_actions`: Runs `actions` once for each loaded entity of `set`, oldest first, with that entity as the target.
+  - `condition`: Skips entities it fails for.
+  - `limit`: (Integer) Stops after this many entities.
+  - `reverse`: (Boolean) Newest first. Default: `false`.
 - `creraces:open_inventory`: Opens one of the caster's own inventories: `inventory`, the ID of a `creraces:inventory` trait their race has ([[Traits]]).
 - `creraces:game_event`: Sets off the game event `event` (an ID) from `entity` (default: the caster), for sculk sensors and `on_game_event` traits to hear.
+- `creraces:trigger_advancement`: Reports the race event `event` (String) to the caster's advancements. Any advancement with a `creraces:race_event` criterion naming that event is granted; firing it again does nothing. Advancements can also use `creraces:race_chosen`, with an optional `race` ID, which fires when a player takes a race and on login.
 - `creraces:award_stat`: Adds `amount` ([[Scaling]]) to the player's custom statistic `stat`, e.g. `minecraft:jump`.
 - `creraces:open_gui`: Opens a container or menu.
-  - `gui`: (String) `crafting_table`, `ender_chest`, `chest`, `barrel`, `anvil`, `furnace`, `smoker`, `blast_furnace`, `loom`, `cartography`, `grindstone`, `stonecutter`, `mirror`, `skill_wheel`, `race_selection`, `team_menu`, `debug`.
+  - `gui`: (String) `crafting_table`, `ender_chest`, `chest`, `barrel`, `anvil`, `furnace`, `smoker`, `blast_furnace`, `loom`, `cartography`, `grindstone`, `stonecutter`, `mirror`, `skill_wheel`, `race_selection`, `team_menu`, `debug`, `shop`.
   - `radius`: ([[Scaling]]) Scan radius for block-based menus. Default: `4.0`.
+  - `shop`: (ResourceLocation) With `"gui": "shop"`, the [[Shops]] file to open. Fails when no such shop is loaded.
 - `creraces:modify_entity_data`: Writes persistent data on an entity.
   - `key`: (String) Subject to `ENTITY_DATA_KEY_MAX_LENGTH` config.
   - `value`: ([[Data-Values]])
   - `operation`: (String) `set`, `add`, `multiply` (numbers only), `remove`. Default: `set`.
 - `creraces:refresh_stats`: Brings the caster's race attribute modifiers and size up to date at once instead of at the next regular check. Put it right after changing a state they scale with, before anything that reads them, such as healing to full.
-- `creraces:set_customization`: Stores a customization value.
+- `creraces:set_customization`: Stores a customization value. A new value for one of the race's own customizations swaps its addons and refreshes stats at once; setting the value it already holds does nothing.
   - `customization`: (String) Customization ID.
   - `value`: ([[Data-Values]]) Literal, [[Scaling]] value, or something read off an entity; stored as text.
   - `operation`: (String) `set` or `remove`. Default: `set`.

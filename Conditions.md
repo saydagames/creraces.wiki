@@ -23,9 +23,9 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 ## Race Data
 
 - `creraces:flag`: Checks a flag. Checks the caster by default; mobs carry flags as `creraces:<flag>` tags.
-  - `flag`: (String) `in_spirit_realm` (where the entity is), `spirit` (spirit race or flag, true anywhere), `mini_build`, `tiny`, `morphed`.
+  - `flag`: (String) `in_spirit_realm` (where the entity is), `spirit` (spirit race or flag, true anywhere), `mini_build`, `mini_build_full_scale`, `large_build`, `mini` and `large` (also true for a mini or large race, or a size potion holding the player at that size), `morphed`.
   - `value`: (Boolean) Default: `true`.
-- `creraces:race`: True when the race is one of `races` (List): the race itself, any race descended from it, or a category (`creraces:spirit`, `creraces:tiny`, `creraces:aquatic`, `creraces:undead`, `creraces:arthropod`) whose flag the race has.
+- `creraces:race`: True when the race is one of `races` (List): the race itself, any race descended from it, or a category (`creraces:spirit`, `creraces:mini`, `creraces:large`, `creraces:aquatic`, `creraces:undead`, `creraces:arthropod`) whose flag the race has.
 - `creraces:customization`: Checks a customization. An unset key reads as the race's default.
   - `customization`: (String) Customization ID.
   - `values`: (List) Accepted values. Without it, true when the key is set and not `0`.
@@ -49,20 +49,21 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 
 ## Entity State
 
-- `creraces:sneaking` / `creraces:sprinting` / `creraces:on_ground` / `creraces:flying` / `creraces:burning` / `creraces:in_water` / `creraces:exposed_to_rain` / `creraces:in_sunlight`: `value` (Boolean, default `true`). `exposed_to_rain` respects micro-block shelter. "In water or rain" is an `or` of `in_water` and `exposed_to_rain`.
+- `creraces:sneaking` / `creraces:sprinting` / `creraces:on_ground` / `creraces:flying` / `creraces:burning` / `creraces:in_water` / `creraces:exposed_to_rain` / `creraces:in_sunlight`: `value` (Boolean, default `true`). `exposed_to_rain` respects mini-block shelter. Both `exposed_to_rain` and `in_sunlight` are false while the entity holds an umbrella in either hand. "In water or rain" is an `or` of `in_water` and `exposed_to_rain`.
 - `creraces:moving`: `value` (Boolean, default `true`). `threshold`: ([[Scaling]]) Speed needed. Default: `0.1`.
-- `creraces:climbing` / `creraces:horizontal_collision` / `creraces:in_powder_snow` / `creraces:riding` / `creraces:has_passengers` / `creraces:can_fly` / `creraces:tamed` / `creraces:can_glide`: `value` (Boolean, default `true`). `can_fly` is being allowed to fly (creative flight); `can_glide` is wearing a working elytra, unless the race has `cannot_glide`.
+- `creraces:climbing` / `creraces:horizontal_collision` / `creraces:in_powder_snow` / `creraces:riding` / `creraces:has_passengers` / `creraces:can_fly` / `creraces:tamed` / `creraces:can_glide` / `creraces:possessing` / `creraces:possessed`: `value` (Boolean, default `true`). `possessing` is a spirit inside a body; `possessed` is that body. `can_fly` is being allowed to fly (creative flight); `can_glide` is wearing a working elytra, unless the race has `cannot_glide`.
 - `creraces:attack_charged`: The caster's attack is charged; in `on_hit`, the swing that landed the hit was. `threshold`: ([[Scaling]]) 0.0 to 1.0. Default: `0.9`.
 - `creraces:has_effect`: The entity has `effect`. Its strength and time left are compared with `compare` and the `effect()` stat.
 - `creraces:has_item`: Equipment check.
-  - `slot`: (String) `mainhand`, `offhand`, `hands`, `head`, `chest`, `legs`, `feet`, `armor`, `any`, or an inventory index. Default: `hands`.
+  - `slot`: (String) `mainhand`, `offhand`, `hands`, `head`, `chest`, `legs`, `feet`, `armor`, `any` (everything worn or held), `inventory` (every inventory slot, armor and offhand included), or an inventory index. Default: `hands`.
   - `item`: (String) ID or `#tag` a stack must match.
   - `not_item`: (String) ID or `#tag` a (non-empty) stack must not match, e.g. any armor that isn't light.
   - `repaired_with`: (String) ID or `#tag` of an item that repairs the stack in an anvil, which is how armor and tools show their material: `minecraft:iron_ingot` matches iron and chainmail armor and iron tools, from any mod.
   - Any key of the item filter below.
   - `count`: ([[Scaling]]) Adds up the matching items and compares them using `operator` (default `>=`), e.g. at least 16 arrows in the `inventory` slot.
   - With no filter, any non-empty stack counts.
-- **Item filter**, shared by `has_item`, `using_item` and `event_item`: `item` / `not_item` (ID or `#tag`), `min_count`, and the flags `food`, `block`, `fuel`, `fireproof`, `damageable`, `equippable`, `enchanted`, `enchantable` and `on_cooldown` (Boolean each), `enchantment` with `min_level` (default `1`), `min_durability` / `max_durability` (uses left), `min_relative_durability` / `max_relative_durability` (the share of uses left, `0` to `1`), `min_harvest_level` / `max_harvest_level` (a tool's tier: wood and gold `0` up to netherite `4`) and `nbt` (SNBT the item's own data must include). Only the keys given are checked.
+- **Item filter**, shared by `has_item`, `using_item` and `event_item`: `item` / `not_item` (ID or `#tag`), `min_count`, and the flags `food`, `block`, `fuel`, `fireproof`, `damageable`, `equippable`, `enchanted`, `enchantable` and `on_cooldown` (Boolean each), `enchantment` with `min_level` (default `1`), `min_durability` / `max_durability` (uses left), `min_relative_durability` / `max_relative_durability` (the share of uses left, `0` to `1`), `min_harvest_level` / `max_harvest_level` (a tool's tier: wood and gold `0` up to netherite `4`), `nbt` (SNBT the item's own data must include), `power` (an item power the item carries) and `min_powers` / `max_powers` (how many it carries). With `power_slot`, the last three count only the powers for that slot. Only the keys given are checked.
+- `creraces:has_power`: Something the entity wears or holds gives it the item power `power` (see [[Globals#item-powers]]).
 - `creraces:using_item`: The entity is using an item (eating, drawing a bow, blocking, ...) that passes the item filter.
 - `creraces:using_effective_tool`: The tool in hand is the right one for the block under the crosshair.
 - `creraces:smeltable`: The caster's item in `slot` (default `mainhand`), or with `event_item: true` the event's item, has a smelting recipe.
@@ -75,6 +76,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 - `creraces:target_filter`: The entity passes `targets` (a [[Target-Filter]]), e.g. `["allies"]`.
 - `creraces:distance`: The entity is within `radius` ([[Scaling]], default `5`) of `position`, or with `operator` its distance is compared with `value`. `shape` measures a `sphere` (a straight line, the default), a `cube` (the largest axis) or a `star` (the axes added up), over `axes` (default `["x", "y", "z"]`). With `dimension_scaled`, the position's `x` and `z` are overworld coordinates, scaled to the entity's dimension.
 - `creraces:gamemode`: The player is in `gamemode`: `survival`, `creative`, `adventure` or `spectator`.
+- `creraces:in_entity_set`: The entity (the target by default) is in the caster's entity set `set`. The `entity_set:<set>` stat ([[Scaling]]) gives the set's size.
 - `creraces:command_tag`: The entity has the `/tag` `tag`, or any tag without one.
 - `creraces:nbt`: The entity's saved data includes `nbt` (SNBT), as `/execute if data` checks.
 - `creraces:has_blocks`: Blocks within `radius` (default `1`) of the entity's feet that are `block` (ID, `#tag` or list), counted over a `cube`, `sphere` or `star` (`shape`) and compared with `count` ([[Scaling]], default `1`) using `operator` (default `>=`).
@@ -97,7 +99,7 @@ Location conditions check where the entity is.
 - `creraces:weather`: `weather` is `rain`, `thunder` or `clear`.
 - `creraces:time`: Time of day between `min` and `max` ([[Scaling]]). Default: `0` / `24000`.
 - `creraces:spirit_moon`: The 9th-night convergence. `value` (Boolean, default `true`).
-- `creraces:block`: The block at `position` matches `block` (ID or `#tag`).
+- `creraces:block`: The block at `position` matches `block` (ID or `#tag`, or a list of them).
 - `creraces:can_place_block`: `position` is air or replaceable, with no entity in the way.
 - `creraces:block_property`: A `property` of the block at `position`. Yes/no, compared with `value` (default `true`): `replaceable`, `solid`, `opaque`, `sturdy` (its top), `sky` (open to it), `block_entity`, `waterlogged`, `waterloggable` (can hold water), `attachable` (a neighbour offers it a full face, as a torch needs). Numbers, compared with `value` ([[Scaling]]) using `operator`: `hardness`, `blast_resistance`, `light`, `block_light`, `sky_light`, `slipperiness`, `y`.
 - `creraces:block_state`: The block at `position` has every one of `properties`, e.g. `{ "lit": "true" }`.

@@ -26,10 +26,14 @@ Morph into an entity variant based on the player's chosen color:
 ```json
 {
   "type": "creraces:morph",
-  "entity_type": "twilight_lib:{color}_fox"
+  "entity_type": "twilight_lib:{color}_fox",
+  "tint": "{fur_tint}"
 }
 ```
-If the player's `color` customization is `silver`, the engine resolves this to `twilight_lib:silver_fox`.
+If the player's `color` customization is `silver`, the engine resolves this to `twilight_lib:silver_fox`, tinted with their `fur_tint`.
+
+### Tints in the Mirror
+A `"type": "tint"` customization gets a hex field and a colour picker in the Mirror. Races on the `mirror_locked_color_races` config list, and their sub-races, can't change tints there. The list holds `creraces:fairy` by default.
 
 ---
 
@@ -108,7 +112,7 @@ Customization options are declared in the `creraces:customization` array of a ra
 | `type` | String | `"property"` | Option type. See types table below. |
 | `options` | Array\<String\> | `[]` | Allowed values. If empty, the Mirror shows a free-text field; if populated, it shows a cycle button. |
 | `default` | String | `""` | Value used before the player has customized this option. |
-| `hidden` | Boolean | `false` | If `true`, the option is invisible in the Mirror GUI but still readable by placeholders and logic. |
+| `hidden` | Boolean | `false` | If `true`, the option is invisible in the Mirror GUI but still readable by placeholders and logic. Only the server can change it, through `set_customization`. |
 | `addon` | String | `null` | A single Twilight Lib addon ID that is always activated when this customization is applied. If `type` is `tint`, the current value tints this addon. |
 | `addons` | Object | `null` | Maps option values to addon IDs. See below. |
 

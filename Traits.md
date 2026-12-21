@@ -32,12 +32,15 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
 - `creraces:on_ability_use`: The player used an ability; `event_ability` reads which.
 - `creraces:on_respawn` / `creraces:on_select`: The player respawned / picked this race.
 - `creraces:on_wake_up`: The player woke up. The bed is the `block` position.
+- `creraces:on_new_day`: A new world day began (sunrise) while the player was online. The first check after joining only notes the day, so days spent offline never run it.
 - `creraces:on_item_use`: The player finished using an item they held the use key on, such as eating or drinking; `event_item` reads the item as it was.
 - `creraces:on_block_break`: The player is breaking a block, which is still there: it is the `block` position, and `event_item` reads their tool.
 - `creraces:prevent_death`: A blow would kill the player: they are left at half a heart instead, before any totem, and the actions run. `damage_type` and `event:damage` read the blow, and the attacker is the target.
 - `creraces:on_key`: The player pressed the key binding `key`, by its name (`key.attack`, `key.use`, `key.loadToolbarActivator`, ...), on whatever key they bound it to. The key still does its usual job. With `continuous: true` it runs every tick the key is held.
 - `creraces:on_deselect`: The player is leaving this race, which is still theirs until the actions finish.
+- `creraces:on_power_gained` / `creraces:on_power_lost`: Something the player wears or holds started giving them the item power `power` / nothing gives it any more. In an item power's own file, `power` defaults to that power. See [[Globals#item-powers]].
 - `creraces:on_interacted_with`: Another player right-clicked this one. They are the target, and `event_item` reads what they hold. With `cancel: true` nothing else comes of the click.
+- `creraces:entity_set`: Runs `on_add` when `modify_entity_set` adds a new entity to `set`, and `on_remove` when one is removed or its time runs out. The entity is the target, and there is none when it isn't loaded. A creature that dies leaves the set without `on_remove`.
 - `creraces:on_game_event`: A game event that sculk could hear happened within `radius` ([[Scaling]], default `16`, at most `64`): one of `events` (game event IDs or `#tags`; any event without it). Whatever set it off is the target, and where it happened is the `block` position. Steady events such as steps fire often, so give it a `cooldown`.
 
 ---
@@ -56,7 +59,7 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
   - `exhaustion_cooldown`: (String) Cooldown ID set when flight fails, which the condition can wait on.
   - `exhaustion_duration`: ([[Scaling]]) Ticks for that cooldown.
   - `on_fail`: (List) [[Actions]] run once when flight fails.
-- `creraces:damage_multiplier`: Changes damage the player takes while `condition` holds: `add` ([[Scaling]], default `0`) is added, then the sum is multiplied by `multiplier` ([[Scaling]]). With `dealt: true` it changes the damage the player deals instead, and the one hit is the target. Otherwise the attacker is the target, and `damage_type` reads the incoming hit, e.g. fire immunity: `"multiplier": 0` with `{ "type": "creraces:damage_type", "damage_type": "#minecraft:is_fire" }`.
+- `creraces:damage_multiplier`: Changes damage the player takes while `condition` holds: `add` ([[Scaling]], default `0`) is added, then the sum is multiplied by `multiplier` ([[Scaling]]) and kept between `at_least` and `at_most` ([[Scaling]], optional). `set` ([[Scaling]], optional) replaces the damage instead. With `dealt: true` it changes the damage the player deals instead, and the one hit is the target. Otherwise the attacker is the target, and `damage_type` reads the incoming hit, e.g. fire immunity: `"multiplier": 0` with `{ "type": "creraces:damage_type", "damage_type": "#minecraft:is_fire" }`.
 - `creraces:passives`: Grants race [[Passives]], written with the same keys, while `condition` holds, e.g. `"creraces:unaffected_by_lava": true` for a fire form. Switches and lists add to the race's own; a number or interval replaces it. Checked every 5 ticks.
 - `creraces:mining`: Changes mining while `condition` holds for the block being mined (the `block` position): `speed` ([[Scaling]]) multiplies how fast it breaks, and `harvest` `true` makes it drop as if mined with the right tool, `false` never.
 - `creraces:effect_modifier`: Changes effects the player gets while `condition` holds: `duration` ([[Scaling]]) multiplies how long they last and `amplifier` ([[Scaling]]) adds to their level. `effects` (List) limits it to these effect IDs or `#tags`. Effects that last forever keep doing so.
@@ -107,11 +110,12 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
   - `condition`: Optional.
 - `creraces:hide_entities`: The player can't see creatures `condition` holds for; the creature is the target. Only their own client stops drawing them.
 - `creraces:glowing_entities`: Creatures `condition` holds for glow for the player, as with the Glowing effect; the creature is the target.
+- `creraces:unselectable_entities`: The player's crosshair passes through creatures `condition` holds for (the creature is the target), so they can't hit or use them and reach what is behind instead.
 - `creraces:screen_overlay`: Colours the player's screen while `condition` holds: `color` (`#RRGGBB`) at `strength` ([[Scaling]], 0 to 1, default `0.5`), or a `texture` stretched over the view in that colour.
 - `creraces:shader`: Puts a post-processing `shader` over the player's view while `condition` holds, e.g. `minecraft:shaders/post/invert.json`. The first one that holds is used.
 - `creraces:block_render`: The player sees `blocks` (IDs or `#tags`) drawn as `render_as` (a block ID; `minecraft:air` hides them), e.g. ores as stone. Only their own client draws the world differently.
 - `creraces:item_tooltip`: Adds `text` (a text, or a list of lines) to the tooltips of `items` (IDs or `#tags`; every item without it), for this race's players only.
-- `creraces:ambient_particles`: Particles that keep coming off the player, such as the fairies' sparkle. Each client spawns them, so nobody sees them for spectators or for players they can't see.
+- `creraces:ambient_particles`: Particles that keep coming off the player, such as the fairies' sparkle. Each client spawns them, so nobody sees them for spectators or for players they can't see, nor for invisible players unless `visible_while_invisible` is `true`.
   - `particle`: (String) Particle ID, with `block` / `item` as in `spawn_particles`.
   - `tint`: (String) Optional `#RRGGBB` color, or a `{customization}` placeholder holding one.
   - `count`: (Integer) Particles each time. Default: `1`.
@@ -119,7 +123,9 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
   - `spread`: (Number) Scatter on every axis; `spread_x` / `spread_y` / `spread_z` set one axis. Default: `0.1`.
   - `speed`: (Number) Particle motion. Default: `0.01`.
   - `height`: (Number) Where on the player they appear, as a share of their height. Default: `0.5`.
+  - `offset_x` / `offset_z`: (Number) Blocks east and south of the player. Default: `0`.
   - `visible_in_first_person`: (Boolean) Whether the player sees their own while in first person. Default: `false`.
+  - `viewer_condition`: (Condition) Only players it passes for see them, each checked as the target.
 
 ---
 *Every trait here also works inside a [[Globals]] handler.*

@@ -37,6 +37,10 @@ These settings prevent abilities from causing excessive world damage or server l
 - **Default**: `1`
 - **Description**: Caps the maximum number of active tunnel pairs a Ratkin can have. Each pair consists of two holes.
 
+### `TURRET_LIMIT`
+- **Default**: `3`
+- **Description**: How many Goblin turrets (basic, advanced and mad together) one player may have standing at once, counted across loaded worlds. Config key: `turret_limit`.
+
 ---
 
 ## Performance
@@ -74,11 +78,7 @@ Configuration fields can be read dynamically by the engine using the `config:` p
 
 ### `FORCED_SELECTION`
 - **Default**: `true`
-- **Description**: If `true`, players who have not chosen a race get the race menu until they pick one. Esc opens the pause menu, so they can still save and quit.
-
-### `RITUAL_MODE`
-- **Default**: `2`
-- **Description**: Controls the race-change ritual mechanic. `0` = disabled, `1` = simplified, `2` = full ritual required.
+- **Description**: If `true`, players who have not chosen a race get the race menu until they pick one. Esc opens the pause menu, so they can still save and quit. If `false`, a player without a race still gets the lasting effects of globals and item powers: `on_tick`, attribute modifiers, passives, aquatic movement, `on_power_gained`/`on_power_lost` and HUD bars.
 
 ### `DOUBLE_JUMP_COOLDOWN_TICKS`
 - **Default**: `10`
@@ -103,6 +103,30 @@ Configuration fields can be read dynamically by the engine using the `config:` p
 ### `ORIGINS_BRIDGE_ENABLED`
 - **Default**: `true`
 - **Description**: Turns Origins addons into CreRaces races (see [[Races#3-origins-addons]]). Off disables the whole Origins compatibility, even with addons installed. It also stays off while Origins itself is installed. Takes effect on the next world load.
+
+### `ORIGINS_BUILTINS_ALWAYS_SHOWN`
+- **Default**: `false`
+- **Description**: Offers Origins' own origins (Avian, Merling...) whenever an Origins addon is installed. Off, only those an addon's layer files name are offered; CreRaces' Human always is. Read on each data reload.
+
+### `BUILTIN_RACES_ENABLED`
+- **Default**: `true`
+- **Description**: Loads the races CreRaces ships with. Off leaves only datapack races, for packs with races of their own. Each built-in race still exactly as shipped becomes `creraces:parent_only` (see [[Races]]), so a datapack race can list it in `creraces:parent_races` to make its own version, and a datapack that replaces a built-in race's file keeps it loaded. Read on each data reload.
+
+### `DISABLED_RACES`
+- **Default**: `[]`
+- **Description**: Race ids that never load, whether built-in, datapack or Origins (e.g. `creraces:fairy`). Each becomes `creraces:parent_only`, so other races can still list it in `creraces:parent_races`, and its sub-races stand on their own unless listed too. Read on each data reload.
+
+### `POSSESSION_ENABLED`
+- **Default**: `true`
+- **Description**: Whether spirits can possess anything at all. Off also ends every possession under way.
+
+### `POSSESS_PLAYERS`
+- **Default**: `true`
+- **Description**: Whether spirits can possess other players, and not only mobs.
+
+### `RITUAL_ENABLED`
+- **Default**: `true`
+- **Description**: Whether a ritual circle's Runic Control Panel can turn players into another race (see [[Research#runic-ritual-recipes]]).
 
 ---
 
@@ -167,24 +191,49 @@ Default maximum values for each resource pool:
 
 ---
 
-## MiniBuild (Micro Blocks)
+## MiniBuild (Mini Blocks)
 
-Controls Tiny-race micro-block placement and crafting.
+Controls mini-block placement and crafting.
 
 | Config Key | Default | Description |
 | :--- | :--- | :--- |
-| `MINI_BUILD_ENABLED` | `true` | Master toggle for micro-block building. |
-| `MINI_BUILD_REQUIRES_LEARNED` | `true` | Players must learn the ability before building. |
-| `MINI_FURNACE_ENABLED` | `true` | Enables micro-furnace functionality. |
-| `MINI_PLACE_WHITELIST_ENABLED` | `true` | Enforces the block placement whitelist. |
-| `MINI_CRAFTING_DISTANCE_SQR` | `64.0` | Squared block distance from micro-crafting table. |
+| `MINI_BUILD_ENABLED` | `true` | Master toggle for mini-block building. |
+| `MINI_BUILD_REQUIRES_LEARNED` | `true` | Only mini players (a mini race, the `mini` flag, or a size potion at Mini size) and those with the `mini_build` ability use and build mini blocks. Off, everyone may. |
+| `MINI_PLACE_BLACKLIST` | `[]` | Block IDs that can't be placed as mini blocks. |
+| `MINI_CRAFTING_DISTANCE_SQR` | `64.0` | Squared block distance from mini-crafting table. |
 | `MINI_PLACEMENT_SPAM_THRESHOLD_MS` | `50` ms | Minimum time between consecutive placements. |
-| `MINI_BLOCK_REACH_MARGIN` | `1.5` | Extra reach margin for tiny players. |
-| `MINI_BLOCK_WATER_RESISTANT` | `true` | Micro-blocks are not destroyed by water flow. |
-| `MICRO_BLOCK_LIGHT_PER_TORCH` | `5` | Light level emitted per micro-torch. |
-| `MICRO_BLOCK_MAX_LIGHT` | `15` | Maximum light level a micro-light source can emit. |
-| `MINI_MODEL_CACHE_SIZE` | `128` | Max cached micro-block model entries. |
-| `MINI_DUMMY_CACHE_SIZE` | `32` | Max cached micro-block dummy entries. |
+| `MINI_BLOCK_REACH_MARGIN` | `1.5` | Extra reach margin for mini players. |
+| `MINI_BLOCK_WATER_RESISTANT` | `true` | Mini blocks aren't destroyed by water flow, and flowing mini water or lava doesn't wash mini blocks away. |
+| `MINI_BREAK_DROPS_ITEMS` | `true` | Broken mini blocks drop their items at the slot. Off, the items go straight into the breaker's inventory. |
+| `MINI_RESPECT_HARDNESS` | `true` | Unbreakable mini blocks can't be mined, explosions break slots one by one by their blast resistance, and a TNT primed in a slot goes off at a quarter of the power. Off, a blast takes whole mini blocks. |
+| `MINI_TIMED_MINING` | `true` | Mining a mini block takes as long as its hardness and the held tool make it, drops nothing without the right tool, and wears the tool. Off, a mini block breaks on the first hit. The server sends its setting to clients. |
+| `MINI_MINING_TIME_MULTIPLIER` | `1.0` | Timed mining's duration against the full-size block's (0.01–100). |
+| `MINI_TOOL_WEAR` | `1.0` | Durability lost per mini block mined (0–64); a fraction is a chance, so `0.25` is a point every 4 blocks on average. |
+| `MINI_SILK_TOUCH` | `false` | Mined mini blocks give themselves back, as with silk touch. Off, they drop their loot for the held tool (stone gives cobblestone, ores raw ore and experience). |
+| `MINI_BLOCK_LIGHT_PER_TORCH` | `5` | Real light a mini block gives the blocks around it, per light-giving slot. Slots themselves are lit slot by slot, as full-size blocks are. |
+| `MINI_BLOCK_MAX_LIGHT` | `15` | Most real light one mini block gives off. |
+| `SLOT_FACE_SHADING` | `true` | Mini and large blocks shade their faces as real blocks do (tops brightest, bottoms darkest). Off, they're lit as block entities are. Client-side. |
+| `SLOT_CORNER_SHADING` | `true` | Mini and large blocks get vanilla's smooth lighting (needs smooth lighting on): corners darkened by the blocks around them, light blended across each face. Shadows follow the real block grid: one across each whole large block face, and a mini block's outer sides shaded as a real block's are. Costs a little each time one is redrawn. Client-side. |
+| `MINI_MODEL_CACHE_SIZE` | `128` | Max cached mini-block model entries. |
+
+---
+
+## Large Build (Large Blocks)
+
+Controls large-block placement: one block grown over a 2×2×2 cell.
+
+| Config Key | Default | Description |
+| :--- | :--- | :--- |
+| `LARGE_BUILD_ENABLED` | `true` | Master toggle for large-block building. |
+| `LARGE_BUILD_REQUIRES_LEARNED` | `true` | Only large players (a large race, the `large` flag, or a size potion at Large size) and those with the `large_build` ability use and build large blocks. Off, everyone may. |
+| `LARGE_PLACE_BLACKLIST` | `[]` | Block IDs that can't be placed as large blocks. |
+| `LARGE_BUILD_DIMENSION_BLACKLIST` | `[]` | Dimension IDs where large blocks can't be placed. |
+| `LARGE_RESPECT_HARDNESS` | `true` | Unbreakable large blocks can't be mined, and a large block stands up to blasts as its block does. |
+| `LARGE_TIMED_MINING` | `true` | Mining a large block takes as long as its block, drops nothing without the right tool, and wears the tool. Off, it breaks on the first hit. The server sends its setting to clients. |
+| `LARGE_MINING_TIME_MULTIPLIER` | `1.0` | Timed mining's duration against the full-size block's (0.01–100). |
+| `LARGE_TOOL_WEAR` | `1.0` | Durability lost per large block mined (0–64). |
+| `LARGE_SILK_TOUCH` | `false` | Mined large blocks give themselves back. Off, they drop their block's loot for the held tool. |
+| `LARGE_LIGHT_SPREAD` | `true` | A large block's light spreads at its size, a level fainter per 2-block cell, so a large torch lights twice as far. Off, it lights as its real-size block would. The server sends its setting to clients. |
 
 ---
 
@@ -261,6 +310,7 @@ Fine-tune the stats for mod-specific entities.
 | :--- | :--- |
 | `REMAINS_HEALTH` | `10.0` |
 | `REMAINS_DECAY_TIME` | `1200` ticks (1 min) |
+| `MAX_BODIES` | `15`. Most bodies a player can split off at once; a race's `max_parts` can only lower it. |
 
 ---
 
@@ -353,9 +403,7 @@ Controls the in-game wiki documentation fetcher.
 
 | Config Key | Default | Description |
 | :--- | :--- | :--- |
-| `MINI_BUILD_DIMENSION_BLACKLIST` | `["creraces:fairy_realm"]` | List of dimension IDs where micro-block building is disabled. |
-| `MINI_CAMPFIRE_ENABLED` | `true` | Enables micro-campfire functionality. |
-| `MINI_BREWING_STAND_ENABLED` | `true` | Enables micro-brewing-stand functionality. |
+| `MINI_BUILD_DIMENSION_BLACKLIST` | `["creraces:fairy_realm"]` | List of dimension IDs where mini-block building is disabled. |
 
 ---
 
@@ -378,6 +426,12 @@ Controls the Fairy Realm dimension boundary.
 | :--- | :--- | :--- |
 | `ESSENCE_VORTEX_WORLDGEN_ENABLED` | `true` | Lets essence vortex structures generate in the world. |
 | `ESSENCE_VORTEX_CONVERSION_ENABLED` | `true` | Right-clicking an essence vortex with a shard converts it to that shard's essence type. |
+
+Vortexes generate in every dimension. Files in `data/<namespace>/worldgen/vortex_blacklist/` limit which essences each dimension gets; a dimension listed with `[]` gets none, and one no file lists gets all of them. Lists for the same dimension add up across files.
+
+```json
+{ "minecraft:the_end": ["void", "arcane", "time", "dark"], "creraces:fairy_realm": [] }
+```
 
 ---
 
@@ -452,5 +506,40 @@ See [[Spellcrafting]]. Pools are `AREA`, `STRENGTH`, `DURATION`, `TIME`, `MANA` 
 | `SPELL_INCANTATION_RANGE` | Integer | `32` | How far a spoken incantation carries in chat, in blocks. `-1` reaches everyone. |
 | `SPELL_MAX_PARTICLES` | Integer | `3` | The most particles a spell's design can list, `0` to `6`. |
 | `SPELL_MAX_SOUNDS` | Integer | `2` | The most sounds a spell's design can list, `0` to `6`. |
+| `UNSTABLE_CHALK` | Boolean | `true` | Chalk lines rub out once the block under them is gone. Turn off to let builders leave lines in the air. |
 | `SPELL_POOL_START_<POOL>` | Integer | `5` | Points a player starts with in that pool. |
 | `SPELL_POOL_MAX_<POOL>` | Integer | `50` | The most points that pool can hold. |
+
+---
+
+## Faith
+
+See [[Races#faith]]. Races read these through `config:`, e.g. `config:faith_daily_decay`.
+
+| Config Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `FAITH_AGE_MULTIPLIER` | Double | `0.1` | Extra prayer value per day of race age, for races that use it. |
+| `FAITH_DAILY_DECAY` | Double | `1` | Faith lost at each sunrise the player is online for. |
+| `FAITH_DEATH_LOSS` | Double | `0.1` | Share of faith lost on death. |
+| `FAITH_SHRINE_RADIUS` | Integer | `32` | How far a donation box calls its owner's believers, in blocks. |
+| `FAITH_SHRINE_SPACING` | Integer | `64` | How far apart one player's donation boxes must stand. |
+| `FAITH_BELIEVERS_PER_SHRINE` | Integer | `-1` | Most prayers one box takes a day. `-1` for unlimited. |
+| `FAITH_PRAYER_DIME_CHANCE` | Double | `0.1` | Chance a prayer leaves a dime in the box instead of a penny. |
+| `FAITH_CONVERSION_CHANCE` | Double | `0.3` | Chance an Omamori converts a villager with no reputation toward the giver. |
+| `FAITH_CONVERSION_REPUTATION_FACTOR` | Double | `0.01` | Added to that chance per point of the villager's reputation. |
+| `FAITH_SPREAD_CHANCE` | Double | `0.05` | Chance a praying believer converts its nearest neighbour. |
+| `FAITH_SPREAD_MIN_CONDITIONS` | Double | `0.75` | Living conditions a believer needs before it converts others. |
+| `FAITH_OPINION_FACTOR` | Double | `0.005` | Share of a prayer gained or lost per point of the believer's opinion of its owner. |
+| `FAITH_OPINION_RANGE` | Double | `0.5` | How far opinion can move a prayer either way (`0.5`: from half to one and a half). |
+| `FAITH_RENOUNCE_OPINION` | Integer | `-100` | A believer whose opinion of its owner falls to this or lower gives up its faith. |
+| `FAITH_INHERIT_CHANCE` | Double | `0.5` | Chance a villager baby with one believing parent shares its faith. With two, it takes one of theirs at random. |
+| `FAITH_CROWDING_LIMIT` | Integer | `2` | Above this many others within 2 blocks, a believer's conditions are halved. |
+| `FAITH_DEFAULT_CONDITIONS` | Double | `0.5` | Conditions for believers without home or job memories, such as modded villagers. |
+| `FAITH_DONATION_DEVOTION` | Double | `0.5` | Prayers' worth of faith per coin of value donated (a penny is 1, a dime 10). |
+| `FAITH_DONATION_DAILY_LIMIT` | Integer | `3` | Coins one player can donate to one box a day. |
+| `FAITH_VISITOR_PRAYER_DEVOTION` | Double | `0.25` | Prayers' worth of faith from a visitor's free daily prayer. |
+| `FAITH_BLESSING_EFFECTS` | List | Speed, Haste, Strength, ... | Effects a blessing picks from. |
+| `FAITH_BLESSING_PENNY_SECONDS` | Integer | `240` | How long a penny's blessing lasts, give or take a quarter. |
+| `FAITH_BLESSING_DIME_SECONDS` | Integer | `600` | How long a dime's blessing lasts, give or take a quarter. |
+| `FAITH_BLESSING_DIME_AMPLIFIER` | Integer | `1` | Amplifier of a dime's blessing (`1` is level II). |
+| `FAITH_RANK_INACTIVE_DAYS` | Integer | `14` | Players not seen for this many days don't count toward `race:faith_rank`. |

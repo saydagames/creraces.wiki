@@ -28,7 +28,7 @@ A race only needs a name.
 
 ### Advanced Behaviors
 - **Passive flags** such as `creraces:burns_in_sunlight`, `creraces:can_breathe_in_water`, and `creraces:no_hunger` are defined at the **root level** of the race JSON — there is no wrapper key. See the full catalog in the **[[Passives]]** documentation.
-- **Special Identity Flags**: Fields like `creraces:is_spirit`, `creraces:is_tiny`, `creraces:is_aquatic`, and `creraces:is_undead` determine core physical behaviors. See the **[[Races#special-identity-flags]]** reference.
+- **Special Identity Flags**: Fields like `creraces:is_spirit`, `creraces:is_mini`, `creraces:is_large`, `creraces:is_aquatic`, and `creraces:is_undead` determine core physical behaviors. See the **[[Races#special-identity-flags]]** reference.
 
 ---
 
