@@ -1,9 +1,6 @@
 # Actions
 
-Actions change the world, the player or other entities. They run from [[Abilities]], [[Traits]] and [[Globals]].
-
-> [!NOTE]
-> Actions follow the global [[Engine Formatting Standards|Home]]. In an ability, `state:self` is that ability's own state.
+Actions change the world, the player or other entities. They run from [[Abilities]], [[Traits]] and [[Globals]]. In an ability, `self` as a state or cooldown ID means that ability.
 
 ---
 
@@ -53,11 +50,11 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `slot`: (String) `a1`, `a2`, `a3`, `a4`, `a5`.
   - `restore_from`: (String) Optional customization key to restore the ability ID from.
 - `creraces:use_ability`: The caster uses `ability` as if from a slot, whether or not their race has it. Its condition, cost and cooldown apply (a player without a race pays no cost), and `self` means that ability. Fails when there is no such ability or it doesn't run.
-- `creraces:set_flag`: Sets a flag on the caster, or with `"entity": "target"` on the target. Mobs carry flags as `creraces:<flag>` tags, which the spirit realm reads for `spirit` and `in_spirit_realm`.
+- `creraces:set_flag`: Sets a flag on the caster, or with `"entity": "target"` on the target. Mobs carry flags as `creraces:<flag>` tags.
   - `flag`: (String) `in_spirit_realm`, `mini_build`, `mini_build_full_scale`, `large_build`, `spirit`, `mini`, `large`.
   - `value`: (Boolean) Default: `true`.
   - `operation`: (String) `set` or `toggle`. Default: `set`.
-  - `mini_build` stays off in the dimensions listed in `MINI_BUILD_DIMENSION_BLACKLIST`. With `mini_build_full_scale` also on (Mini Build: Special), full-cube blocks placed in slots show their own quarter of the full-size texture instead of the whole texture shrunk. With `large_build` on, each block the player places becomes a large block filling the 2×2×2 cell (on a grid from 0, 0, 0) holding the spot it would have gone; a real block clicked inside that cell counts as a slab, so the large block goes in the next cell out. Nothing is placed unless the whole cell is empty. Setting `in_spirit_realm` records the player's position as the return point when it turns on.
+  - `mini_build` can't turn on in the dimensions in `MINI_BUILD_DIMENSION_BLACKLIST`. Turning `in_spirit_realm` on records the player's position as their return point.
 - `creraces:channel`: Holds a cast bar, with interrupt and panic-cast paths. The action returns as soon as the channel starts; its branches run later, with the event that started it.
   - `duration`: ([[Scaling]]) Channel time in ticks. Default: `60`.
   - `cancelable_by_damage`: (Boolean) Taking damage interrupts it. Default: `false`.
@@ -157,7 +154,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
 
 ## Combat & Movement
 
-- `creraces:apply_effect`: Applies mob effects. `creraces:charmed` keeps the target looking at the caster, unable to hurt them or walk away from them; a mob walks up to the caster and waits there.
+- `creraces:apply_effect`: Applies mob effects.
   - `effect`: (String) Mob effect ID, or `effects`: (List) objects with `effect`, `duration` and `amplifier`.
   - `duration`: ([[Scaling]]) Ticks; `-1` is infinite. Default: `200`. Instant effects, such as `minecraft:instant_health`, go off once and ignore it.
   - `amplifier`: ([[Scaling]]) Default: `0`.
@@ -175,7 +172,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `amount`: ([[Scaling]]) Default: `1.0`.
 - `creraces:set_on_fire`: Sets the target on fire.
   - `duration`: ([[Scaling]]) Ticks. A fire already burning longer is kept. Default: `100`.
-- `creraces:attribute_modifier`: Adds an attribute modifier. See **[[Attributes#attribute-modifiers]]**.
+- `creraces:attribute_modifier`: Adds an attribute modifier. See **[Attribute Modifiers](Attributes#attribute-modifiers)**.
 - `creraces:remove_modifier`: Removes the modifier an `attribute_modifier` action added, from whatever attribute it is on.
   - `modifier`: (String) The modifier's ID.
 - `creraces:dash`: Launches the caster.
@@ -195,20 +192,20 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `position`: ([[Positions]]) Required, e.g. `{ "from": "origin", "x": "state:node_x", ... }`.
   - `dimension`: (String) Optional dimension ID.
   - `save_return_point`: (Boolean) Remembers where the player stood, so a tree gateway in the destination sends them back there. Default: `false`.
-  - `safety`: (String) Where to look for room when the entity wouldn't fit at `position` (its hitbox, at its current size, would overlap something solid; water, cobwebs and plants count as room). If it fits, it goes there as normal. `up` climbs a block at a time until it fits, `down` sinks a block at a time and can end in the void, `sideways` tries the blocks around it at the same height in widening squares. Finding no room fails the teleport. Default: `none` (go there regardless).
+  - `safety`: (String) What to do when the entity's hitbox wouldn't fit at `position`: `up` / `down` move a block at a time until it fits (`down` can end in the void), `sideways` searches outward at the same height. No room fails the teleport. Default: `none` (go there regardless).
   - `safety_range`: ([[Scaling]]) How far `sideways` looks. Default: `8`.
   - `max_distance`: ([[Scaling]]) A destination in the same dimension farther than this from the entity fails the teleport.
 - `creraces:swap_places`: The caster and the target trade places, each keeping its facing.
-- `creraces:possess`: The caster, as a spirit, takes over the target's body (see [[Spirit-Realm#possession]]). Fails on creatures in `#creraces:unpossessable`, on players when `POSSESS_PLAYERS` is off, when `POSSESSION_ENABLED` is off, and when either side is already in a possession.
-  - `upkeep`: (Object) Optional cost, paid every tick while the body is a mob; player bodies cost nothing. Each tick costs `base` + `per_health` × the body's current health, times `boss_multiplier` for creatures in `#creraces:bosses`. When the spirit can't pay, it loses its hold.
+- `creraces:possess`: The caster, as a spirit, takes over the target's body. Fails on creatures in `#creraces:unpossessable`, on players when `POSSESS_PLAYERS` is off, when `POSSESSION_ENABLED` is off, and when either side is already in a possession.
+  - `upkeep`: (Object) Optional cost per tick while the body is a mob (player bodies are free): `base` + `per_health` × the body's health, times `boss_multiplier` for `#creraces:bosses`. Running out ends the possession.
     - `resource`: (String) Default: `mana`.
     - `base` / `per_health`: ([[Scaling]]) Default: `0`.
     - `boss_multiplier`: (Number) Default: `1`.
-  - `escape`: (Object) How hard a possessed player finds it to break free: a marker sweeps across a bar and they press jump while it is in the green zone. Enough hits throw the spirit out as an exorcism does; a miss takes one back.
-    - `hits`: (Integer) Hits needed. Default: `5`.
-    - `zone`: (Number) Share of the bar the zone covers, above 0 and up to 1. Default: `0.2`.
-    - `sweep_ticks`: (Integer) Ticks the marker takes to cross the bar, at least 2. Default: `24`.
-    - `stun_ticks`: (Integer) Ticks the spirit is stunned once thrown out. Default: `60`.
+  - `escape`: (Object) The struggle a possessed player uses to break free, timing jumps on a sweeping bar. Breaking free acts as an exorcism.
+    - `hits`: (Integer) Hits needed; a miss takes one back. Default: `5`.
+    - `zone`: (Number) Share of the bar that counts as a hit, above 0 and up to 1. Default: `0.2`.
+    - `sweep_ticks`: (Integer) Ticks to cross the bar, at least 2. Default: `24`.
+    - `stun_ticks`: (Integer) Ticks the thrown-out spirit is stunned. Default: `60`.
 - `creraces:end_possession`: Ends the possession the target, or the caster without one, is part of, as spirit or as body. Fails if there is none.
   - `reveal_spirit`: (Boolean) Leaves the spirit in the normal world, as an exorcism; otherwise a spirit that came from the spirit realm goes back into it. Default: `false`.
   - `stun_ticks`: (Integer) Ticks the spirit is stunned once it is out. Default: `0`.
@@ -220,7 +217,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `damage` / `speed` / `inaccuracy`: ([[Scaling]]) Default: `1.0` each.
   - `on_hit`: (List) [[Actions]] run when the projectile hurts something, with the victim as the target and the hit as `event:damage`.
   - `on_hit_block`: (List) [[Actions]] run when the projectile strikes a block, with that block as the interacted block (`"from": "block"`).
-- `creraces:recall_projectiles`: Calls the caster's own projectiles back. Harpy feathers fly home; any other projectile is sent back towards the caster.
+- `creraces:recall_projectiles`: Calls the caster's own projectiles back to them.
   - `radius`: ([[Scaling]]) Subject to `AOE_MAX_RADIUS` config. Default: `64.0`.
   - `projectiles`: (List) Optional entity IDs and `#tags`. Default: every owned projectile.
 - `creraces:explode`: An explosion of `power` ([[Scaling]]; TNT is `4`) at `position` (default: the caster). With the `raceGriefing` game rule off it breaks and burns nothing.
@@ -291,7 +288,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `limit`: (Integer) Stops after this many runs. Default: no limit.
 - `creraces:merge_item_data`: Merges `data` (SNBT, e.g. `"{charge: 2}"`) into the custom data of the item in `slot` (as in `enchant`).
 - `creraces:modify_item`: Runs the data pack item modifier `modifier` (an ID) on the item in `slot`.
-- `creraces:item_power`: Puts the item power `power` on the item in `slot` (as in `enchant`), for `power_slot` (default `any`; see [[Globals#item-powers]]), replacing one for the same slot. `hidden` and `negative` (Booleans) change how its tooltip shows it. With `"operation": "remove"` it takes the power off instead: from `power_slot`, or from every slot when none is given.
+- `creraces:item_power`: Puts the item power `power` on the item in `slot` (as in `enchant`), for `power_slot` (default `any`; see [Item Powers](Globals#item-powers)), replacing one for the same slot. `hidden` and `negative` (Booleans) change how its tooltip shows it. With `"operation": "remove"` it takes the power off instead: from `power_slot`, or from every slot when none is given.
 - `creraces:item_cooldown`: Changes the cooldown of the item type in `slot`. `ticks` ([[Scaling]]) with `operation`: `set` (the default), or `add` / `multiply` on the time left. At `0` or less the cooldown ends.
 - `creraces:drop_inventory`: Drops the player's stacks in `slots` (default `["inventory"]`) that match `item` (ID or `#tag`; every stack without it), `amount` of each when given.
 - `creraces:bonemeal`: Grows the block at `position` as bone meal would.
@@ -315,7 +312,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `tag_data`: (List) Persistent data written before the entity enters the world: `{ "key": "...", "value": <[[Data-Values]]> }`. Values resolve against the caster and the target, not the new entity.
   - `actions`: (List) [[Actions]] run with each summoned living entity as the target.
   - `lifetime`: ([[Scaling]]) Ticks until each summon vanishes, even across a restart. `-1` keeps it for good.
-- `creraces:summon_clones`: Summons copies of the caster that repeat their movement around `center`: turned, mirrored, offset or a little behind. They look like the caster and keep their current size. They vanish when the caster dies, changes dimension or gets 96 blocks away, and are never saved. The caster's own hits never hurt them, nor do teammates' unless friendly fire is on.
+- `creraces:summon_clones`: Summons copies of the caster that repeat their movement around `center`: turned, mirrored, offset or a little behind. They vanish when the caster dies, changes dimension or moves 96 blocks away, and are never saved.
   - `clones`: (List) One entry per clone, at most 16:
     - `rotation`: ([[Scaling]]) Degrees the caster's movement is turned around `center`. Default: `0`.
     - `mirror`: (String) `none`, `left_right` or `front_back`, from the way the caster faced when casting. Default: `none`.
@@ -324,14 +321,14 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `center`: ([[Positions]]) The point movement is turned and mirrored around. A clone with no rotation, mirror or offset stands where the caster does. Default: the caster.
   - `duration`: ([[Scaling]]) Ticks until the clones vanish, `-1` until they break. Default: `200`.
   - `health`: ([[Scaling]]) Damage a clone takes from attackers before it breaks. Default: `1`.
-  - `copy_abilities`: (Boolean) Clones cast every ability the caster casts, from where they stand and look, with no cost or cooldown. `self`, the `self` / `look` / `forward` [[Positions]] and aimed actions mean the clone; damage and ownership stay the caster's. Actions that only make sense on the caster (`teleport`, `modify_value`, `give_item`, the body actions, ...) are skipped, and a held `beam` fires once. Default: `false`.
+  - `copy_abilities`: (Boolean) Clones cast every ability the caster casts, with no cost or cooldown. `self`, the `self` / `look` / `forward` [[Positions]] and aimed actions mean the clone; damage and ownership stay the caster's. Caster-only actions (`teleport`, `modify_value`, `give_item`, the body actions, ...) are skipped, and a held `beam` fires once. Abilities with `creraces:copied_by_clones: false` are never copied. Default: `false`.
   - `copy_attacks`: (Boolean) When the caster swings, each clone hits whatever is in its own reach. Default: `false`.
   - `damage_multiplier`: ([[Scaling]]) Scales copied hits and copied `damage` actions. Default: `1`.
   - `damage_to_owner`: ([[Scaling]]) Share of each hit on a clone the caster takes too. Default: `0`.
   - `distract`: (Boolean) Mobs hunting the caster near a clone go after the clone. Default: `false`.
   - `replace`: (Boolean) The caster's earlier clones vanish first. Default: `true`.
   - `on_break` / `on_expire`: (List) [[Actions]] run with the clone as `self` when it breaks (the attacker is the target) or runs out of time.
-- `creraces:split_body`: Moves half of the caster's `state`, rounded down to `step`, and the same share of their health into a new body beside them that walks on its own. The owner's race sizes the body and sets its max health and addon colours from the body's own values. Bodies are saved with their chunk, never despawn and go when their owner changes race. Fails if either part would be under `min`, or the caster already has `max_parts` parts.
+- `creraces:split_body`: Moves half of the caster's `state`, rounded down to `step`, and the same share of their health into a new body beside them that acts on its own. Bodies are saved with their chunk and go when their owner changes race. Fails if either part would be under `min`, or the caster already has `max_parts` parts.
   - `state`: (String) The state the bodies share out.
   - `min` / `step`: ([[Scaling]]) Default: `0` (no rounding).
   - `max_parts`: ([[Scaling]]) Parts in all, the caster included. Never more than the `MAX_BODIES` [[config|Configuration]] plus one. Default: `16`.
@@ -343,7 +340,7 @@ Actions that work at a place take a `position` object, see [[Positions]]. An act
   - `state`: (String) As in `split_body`.
   - `radius`: ([[Scaling]]) Default: `2`.
   - `max`: ([[Scaling]]) The caster's state never goes above this. Default: no limit.
-  - `tallies`: (List) `{ "customization": ..., "state": ... }` pairs kept as a tug of war, as by the `shift_affinity` [[Templates|template]]. Each side counts as its strongest part, and the strongest side stays ahead by its lead over the runner-up; a tie leaves none.
+  - `tallies`: (List) `{ "customization": ..., "state": ... }` pairs merged as a tug of war, as by the `shift_affinity` [template](Templates): the strongest side keeps its lead over the runner-up, and a tie leaves none.
 - `creraces:swap_body`: The caster and the target, one of their bodies, trade places, health and everything the body carries.
 - `creraces:command_body`: Tells the target body, or every body with `"all": true`, to `follow`, `stay` or `toggle` (`mode`, default `toggle`).
 - `creraces:remove_entity`: Silently discards the target (no death event or drops). Never removes players.

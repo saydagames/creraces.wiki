@@ -1,9 +1,6 @@
 # Positions
 
-Every action and condition that works at a place reads it from a `position` object: block actions, `is_block`, particles, sounds, summons, `teleport`, `aoe` and friends.
-
-> [!NOTE]
-> Positions follow the global [[Engine Formatting Standards|Home]].
+Every action and condition that works at a place reads it from a `position` object: block actions, the `block` condition, particles, sounds, summons, `teleport`, `aoe` and friends.
 
 ---
 

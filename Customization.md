@@ -2,9 +2,6 @@
 
 Customizations are per-player values, set in the Mirror GUI or by actions, and read by placeholders, [[Scaling]] and [[Conditions]].
 
-> [!NOTE]
-> All customization root keys in a Race JSON (like `creraces:customization` and `creraces:race_defaults`) MUST be prefixed as per the [[Engine Formatting Standards|Home]].
-
 ---
 
 ## Placeholders
@@ -53,8 +50,6 @@ Reference a custom numeric value in any [[Scaling]] block:
 > [!TIP]
 > For plain numbers such as stacks or counters, use `state:` instead. See [[Scaling]].
 
-> [!TIP]
-
 ### 2. Condition Logic
 Check the current value of a customization key using `creraces:customization` (an unset key reads as the race's default; without `values` it checks the key is set). Use `creraces:race` for the race, and `creraces:compare` on `resource:gstate` for the gender state.
 ```json
@@ -72,7 +67,7 @@ Check the current value of a customization key using `creraces:customization` (a
 Use the `creraces:set_customization` action to save data mid-game.
 
 ### Action Parameters
-- `key`: The customization ID to save to.
+- `customization`: The customization ID to save to.
 - `value`: A [[Data-Values]] value, stored as text: a literal (`"blue"`), a [[Scaling]] value (`{ "type": "double", "scaling": "position(self, x)" }` for a coordinate), or something read off an entity.
 - `operation`: `set` or `remove` (deletes the key). Default: `set`.
 

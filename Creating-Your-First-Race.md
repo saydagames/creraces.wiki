@@ -1,131 +1,131 @@
 # Creating Your First Race
 
-Races are JSON files in `data/creraces/races/`.
+This guide builds a small race, the Gnome, one step at a time. Each step links to its full reference.
 
 ---
 
-## 1. Minimal Configuration
-A race only needs a name.
+## 1. The File
+
+Races live in a datapack at `data/<namespace>/races/<name>.json`. This one is `data/mypack/races/gnome.json`, the race `mypack:gnome`. A name is all a race needs:
 
 ```json
 {
-  "creraces:name": "race.creraces.human.name"
+  "creraces:name": { "text": "Gnome" }
 }
 ```
 
----
-
-## 2. Core Stats & Scaling
-
-- `creraces:scale`: (Object) Adjusts the physical size of the player using specific sub-scales (e.g., `{"base": 2.0}`).
-- `creraces:base_ap` / `base_ad` / `base_ah` / `base_cr`: Baseline engine stats (Ability Power, Attack Damage, Haste, Crit).
-- `creraces:resource_type`: Defines the energy system used. Available types: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL`, or `NONE`.
-
-### Inheritance & Social
-- `creraces:parent_races`: (List) Race IDs to inherit every field and mechanic from, e.g. `["creraces:fairy"]`. Parents are resolved in order (earlier parents have higher priority).
-- `creraces:gstate`: The race's appearance: `"MALE"`, `"FEMALE"`, or `"BOTH"`. Players on Automatic, the default in the race menu, show it, and a `"BOTH"` race shows the one they prefer, set with the Prefers buttons under Automatic in the menu (masculine at first). A player who picks Masculine or Feminine in the menu keeps that pick whatever the race says.
-- `creraces:state`: (Enum) Development status: `"finished"`, `"new"`, `"unfinished"`, or `"experimental"`. This determines the UI overlay icon in selection screens. Default: `"finished"`.
-
-### Advanced Behaviors
-- **Passive flags** such as `creraces:burns_in_sunlight`, `creraces:can_breathe_in_water`, and `creraces:no_hunger` are defined at the **root level** of the race JSON — there is no wrapper key. See the full catalog in the **[[Passives]]** documentation.
-- **Special Identity Flags**: Fields like `creraces:is_spirit`, `creraces:is_mini`, `creraces:is_large`, `creraces:is_aquatic`, and `creraces:is_undead` determine core physical behaviors. See the **[[Races#special-identity-flags]]** reference.
+`creraces:name` takes a lang key (from a resource pack's `en_us.json`) or a text component. Run `/reload`, then pick the race in the race menu or use `/creraces setrace @s mypack:gnome`. An unzipped datapack picks up every later edit on `/reload` too.
 
 ---
 
-## 3. UI & Personalization
+## 2. Size, Stats and a Resource
 
-### Dimensions
-- `creraces:splash_x/y/w/h`: Position and size of the featured splash art.
-- `creraces:name_tex_x/y/w/h`: Position and size of the name texture boxes.
+```json
+"creraces:scale": { "base": 0.5 },
+"creraces:resource_type": "MANA",
+"creraces:base_ap": 10
+```
 
-### Discovery
-- `creraces:wiki_page`: The wiki slug (URL segment) for the in-game documentation browser.
-- `creraces:remote_description`: CSS selector used to scrape the description from the wiki page.
-- `creraces:remote_passive`: Configuration for scraping passive ability documentation.
+- `creraces:scale` resizes the player through Pehkui; each part can follow a state or stat. See [Pehkui Scale Fields](Scaling#pehkui-scale-fields-creracesscale).
+- `creraces:resource_type` is what abilities spend: `MANA`, `ENERGY`, `GRIT`, `RAGE`, `SOUL` or `NONE`.
+- `creraces:base_ap` and its siblings set the starting stats. See [Race JSON Base Stats](Attributes#race-json-base-stats).
 
 ---
 
-## 4. Starting Configuration
-Define what a player receives upon choosing this race:
-- `creraces:starting_abilities`: A list of ability IDs granted immediately.
-- `creraces:starting_items`: A list of item IDs granted immediately.
-- `creraces:customization`: Definitions for the Mirror GUI (hair styles, colors, etc.). See [[Customization]].
+## 3. Passives
 
-### Example: Kitsune Pattern
+Passives are plain fields at the root of the file:
+
+```json
+"creraces:immune_to_damage": ["minecraft:fall"],
+"creraces:can_tinker": true
+```
+
+Every one is listed in [[Passives]].
+
+---
+
+## 4. Traits
+
+Any root key without a `:` is a category: a list of [[Traits]] under a name you choose. This one lowers the Gnome's health and slows whatever it hits:
+
+```json
+"gnome": [
+  {
+    "id": "gnome_health",
+    "type": "creraces:attribute_modifier",
+    "attribute": "minecraft:generic.max_health",
+    "value": -6
+  },
+  {
+    "type": "creraces:on_hit",
+    "cooldown": 40,
+    "actions": [
+      { "type": "creraces:apply_effect", "effect": "minecraft:slowness", "duration": 40 }
+    ]
+  }
+]
+```
+
+In `on_hit` the creature hit is the target, so `apply_effect` lands on it. Traits run [[Actions]] and check [[Conditions]], and any number in them can be a [[Scaling]] value.
+
+---
+
+## 5. Abilities
+
+```json
+"creraces:starting_abilities": ["creraces:dash", "mypack:blink"]
+```
+
+Starting abilities fill the slots from `A1`. To make `mypack:blink`, see [[Creating-Your-First-Ability]].
+
+---
+
+## 6. Building on Another Race
+
+`creraces:parent_races` copies another race, and the child's own fields add to or replace the parent's:
+
+```json
+"creraces:parent_races": ["creraces:fairy"]
+```
+
+A parent with `"creraces:selectable": false` is hidden from the menu, which makes it a template for several races. See [Logic & Inheritance](Races#logic--inheritance).
+
+---
+
+## 7. Looks and Menu Placement
+
+`creraces:icon`, `creraces:portrait`, `creraces:splash`, `creraces:index` and `creraces:difficulty` set how the race appears in the menu, and `creraces:customization` adds choices to the Mirror ([[Customization]]). All race fields are in [[Races]].
+
+---
+
+## The Whole File
 
 ```json
 {
-  "creraces:name": "race.creraces.kitsune.name",
-  "creraces:resource_type": "mana",
+  "creraces:name": { "text": "Gnome" },
+  "creraces:scale": { "base": 0.5 },
+  "creraces:resource_type": "MANA",
   "creraces:base_ap": 10,
-  "kitsune_traits": [
-    { 
-      "id": "kitsune_mana",
-      "type": "creraces:attribute_modifier",
-      "attribute": "creraces:max_mana",
-      "value": { "base": 150.0 }
-    },
-    { 
-      "id": "kitsune_health",
-      "type": "creraces:attribute_modifier",
-      "attribute": "minecraft:generic.max_health",
-      "value": { "base": 20.0 }
-    }
-  ],
-  "creraces:starting_abilities": ["creraces:foxfire"]
-}
-```
-
----
-
-## 5. Appearance Textures
-
-Set the actual texture assets displayed in the selection and race-browser screens. All values are ResourceLocations in `namespace:path` form.
-
-- `creraces:icon`: (String) Small icon shown in compact race lists. Default: `minecraft:textures/item/barrier.png`.
-- `creraces:portrait`: (String) Full portrait rendered in the race detail panel. Default: `creraces:textures/screens/race.png`.
-- `creraces:splash`: (String) Large splash art displayed behind the race card. Default: `creraces:textures/screens/unknown_splash.png`.
-- `creraces:name_texture`: (String, optional) Stylized name image overlay rendered over the race title. Omit to fall back to the built-in text renderer.
-- `creraces:bg_texture`: (String) Background texture for the selection screen while this race is highlighted. Default: `creraces:textures/screens/selection_bg.png`.
-
----
-
-## 6. Ordering, Metadata & Visibility
-
-- `creraces:description`: (String) Translation key for a long-form lore description shown in the race browser.
-- `creraces:index`: (Number) Sort position in the race selection screen; lower values appear first. Default: `MAX_VALUE` (appended last).
-- `creraces:difficulty`: (Integer) UI difficulty rating displayed on the selection card, `0` to `4`. Default: `0`.
-- `creraces:skill_wheel`: (Object) Skill wheel ratings on the race page: `damage`, `toughness`, `crowd_control`, `mobility` and `utility`, each `0` to `3`, or `{ "base": n, "potential": n }` for a race that grows. Default: none.
-- `creraces:selectable`: (Boolean) `false` hides the race from the selection screen. Default: `true`.
-
----
-
-## 7. Spawn & Respawn Behavior
-
-Teleport a player to a specific location when they choose this race, or define a custom default respawn point used when no bed or respawn anchor is active.
-
-- `creraces:selection_dimension`: (String, optional) Dimension ResourceLocation (`namespace:path`) to teleport the player to upon race selection.
-- `creraces:selection_pos`: (Object `{"x": …, "y": …, "z": …}`, optional) World coordinates to teleport to on race selection. Pair with `creraces:selection_dimension`.
-- `creraces:respawn_dimension`: (String, optional) Dimension used as the default respawn point when no bed or anchor is set. Falls back to world spawn when omitted.
-- `creraces:respawn_pos`: (Object `{"x": …, "y": …, "z": …}`, optional) Fixed default respawn coordinates. Only applied when present.
-
----
-
-## 8. Explicit Trait Array
-
-Traits can also go under `creraces:traits`, alongside category lists.
-
-```json
-{
-  "creraces:name": "race.creraces.example.name",
-  "creraces:traits": [
+  "creraces:immune_to_damage": ["minecraft:fall"],
+  "creraces:can_tinker": true,
+  "creraces:starting_abilities": ["creraces:dash", "mypack:blink"],
+  "gnome": [
     {
-      "id": "example_health",
+      "id": "gnome_health",
       "type": "creraces:attribute_modifier",
       "attribute": "minecraft:generic.max_health",
-      "value": { "base": 10.0 }
+      "value": -6
+    },
+    {
+      "type": "creraces:on_hit",
+      "cooldown": 40,
+      "actions": [
+        { "type": "creraces:apply_effect", "effect": "minecraft:slowness", "duration": 40 }
+      ]
     }
   ]
 }
 ```
 
+To let players reach the race through a ritual, give it a [Runic Ritual recipe](Research#runic-ritual-recipes).

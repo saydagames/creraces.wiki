@@ -1,9 +1,6 @@
 # Abilities
 
-Abilities are JSON files in `data/creraces/abilities/`.
-
-> [!NOTE]
-> Abilities follow the global [[Engine Formatting Standards|Home]].
+Abilities are JSON files in `data/<namespace>/abilities/`; `data/mypack/abilities/blink.json` is the ability `mypack:blink`.
 
 ---
 
@@ -11,8 +8,8 @@ Abilities are JSON files in `data/creraces/abilities/`.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `creraces:name` | String | (Translatable) Display name shown in the GUI. |
-| `creraces:description` | String | (Translatable) Flavor/technical text shown in tooltips. |
+| `creraces:name` | Text | Display name: a lang key, or a JSON text component. |
+| `creraces:description` | Text | Tooltip text: a lang key, or a JSON text component. |
 | `creraces:type` | Enum | Activation style: `ACTIVE`, `PASSIVE`, `INNATE`, or `ULTIMATE`. Default: `ACTIVE`; an unknown value logs a warning and falls back to `ACTIVE`. |
 | `creraces:icon` | ResourceLocation | Item ID rendered as the item (e.g. `minecraft:feather`), or a texture path containing `textures/` or ending in `.png` (e.g. `creraces:textures/icons/leaf.png`). Default: the barrier texture. |
 | `creraces:cooldown` | Integer | Base cooldown in ticks before the ability can be used again. Default: `0`. |
@@ -20,7 +17,7 @@ Abilities are JSON files in `data/creraces/abilities/`.
 | `creraces:persistent` | Boolean | Toggle state survives player death. Default: `false`. |
 | `creraces:race` | String / List | Restricts this ability to specific race IDs. When learning from a scroll, a parent race also admits its sub-races, `creraces:spirit` / `creraces:mini` / `creraces:large` match any race with `creraces:is_spirit` / `creraces:is_mini` / `creraces:is_large`, and `creraces:aquatic` / `creraces:undead` also match races with the matching `is_*` flag. |
 | `creraces:condition` | [[Conditions]] | The ability only fires while this is `true`. Ignored by `INNATE`. |
-| `creraces:condition_fail_message` | String | Translation key shown on the actionbar when `creraces:condition` returns `false`. Falls back to `msg.creraces.condition_failed` if omitted. |
+| `creraces:condition_fail_message` | String | Lang key shown on the actionbar when `creraces:condition` returns `false`; plain text shows as written. Default: `msg.creraces.condition_failed`. |
 | `creraces:actions` | List | [[Actions]] executed on activation. |
 | `creraces:copied_by_clones` | Boolean | Whether clones that copy abilities (`summon_clones` in [[Actions]]) repeat this one. Default: `true`. |
 | `creraces:on_deactivate` | List | [[Actions]] executed when the ability is unequipped, its active time runs out, or a passive's condition stops holding. |

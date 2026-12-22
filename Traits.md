@@ -1,9 +1,6 @@
 # Traits
 
-Traits are objects with a `type`, listed under a race's category keys or `creraces:traits`.
-
-> [!NOTE]
-> Traits follow the global [[Engine Formatting Standards|Home]].
+Traits are objects with a `type`, listed under a race's category keys or `creraces:traits`. They also work in [[Globals]] and item powers.
 
 ## Shared Fields
 - `id`: (String) The trait's identity: the key for its timers, cooldown, `on_fail` state and attribute modifier. Without one, the trait's place in the file is used (`category/index`), which changes if the list is reordered. Set it on any trait that keeps state.
@@ -38,7 +35,7 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
 - `creraces:prevent_death`: A blow would kill the player: they are left at half a heart instead, before any totem, and the actions run. `damage_type` and `event:damage` read the blow, and the attacker is the target.
 - `creraces:on_key`: The player pressed the key binding `key`, by its name (`key.attack`, `key.use`, `key.loadToolbarActivator`, ...), on whatever key they bound it to. The key still does its usual job. With `continuous: true` it runs every tick the key is held.
 - `creraces:on_deselect`: The player is leaving this race, which is still theirs until the actions finish.
-- `creraces:on_power_gained` / `creraces:on_power_lost`: Something the player wears or holds started giving them the item power `power` / nothing gives it any more. In an item power's own file, `power` defaults to that power. See [[Globals#item-powers]].
+- `creraces:on_power_gained` / `creraces:on_power_lost`: Something the player wears or holds started giving them the item power `power` / nothing gives it any more. In an item power's own file, `power` defaults to that power. See [Item Powers](Globals#item-powers).
 - `creraces:on_interacted_with`: Another player right-clicked this one. They are the target, and `event_item` reads what they hold. With `cancel: true` nothing else comes of the click.
 - `creraces:entity_set`: Runs `on_add` when `modify_entity_set` adds a new entity to `set`, and `on_remove` when one is removed or its time runs out. The entity is the target, and there is none when it isn't loaded. A creature that dies leaves the set without `on_remove`.
 - `creraces:on_game_event`: A game event that sculk could hear happened within `radius` ([[Scaling]], default `16`, at most `64`): one of `events` (game event IDs or `#tags`; any event without it). Whatever set it off is the target, and where it happened is the `block` position. Steady events such as steps fire often, so give it a `cooldown`.
@@ -49,7 +46,7 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
 
 - `creraces:keep_effect`: Keeps one `effect` (with `amplifier`) or a list of `effects` on the player while `condition` holds, checked every `interval` ticks (default `1`). It never removes a copy it didn't add.
   - `ambient` / `visible` / `show_icon`: As in `apply_effect`.
-- `creraces:attribute_modifier`: A race attribute modifier, re-evaluated every second. See **[[Attributes#attribute-modifiers]]**.
+- `creraces:attribute_modifier`: A race attribute modifier, re-evaluated every second. See **[Attribute Modifiers](Attributes#attribute-modifiers)**.
 - `creraces:flight`: Lets the player fly.
   - `resource`: (String) Resource drained while flying, e.g. `mana`. Default: none.
   - `drain_rate`: ([[Scaling]]) Per tick of flight. Default: `0`.
@@ -66,7 +63,7 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
 - `creraces:food_multiplier`: Multiplies food from eating by `multiplier` ([[Scaling]]) while `condition` holds. Every one that holds applies, multiplied together. The condition sees the food as `creraces:event_item`.
 - `creraces:slipperiness`: Multiplies how slippery the ground is by `multiplier` ([[Scaling]]) while `condition` holds for the block walked on (the `block` position). Most blocks are `0.6` and ice `0.98`, so higher slides further.
 - `creraces:pass_through_entities`: The player and the creatures `condition` holds for (the target; every one without it) neither push nor block each other.
-- `creraces:enchantment_bonus`: Adds `levels` ([[Scaling]], default `1`) of `enchantment` to the player while `condition` holds, where the game asks how enchanted the wearer is, such as Respiration or Depth Strider on 1.20.1. A tool's own enchantments stay as they are, and 1.21.1 reads most enchantments from the item itself, so it counts in fewer places there.
+- `creraces:enchantment_bonus`: Adds `levels` ([[Scaling]], default `1`) of `enchantment` to the player while `condition` holds, wherever the game asks how enchanted the wearer is (Respiration, Depth Strider, ...). 1.21.1 reads most enchantments from the item itself, so it counts in fewer places there.
 - `creraces:loot_table`: While `condition` holds, `replace` maps table IDs (regular expressions) to the table rolled instead, e.g. `{ "minecraft:blocks/gravel": "minecraft:blocks/diamond_block" }`. It applies to blocks the player breaks, chests they open, creatures they kill and fish they catch. A table is known by its `random_sequence`, which vanilla's and generated tables have.
 
 ---
@@ -104,7 +101,7 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
   - `addon`: (String or List of Strings) The addon ID, or several, to attach. Several are shown and tinted alike, e.g. `["opaque_body", "chest"]`. Supports `{customization}` placeholders.
   - `tint`: (String) Optional `#RRGGBB` color, a `{customization}` placeholder holding one, or `addon:<id>` for another addon's current colour (what this race's traits give it, else the colour stored for it).
   - Several `addon` traits can share one addon, e.g. one per form: it shows while any of their conditions hold, tinted by the first that does.
-- `creraces:tint`: Colours addons without showing or hiding them, e.g. a chest only some players have: whoever has it sees it in this colour. Rechecked as the race goes on, and it takes over the colour from any `creraces:addon` trait on the same addon. Changing race puts addons only other races tint back to white.
+- `creraces:tint`: Colours addons without showing or hiding them, e.g. a chest only some players have. It takes over the colour from any `creraces:addon` trait on the same addon.
   - `addon`: (String or List of Strings) The addon ID, or several.
   - `tint`: (String) Required. Same forms as `creraces:addon`'s, e.g. `"addon:opaque_body"` to match the body.
   - `condition`: Optional.
@@ -115,7 +112,7 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
 - `creraces:shader`: Puts a post-processing `shader` over the player's view while `condition` holds, e.g. `minecraft:shaders/post/invert.json`. The first one that holds is used.
 - `creraces:block_render`: The player sees `blocks` (IDs or `#tags`) drawn as `render_as` (a block ID; `minecraft:air` hides them), e.g. ores as stone. Only their own client draws the world differently.
 - `creraces:item_tooltip`: Adds `text` (a text, or a list of lines) to the tooltips of `items` (IDs or `#tags`; every item without it), for this race's players only.
-- `creraces:ambient_particles`: Particles that keep coming off the player, such as the fairies' sparkle. Each client spawns them, so nobody sees them for spectators or for players they can't see, nor for invisible players unless `visible_while_invisible` is `true`.
+- `creraces:ambient_particles`: Particles that keep coming off the player. Invisible players give off none unless `visible_while_invisible` is `true`.
   - `particle`: (String) Particle ID, with `block` / `item` as in `spawn_particles`.
   - `tint`: (String) Optional `#RRGGBB` color, or a `{customization}` placeholder holding one.
   - `count`: (Integer) Particles each time. Default: `1`.
@@ -127,5 +124,3 @@ These traits run [[Actions]] when an event happens and `condition` holds. Every 
   - `visible_in_first_person`: (Boolean) Whether the player sees their own while in first person. Default: `false`.
   - `viewer_condition`: (Condition) Only players it passes for see them, each checked as the target.
 
----
-*Every trait here also works inside a [[Globals]] handler.*

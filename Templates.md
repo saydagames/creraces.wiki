@@ -2,9 +2,6 @@
 
 Templates are reusable action lists. Logic that several races or abilities share, such as claiming a territory node, lives in one file and each user calls it with its own arguments.
 
-> [!NOTE]
-> Templates follow the global [[Engine Formatting Standards|Home]].
-
 ---
 
 ## Defining a Template

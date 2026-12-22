@@ -1,141 +1,94 @@
 # Creating Your First Ability
 
-Abilities are JSON files in `data/creraces/abilities/`.
+This guide builds Blink, a short teleport, then a toggled ability. Each step links to its full reference.
 
 ---
 
-## 1. Metadata Reference
+## 1. The File
 
-Every ability requires basic identification and configuration:
-
-| Field | Type | Description |
-| :--- | :--- | :--- |
-| `creraces:name` | String | (Translatable) The display name in the GUI. |
-| `creraces:description` | String | (Translatable) Flavor and technical details. |
-| `creraces:type` | Enum | Activation style: `ACTIVE`, `PASSIVE`, `INNATE`, or `ULTIMATE`. |
-| `creraces:icon` | ResourceLocation | Texture ID (e.g., `minecraft:textures/item/diamond.png`). |
-| `creraces:cooldown` | Integer | Base time in ticks (20 ticks = 1 second) before reuse. |
-| `creraces:cost` | Integer | Resource amount consumed on activation. |
-| `creraces:persistent` | Boolean | Whether toggle states persist across deaths. |
-| `creraces:race` | List/ID | (Optional) Limit this ability to specific [[Races]]. |
-| `creraces:condition` | [[Conditions]] | (Optional) Logic check that must pass to trigger. |
-
----
-
-## 2. Activation Types
-
-- **`ACTIVE`**: Manually triggered via the skill wheel or a keybind.
-- **`PASSIVE`**: Re-runs its actions every second while equipped and `creraces:condition` holds.
-- **`INNATE`**: Like `PASSIVE`, but always on.
-- **`ULTIMATE`**: Same as `ACTIVE`.
-
----
-
-## 3. Logic Hooks (Actions)
-
-The `creraces:actions` list is where you define what actually happens when the ability is triggered.
-
-- **`creraces:actions`**: Executed on activation. 
-- **`creraces:on_deactivate`**: Executed when the ability is unequipped or its active time runs out.
-
-### Execution Logic
-- **Fail-Safe**: If any action returns `false` (e.g. a raycast misses), the rest are skipped and **no cost or cooldown is applied**.
-- **Auto-Raycast**: Block-based actions inside these lists automatically receive a `lookTarget` position based on the player's crosshair (5-block range).
-
----
-
-## Example: Kitsune Foxfire
-This active ability toggles a Foxfire state. On activation it jumps the player upward, emits soul fire particles, and plays a fox sound. Deactivation plays a lower-pitched sound. No cooldown or cost — it's a free toggle.
+Abilities live in a datapack at `data/<namespace>/abilities/<name>.json`. This one is `data/mypack/abilities/blink.json`, the ability `mypack:blink`:
 
 ```json
 {
-  "creraces:name": "ability.creraces.foxfire.name",
-  "creraces:description": "ability.creraces.foxfire.description",
-  "creraces:type": "active",
-  "creraces:icon": "minecraft:textures/item/blaze_powder.png",
-  "creraces:cooldown": 0,
-  "creraces:cost": 0,
-  "creraces:persistent": false,
-  "creraces:race": ["creraces:kitsune"],
+  "creraces:name": { "text": "Blink" },
+  "creraces:type": "ACTIVE",
+  "creraces:icon": "minecraft:ender_pearl",
+  "creraces:cooldown": 100,
+  "creraces:cost": 20,
   "creraces:actions": [
     {
-      "type": "creraces:toggle_state",
-      "state": "foxfire",
-      "on_value": 2,
-      "off_value": 0,
-      "on_enable": [
-        {
-          "type": "creraces:play_sound",
-          "sound": "minecraft:entity.fox.ambient",
-          "volume": 1.0,
-          "pitch": 1.2
-        },
-        {
-          "type": "creraces:spawn_particles",
-          "particle": "minecraft:soul_fire_flame",
-          "count": 20,
-          "speed": 0.1,
-          "spread": 0.5
-        },
-        {
-          "type": "creraces:dash",
-          "strength": { "base": 0.4 },
-          "direction": "up"
-        }
-      ],
-      "on_disable": [
-        {
-          "type": "creraces:play_sound",
-          "sound": "minecraft:entity.fox.ambient",
-          "volume": 1.0,
-          "pitch": 0.8
-        }
-      ]
-    }
-  ],
-  "creraces:wiki_page": "Ability:Foxfire"
+      "type": "creraces:teleport",
+      "position": { "from": "look", "range": 12, "adjacent": true },
+      "safety": "up"
+    },
+    { "type": "creraces:play_sound", "sound": "minecraft:entity.enderman.teleport" }
+  ]
 }
 ```
 
-### Per-Action: `chance`
+- `creraces:cost` comes out of the race's resource (`creraces:resource_type`), and `creraces:cooldown` is in ticks.
+- The `look` [position](Positions) is the block under the crosshair; `adjacent` takes the air in front of it.
+- Run `/reload` and `/creraces grant @s mypack:blink` to try it.
 
-Any action object may include an optional `chance` field. When present, the engine rolls a random number each execution; if the roll fails the action is skipped and treated as successful (the chain continues and no cost or cooldown is withheld).
+All ability fields are in [[Abilities]].
 
-| Field | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `chance` | [[Scaling]] | `1.0` | Probability (0.0–1.0) the action fires. `0.5` fires roughly half the time. |
+---
+
+## 2. How the Actions Run
+
+[[Actions]] run in order. If one fails, the rest are skipped and **no cost or cooldown is charged**: here, looking at the sky leaves `look` without a block, so the teleport fails and Blink costs nothing. Use this to make an ability refuse instead of wasting its cost, or end a branch with `creraces:cancel` on purpose.
+
+---
+
+## 3. A Requirement
+
+`creraces:condition` must hold for the ability to fire, and `creraces:condition_fail_message` says why it didn't (a lang key; plain text shows as written):
+
+```json
+"creraces:condition": { "type": "creraces:on_ground" },
+"creraces:condition_fail_message": "Blink needs solid ground."
+```
+
+Every test is in [[Conditions]].
+
+---
+
+## 4. A Toggle
+
+A toggle flips the ability's own state; a race trait then reads that state. `mypack:night_sight`:
 
 ```json
 {
-  "type": "creraces:apply_effect",
-  "effect": "minecraft:poison",
-  "duration": 60,
-  "chance": 0.5
+  "creraces:name": { "text": "Night Sight" },
+  "creraces:type": "ACTIVE",
+  "creraces:icon": "minecraft:spider_eye",
+  "creraces:persistent": true,
+  "creraces:actions": [
+    { "type": "creraces:toggle_state", "state": "self" }
+  ]
 }
 ```
 
-### Overlay Bars
-
-An ability can show HUD bars for a state, cooldown or resource by listing them in `creraces:overlay_bars`. See [[Abilities#hud-overlay-bars]].
+`self` is the ability's own ID, so the state is `mypack:night_sight`. In the race:
 
 ```json
-"creraces:overlay_bars": [
-  { "source": "cooldown:creraces:my_charge", "max": 200, "color": "#FF6600", "name": "Charge" }
+"senses": [
+  {
+    "type": "creraces:keep_effect",
+    "effect": "minecraft:night_vision",
+    "condition": { "type": "creraces:compare", "value": "state:mypack:night_sight", "to": 1 }
+  }
 ]
 ```
 
----
-
-## 4. Cooldowns & Haste
-The `creraces:ability_haste` attribute dynamically reduces your base cooldowns.
-
-- **Formula**: `Effective Cooldown = Base Cooldown * (1.0 - (Haste / 100))`
-- **Standard Cap**: `40.0` (40% reduction), set by `ABILITY_HASTE_CAP`.
+`creraces:persistent` keeps the toggle through death, and the ability's slot shows a green border while its state is above `0`. States are explained in [World States](World-States#player-states-state).
 
 ---
 
-## 5. Advanced: Remote Documentation
-You can connect in-game tooltips directly to this wiki:
-- `creraces:wiki_page`: URL to the full wiki page.
-- `creraces:remote_description`: CSS selector for the short tooltip snippet.
-- `creraces:remote_full_description`: CSS selector for the expansive in-game wiki view.
+## 5. Giving It to Players
+
+- **From the start**: list it in a race's `creraces:starting_abilities`.
+- **By research**: write a [research recipe](Research#research-recipes); the scroll it makes teaches the ability. `creraces:race` limits which races can learn it.
+- **For testing**: `/creraces grant <player> <ability>`.
+
+To show a charge, a counter or a cooldown on the HUD, add [HUD overlay bars](Abilities#hud-overlay-bars).

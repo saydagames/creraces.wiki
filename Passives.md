@@ -1,9 +1,6 @@
 # Passives
 
-Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait]] grants any of them only while a condition holds.
-
-> [!NOTE]
-> All passives follow the global [[Engine Formatting Standards|Home]] and use the `creraces:` namespace.
+Passives are root-level fields on a race. The `creraces:passives` [trait](Traits) grants any of them only while a condition holds.
 
 ---
 
@@ -16,14 +13,9 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - `creraces:can_breathe_on_land`: (Boolean | Integer) Whether open air is breathable. Default: `true`.
   - `false`: Loses one point of air a tick out of the liquids it breathes, as fast as drowning.
   - `Integer (N)`: Loses one point every N ticks instead (e.g., `3` for a third of the speed).
-  - Out of its liquid, Water Breathing keeps a water breather going and Fire Resistance a lava breather. A lava breather also keeps breathing while its body is in lava.
-  - For a race that breathes water but not air, a turtle helmet charges underwater and lasts 10 seconds on land.
-  - Air runs out into `minecraft:drown` damage. A liquid the race can't breathe drains it like water. Lava never drains an air breather.
+  - Water Breathing keeps a water breather going out of water, and Fire Resistance a lava breather out of lava.
   - A lava race: `can_breathe_in_lava: true` and `can_breathe_on_land: false`, usually with `unaffected_by_lava` and `lava_vision`.
-- `creraces:burns_in_sunlight`: (Boolean | Integer) The player catches fire when exposed to direct sunlight. A race immune to `minecraft:on_fire` or `unaffected_by_lava` never does, and an umbrella held in either hand shades the player. Default: `false`.
-  - `true`: Standard burn behavior — equivalent to `20`. The player catches fire and their helmet loses durability every 20 ticks.
-  - `Integer (N)`: The player catches fire in sunlight and their equipped helmet takes damage every N ticks.
-    - `0`: Catches fire in sunlight, but the helmet is immune to durability loss.
+- `creraces:burns_in_sunlight`: (Boolean | Integer) The player catches fire in direct sunlight, unless immune to `minecraft:on_fire` or `unaffected_by_lava`. A number N wears the helmet every N ticks instead of burning (`true` is `20`, `0` never wears it). Default: `false`.
 - `creraces:immune_to_damage`: (List) Damage source IDs that the player is completely immune to.
   - Example: `["minecraft:in_fire", "minecraft:on_fire", "minecraft:lava", "minecraft:in_wall"]`
 - `creraces:negate_effects`: (List) Mob effect IDs that cannot be applied to the player.
@@ -41,15 +33,15 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - Flight is the `creraces:flight` trait (see [[Traits]]), with resource costs and conditions.
 - `creraces:air_speed_multiplier`: ([[Scaling]]) Multiplies how fast the player moves in the air when not flying, e.g. `{ "scales_with": "minecraft:generic.movement_speed", "factor": 10 }` so speed effects work in the air too. Default: `1.0`.
 - `creraces:liquid_speed_multiplier`: ([[Scaling]]) Multiplies swimming speed and acceleration. No effect with `unaffected_by_water`. Default: `1.0`.
-- `creraces:unaffected_by_water`: (Boolean) Completely bypasses all liquid physics (buoyancy, fluid pushing, swimming animations, and movement slowdown). Allows the player to walk and jump on the seabed as if it were dry land.
-- `creraces:unaffected_by_lava`: (Boolean) Completely bypasses liquid physics for lava. Allows walking through it like air (requires direct damage/fire immunity to survive).
+- `creraces:unaffected_by_water`: (Boolean) Water has no physics for the player (no buoyancy, push, swimming or slowdown): they walk the seabed as on land.
+- `creraces:unaffected_by_lava`: (Boolean) The same for lava. They still need fire immunity to survive it.
 - `creraces:cannot_sprint`: (Boolean) Prevents the player from sprinting.
 - `creraces:cannot_glide`: (Boolean) The player can't glide with an elytra, and stops if they already are.
 - `creraces:grounded`: (Boolean) The player counts as standing on something even in the air, so they can jump from mid-air.
 - `creraces:swimming`: (Boolean) Sprinting puts the player in the swimming pose anywhere, not only in water.
 - `creraces:pose`: (String) Holds the player in a pose, such as `standing`, `crouching`, `swimming`, `sleeping`, `fall_flying` or `spin_attack`. A grant replaces the race's pose.
 - `creraces:movement_multiplier`: ([[Scaling]]) Multiplies the player's own movement each tick. It doesn't change pushes, pistons or knockback. Use one value for every axis, or `{ "x": ..., "y": ..., "z": ... }`, where a missing axis stays `1`. Default: `1.0`.
-- `creraces:phasing`: (Object) Walks through blocks. Blocks the player passes through don't act on them (no cobweb slowdown, berry bush pricks or fire) and don't suffocate them, and their texture isn't drawn over the screen. A grant replaces the race's phasing.
+- `creraces:phasing`: (Object) Walks through blocks, which then neither act on nor suffocate the player. A grant replaces the race's phasing.
   - `blocks`: (List) Block IDs or `#tags`.
   - `blacklist`: (Boolean) Passes through every block except `blocks`. Default: `false`.
   - `phase_down`: (Condition) While it holds, the player sinks through what they stand on. Default: sneaking.
@@ -62,34 +54,29 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - `creraces:falling`: (Object) Changes falls while `condition` holds (checked every tick). A grant replaces the race's falling.
   - `gravity`: ([[Scaling]]) Speed lost to gravity each tick while falling. Vanilla is `0.08`; Slow Falling `0.01`. Default: unchanged.
   - `fall_damage`: (Boolean) `false` keeps the fall from hurting. Default: `true`.
-- `creraces:bouncy`: (Number) Lands as if on a slime block, wherever they are: bounces back up and takes no fall damage, without being slowed. The number is the least fall in blocks that bounces, scaled with the player's height (`0.25` is a quarter block); a shorter fall lands normally, so bounces die down. Sneaking lands normally. Their bodies (`split_body`) bounce too. A `creraces:passives` grant replaces it, so a race can bounce only under a condition, such as with nothing on its feet. `-1` is off. Default: `-1`.
+- `creraces:bouncy`: (Number) Lands as if on a slime block everywhere, taking no fall damage. The number is the least fall that bounces, in blocks scaled with the player's height; shorter falls and sneaking land normally. A grant replaces it. `-1` is off. Default: `-1`.
 
 ### Health & Regeneration
 - `creraces:regeneration_multiplier`: ([[Scaling]]) Multiplies the health natural regeneration (from a full food bar) restores. `0` stops it, along with the hunger it costs. Default: `1.0`.
 
-### Biological Toggles
-- `creraces:is_undead`: (Boolean) Tags the player as undead.
-  - Smite vulnerability, inverted healing/harming, Poison/Regeneration immunity, ignored by the Wither, can't drown.
-- `creraces:is_aquatic`: (Boolean) Tags the player as aquatic.
-  - Impaling vulnerability; pufferfish don't puff up at them.
-  - Interacts with environmental effects (e.g., Camouflage removes if dry).
-- `creraces:is_spirit`: (Boolean) Tags the player as a spirit.
-  - Enables interaction with **Torii Gate Bells** to toggle the Spirit Realm.
-  - Allows learning spirit-restricted abilities from scrolls.
-- `creraces:is_mini`: (Boolean) Tags the player as a mini race (1:4): mini-only abilities (`creraces:mini` in an ability's `creraces:race`), the `creraces:race` condition and the `mini` flag count them. A `creraces:passives` grant can make them mini for a while, such as a Slime at its smallest, and so does a Shrinking or Enlargement potion that leaves them at Mini size.
-  - Allows learning mini-restricted abilities from scrolls.
-  - May use and build mini builds without the `mini_build` ability (see `MINI_BUILD_REQUIRES_LEARNED`).
-  - Can ride other players by right-clicking their head or a shoulder; sneak to get off. A carrier at least normal height has all three seats, one over half height only the head. Attacking or raising a shield throws off the rider on that arm's shoulder.
-- `creraces:is_large`: (Boolean) Tags the player as a large race (2:1), as `creraces:is_mini` does for mini: `creraces:large` in an ability's `creraces:race`, the `large` flag, grants and an Enlargement or Shrinking potion that leaves them at Large size.
-  - May use and build large blocks without the `large_build` ability (see `LARGE_BUILD_REQUIRES_LEARNED`).
- 
+### Identity Flags
+Each makes the race count as that kind wherever a category such as `creraces:undead` or `creraces:mini` is named: an ability's `creraces:race` list and the `creraces:race` condition. Undead, aquatic and arthropod players also match `entity_type`'s `mob_type`. Size comes from `creraces:scale` ([[Scaling]]), not from these.
+- `creraces:is_undead`: (Boolean) Smite hurts more, healing and harming are swapped, Poison and Regeneration don't apply, the Wither ignores them and they can't drown.
+- `creraces:is_aquatic`: (Boolean) Impaling hurts more; pufferfish don't puff up at them.
+- `creraces:is_arthropod`: (Boolean) Bane of Arthropods hurts more.
+- `creraces:is_spirit`: (Boolean) A spirit, as the `spirit` flag (see [[Spirit-Realm]]).
+- `creraces:is_mini`: (Boolean) A mini race (1:4), as the `mini` flag. Builds mini blocks without the `mini_build` ability (see `MINI_BUILD_REQUIRES_LEARNED`).
+- `creraces:is_large`: (Boolean) A large race (2:1), as the `large` flag. Builds large blocks without the `large_build` ability.
+
+On 1.21.1 undead, aquatic and arthropod players also count as `creraces:undead_player` / `creraces:aquatic_player` / `creraces:arthropod_player` where an entity type tag is checked; add those to other tags to extend this.
+
 ### Combat & Vitality
 - `creraces:immune_to_knockback`: (Boolean) Grants 100% knockback resistance.
 
 ### Armor
 - `creraces:blocked_armor`: (List) Item IDs or `#tags` the player can't wear.
-- `creraces:max_armor`: (Object) `head`, `chest`, `legs`, `feet`: the most armor points one piece may give in that slot. A slot left out has no cap; pieces that give no armor, like an elytra, always fit.
-- The armor slots, right-click equipping and dispensers refuse such armor, and armor already worn moves to the inventory (or drops when it's full). Separate from Twilight Lib's `allow_<slot>` attributes. A grant adds to `blocked_armor` and keeps the lower cap of each slot.
+- `creraces:max_armor`: (Object) `head`, `chest`, `legs`, `feet`: the most armor points one piece may give in that slot. A slot left out has no cap.
+- Armor the race can't wear won't go on, and worn pieces move to the inventory. A grant adds to `blocked_armor` and keeps the lower cap of each slot.
 
 ### Food & Hunger
 - `creraces:no_hunger`: (Boolean) Completely removes the hunger bar.
@@ -107,7 +94,7 @@ Passives are root-level fields on a race. The `creraces:passives` [[Traits|trait
 - `creraces:defended_by_entities`: (List) Entity types that will protect the player if they are attacked.
 - `creraces:can_command_socials`: (Boolean) Allows the player to use a Commanding Staff to direct "respected" mobs.
 - `creraces:can_control_turrets`: (Boolean) Allows the player to unpack Turret Crates and to load, upgrade and pack up their own turrets.
-- `creraces:can_tinker`: (Boolean) Allows the player to work a Tinkerer's Workshop, which takes crafted items apart into the ingredients of the crafting-table recipe that makes them, using up one use of an Arcane and a Void Essence Bottle each time. Worn items give back fewer parts. Special recipes, recipes whose ingredients leave something behind or take the item they make (or another of its kind, as recolouring wool does) and items carrying anything beyond damage, enchantments and a name are never taken apart.
+- `creraces:can_tinker`: (Boolean) Allows the player to work a Tinkerer's Workshop, which runs crafting-table recipes backwards.
 
 ### Special Mechanics
 - `creraces:experience_multiplier`: ([[Scaling]]) Multiplies the experience the player collects. Default: `1.0`.

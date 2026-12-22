@@ -2,9 +2,6 @@
 
 Attributes added by CreRaces.
 
-> [!NOTE]
-> Attributes follow the global [[Engine Formatting Standards|Home]].
-
 ---
 
 ## Apothic Attributes
@@ -103,4 +100,3 @@ These set the player's stats once, when the race is selected. Use `attribute_mod
 
 `creraces:max_mana` gains a flat bonus of `AP * 0.3`, which JSON can't change.
 
-`creraces:healing_received` defaults to `1.0`. Grievous Wounds sets it to `0.6`.

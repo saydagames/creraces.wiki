@@ -1,6 +1,20 @@
 # Origins Bridge
 
-Reference for the Origins compatibility bridge, which turns Origins addons into CreRaces races. How addons become races, and the config that switches it, is in [[Races#3-origins-addons]].
+The Origins bridge turns Origins addons into CreRaces races. It is switched off with `ORIGINS_BRIDGE_ENABLED` ([[Configuration]]).
+
+---
+
+## How Addons Become Races
+Origins addons (datapacks, or jars and zips in `mods/`) become CreRaces races while the Origins mod isn't installed.
+- Each origin in `origins:origin` becomes a race with the same ID: `impact` is the difficulty, the icon item the icon and portrait. Its powers become traits, passives and abilities: `primary`/`secondary` keys take A1/A2, and other key bindings such as attack become `creraces:on_key` traits. An `inventory` power becomes a `creraces:inventory`.
+- Each further layer becomes a level of sub-races under every main-layer race, e.g. `foxboi_two:kitsune/origins_backgrounds/acolyte`.
+- Origins' built-in origins come along as `origins:<name>` races when an addon's layer file names them, or always with `ORIGINS_BUILTINS_ALWAYS_SHOWN`. The exception is the Human: `origins:human` is CreRaces' own `creraces:human`, which takes the further layers' sub-races in its place. A race file of your own with the same ID replaces a translated one.
+- Powers that an addon's actions grant or revoke are switched on and off through a state, `<power>/granted`: the origin's own powers run until revoked, others only once granted, and `power` conditions follow the same state, or an item that gives the power; `power_type` conditions count powers on items too. `revoke_all_powers` switches off the powers the addon's own actions grant from that source; when the source is the origin itself, that means the origin's own powers.
+- Powers an addon puts on items become item powers ([Item Powers](Globals#item-powers)) with the power's ID: Apoli's item data (`apoli:powers` on 1.21.1, the `Powers` tag on 1.20.1) and its `apoli:add_power` / `apoli:remove_power` loot functions work without Apoli. They are found in the items the addon's powers give and in its loot tables, item modifiers, recipes and functions. `has_power` and `power_count` item conditions become item filter keys. Keyed powers on an item run on the ability keys as `creraces:on_key` traits, and a built-in one runs its `origins:` ability with `creraces:use_ability`. Callbacks and starting equipment run with `creraces:on_power_gained` / `on_power_lost`, and resource bars show while the item works.
+- An `entity_set` power becomes an entity set named after the power (`modify_entity_set` in [[Actions]]).
+- Apoli's block material lists (`#apoli:material/<name>`) ship with CreRaces, copied from Apoli (MIT, by apace100), so `material` conditions and those tags work.
+- What can't be translated is logged once per power: errors for unreadable data, warnings for features with no CreRaces match. Close translations are logged at info and listed under [Approximations](#approximations) below.
+- Commands an addon runs are rewritten to actions where possible, otherwise run at permission level 2, as Origins runs them.
 
 ---
 

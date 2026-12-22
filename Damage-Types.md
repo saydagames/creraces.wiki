@@ -57,11 +57,8 @@ Damage types in this tag cause no knockback.
 
 ## Persistent Source Attribution
 
-Effects like Rat Venom credit their damage to whoever applied them, and scale with that entity's current stats. `apply_effect` records this for you.
+Effects like Rat Venom credit their damage to whoever applied them (the `creraces:source` UUID in the victim's data; `apply_effect` writes it), and scale with that entity's current stats. A player killed by the effect gets the `<id>.player` death message.
 
-### NBT Attribution
-From Java, store the attacker's UUID in the victim's persistent data under `creraces:source`.
-- A player killed by the effect gets the `<id>.player` death message.
 
 ---
 

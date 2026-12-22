@@ -6,9 +6,6 @@ Numbers in JSON can read player stats, resources and world state.
 
 The result is the `base` plus each stat multiplied by its `factor`. A `factor` can itself be a scaling value.
 
-> [!NOTE]
-> Scaling Values follow the global [[Engine Formatting Standards|Home]] standards.
-
 ---
 
 ## JSON Formats
@@ -97,7 +94,7 @@ A player's per-ID numbers, `0` for other entities. Each takes an ID or `self` (t
 A number about the player's race. `0` if missing.
 - `race:age`: Days lived as the current race while online. Kept through death, reset by a race change.
 - `race:faith_rank`: The player's place by faith among players of their race seen within `FAITH_RANK_INACTIVE_DAYS`, `1` being the most faithful; ties share a place. `0` if the race has no `creraces:faith`, and always `0` on the client.
-- `race:respawn_x` / `race:respawn_y` / `race:respawn_z`: Components of `creraces:respawn_pos` on the active race. See [[Races#dimensional-spawn]].
+- `race:respawn_x` / `race:respawn_y` / `race:respawn_z`: Components of `creraces:respawn_pos` on the active race. See [Dimensional spawn](Races#dimensional-spawn).
 
 ### Configuration Values (`config:`)
 Reads a server config value.
@@ -151,8 +148,6 @@ When a race definition includes a `creraces:scale` block, each sub-field accepts
 | `jump_height` | `JUMP_HEIGHT` | `1.0` | Jump force multiplier. |
 | `knockback` | `KNOCKBACK` | `1.0` | Knockback received/applied multiplier. |
 | `fall_speed` | `FALL_SPEED` | `1.0` | Falling speed multiplier. |
-
-> [!NOTE]
 
 ---
 

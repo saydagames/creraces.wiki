@@ -2,9 +2,6 @@
 
 A Data Value is one typed piece of entity data: a literal, or read from an entity. Unlike [[Scaling]], it can be a string, boolean or UUID.
 
-> [!NOTE]
-> Data Values follow the global [[Engine Formatting Standards|Home]] standards.
-
 ---
 
 ## JSON Formats

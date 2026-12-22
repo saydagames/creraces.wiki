@@ -1,12 +1,12 @@
 # CreRaces Engine Wiki
 
-How to define races, abilities and traits in JSON.
+How to build races, abilities, recipes and the rest of CreRaces' content in JSON, from a datapack.
 
 ## Engine Formatting Standards
 
-Engine fields (metadata, [[Passives]], built-in flags) use the `creraces:` prefix. [[Traits]] used inside them must be namespaced (e.g. `creraces:dash`).
+Engine fields (metadata, [[Passives]], built-in flags) use the `creraces:` prefix, and so do the types of [[Traits]], [[Actions]] and [[Conditions]] (e.g. `creraces:on_hit`).
 
-Any unprefixed root-level key is a **category**: a list of [[Traits]] under a name of your choice (e.g. `utility`).
+Any unprefixed root-level key of a race is a **category**: a list of [[Traits]] under a name of your choice (e.g. `utility`).
 
 ### Common Keys
 - Times are in ticks; a duration of `-1` is infinite. Values like operations and modes are lowercase.
@@ -19,11 +19,21 @@ Any unprefixed root-level key is a **category**: a list of [[Traits]] under a na
 
 ## Documentation Index
 
-### Core
-- [[Races]]: How to define race JSON files and metadata.
+### Guides
+- [[Creating-Your-First-Race]]
+- [[Creating-Your-First-Ability]]
+
+### Content
+- [[Races]]: Race files, metadata and inheritance.
+- [[Abilities]]: Ability files, types, slots and HUD bars.
 - [[Passives]]: Root-level race flags.
 - [[Traits]]: Event hooks and modifiers on a race.
-- [[Globals]]: Event handlers not tied to a race or ability.
+- [[Globals]]: Event handlers and item powers not tied to a race.
+- [Research & Recipes](Research): Research, altar, ritual and fairy source recipes.
+- [[Spellcrafting]]: Spells players design, and the data that prices them.
+- [[Shops]]: Item Shops and what they sell.
+- [[Quests]]: Quest Board quests.
+- [[Customization]]: Player choices in the Mirror.
 
 ### Logic & Scaling
 - [[Actions]]: Every action.
@@ -34,25 +44,10 @@ Any unprefixed root-level key is a **category**: a list of [[Traits]] under a na
 - [[Positions]]: Where block actions, particles, summons and area searches happen.
 - [[Templates]]: Reusable action lists with arguments.
 
-### Systems
+### Reference
 - [[Attributes]]: Custom attributes added by CreRaces.
-- [[Configuration]]: Global server and platform-specific settings.
-- [[Customization]]: Player choices and persistent data.
-- [[Damage-Types]]: How to add custom damage, tags, and source tracking.
-- [[Abilities]]: Ability files, types and slots.
-- [[Spellcrafting]]: Spells players design, and the data that prices them.
-- [[Shops]]: Item Shops and what they sell.
-
-### Spirit Realm
-- [[Spirit-Realm]]: Entering it and what it changes.
+- [[Damage-Types]]: Custom damage, tags and source tracking.
 - [[World-States]]: The Spirit Moon and per-player states.
-
-### Origins Bridge
-- [[Races#3-origins-addons]]: How Origins addons become races.
-- [[Origins-Bridge]]: Bridge reference, including what it does differently from Origins.
-
----
-
-### Guides
-- [[Creating-Your-First-Race]]
-- [[Creating-Your-First-Ability]]
+- [[Spirit-Realm]]: Flags and hooks for the spirit realm and possession.
+- [[Configuration]]: Server and client settings.
+- [[Origins-Bridge]]: How Origins addons become races, and what differs from Origins.

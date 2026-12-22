@@ -2,9 +2,6 @@
 
 Target Filters decide which entities an area or event picks: `aoe`, `raycast`, `beam`, `has_entities`, the `target_filter` condition, and the `on_hit` / `on_kill` / `on_hurt` traits. Single-target actions pick their entity with `entity` instead (see [[Actions]]).
 
-> [!NOTE]
-> Target Filters follow the global [[Engine Formatting Standards|Home]].
-
 ---
 
 ## Technical Format

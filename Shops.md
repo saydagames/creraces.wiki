@@ -1,6 +1,6 @@
 # Shops
 
-Shops sell items and actions for coins and items. They are loaded from `data/<namespace>/shops/` at server-data reload. An **Item Shop** block opens one: in creative, an operator sneak-uses it with an empty hand to step through the loaded shops (or sets its block entity data `"shop"`). The block can't be broken in survival. An action opens one with `open_gui` and `"gui": "shop"` ([[Actions]]).
+Shops sell items and actions for coins and items. They are loaded from `data/<namespace>/shops/` at server-data reload. An **Item Shop** block opens the shop named in its block entity data `"shop"` (in creative, an operator can sneak-use it with an empty hand to step through the loaded shops). An action opens one with `open_gui` and `"gui": "shop"` ([[Actions]]).
 
 ---
 
@@ -29,7 +29,7 @@ data/<namespace>/shops/<name>.json
 | `icon` | Item | | What the shop shows. Default: `result`. Required when there is no `result`. |
 | `name`, `description` | Text | | Default name: the icon's. |
 | `price` | Object | | `coins` (Integer, from the coin balance) and `items` (Array of item costs). Default: free. |
-| `condition` | [[Condition\|Conditions]] | | Players it fails for don't see the offer. |
+| `condition` | [Condition](Conditions) | | Players it fails for don't see the offer. |
 | `stock` | Object | | `count` (Integer), `restock_days` (Number, in-game days after the first sale; `0` or absent: never), `shared` (Boolean, one stock for everyone; default `false`: each player has their own). |
 | `haggle` | Array | | Haggle rules for this offer only. |
 | `key` | String | | Name for the offer's sales record. Default: its position in `offers`. Set it so stock survives reordering. |

@@ -1,9 +1,6 @@
 # Conditions
 
-Conditions are logical tests that return `true` or `false`. They are used to control when [[Actions]] execute.
-
-> [!NOTE]
-> Conditions follow the global [[Engine Formatting Standards|Home]].
+Conditions are tests that pass or fail. They decide whether [[Actions]], [[Traits]] and abilities run.
 
 ## Shared Rules
 - **Operators**: comparing conditions take `operator`: `==`, `!=`, `>`, `>=`, `<`, `<=`. Default: `==`. `==` and `!=` allow a 0.001 difference. An unknown operator is reported at load time and the condition never passes.
@@ -49,7 +46,7 @@ Conditions are logical tests that return `true` or `false`. They are used to con
 
 ## Entity State
 
-- `creraces:sneaking` / `creraces:sprinting` / `creraces:on_ground` / `creraces:flying` / `creraces:burning` / `creraces:in_water` / `creraces:exposed_to_rain` / `creraces:in_sunlight`: `value` (Boolean, default `true`). `exposed_to_rain` respects mini-block shelter. Both `exposed_to_rain` and `in_sunlight` are false while the entity holds an umbrella in either hand. "In water or rain" is an `or` of `in_water` and `exposed_to_rain`.
+- `creraces:sneaking` / `creraces:sprinting` / `creraces:on_ground` / `creraces:flying` / `creraces:burning` / `creraces:in_water` / `creraces:exposed_to_rain` / `creraces:in_sunlight`: `value` (Boolean, default `true`). `exposed_to_rain` and `in_sunlight` are false under an umbrella held in either hand. "In water or rain" is an `or` of `in_water` and `exposed_to_rain`.
 - `creraces:moving`: `value` (Boolean, default `true`). `threshold`: ([[Scaling]]) Speed needed. Default: `0.1`.
 - `creraces:climbing` / `creraces:horizontal_collision` / `creraces:in_powder_snow` / `creraces:riding` / `creraces:has_passengers` / `creraces:can_fly` / `creraces:tamed` / `creraces:can_glide` / `creraces:possessing` / `creraces:possessed`: `value` (Boolean, default `true`). `possessing` is a spirit inside a body; `possessed` is that body. `can_fly` is being allowed to fly (creative flight); `can_glide` is wearing a working elytra, unless the race has `cannot_glide`.
 - `creraces:attack_charged`: The caster's attack is charged; in `on_hit`, the swing that landed the hit was. `threshold`: ([[Scaling]]) 0.0 to 1.0. Default: `0.9`.
@@ -63,12 +60,12 @@ Conditions are logical tests that return `true` or `false`. They are used to con
   - `count`: ([[Scaling]]) Adds up the matching items and compares them using `operator` (default `>=`), e.g. at least 16 arrows in the `inventory` slot.
   - With no filter, any non-empty stack counts.
 - **Item filter**, shared by `has_item`, `using_item` and `event_item`: `item` / `not_item` (ID or `#tag`), `min_count`, and the flags `food`, `block`, `fuel`, `fireproof`, `damageable`, `equippable`, `enchanted`, `enchantable` and `on_cooldown` (Boolean each), `enchantment` with `min_level` (default `1`), `min_durability` / `max_durability` (uses left), `min_relative_durability` / `max_relative_durability` (the share of uses left, `0` to `1`), `min_harvest_level` / `max_harvest_level` (a tool's tier: wood and gold `0` up to netherite `4`), `nbt` (SNBT the item's own data must include), `power` (an item power the item carries) and `min_powers` / `max_powers` (how many it carries). With `power_slot`, the last three count only the powers for that slot. Only the keys given are checked.
-- `creraces:has_power`: Something the entity wears or holds gives it the item power `power` (see [[Globals#item-powers]]).
+- `creraces:has_power`: Something the entity wears or holds gives it the item power `power` (see [Item Powers](Globals#item-powers)).
 - `creraces:using_item`: The entity is using an item (eating, drawing a bow, blocking, ...) that passes the item filter.
 - `creraces:using_effective_tool`: The tool in hand is the right one for the block under the crosshair.
 - `creraces:smeltable`: The caster's item in `slot` (default `mainhand`), or with `event_item: true` the event's item, has a smelting recipe.
 - `creraces:entity_type`: What kind of entity it is. Every given key must match.
-  - `entity_type`: (String) Entity ID or `#tag`. On 1.21.1, undead and aquatic players also match tags through their stand-in types (see [[Races#special-identity-flags]]).
+  - `entity_type`: (String) Entity ID or `#tag`. On 1.21.1, undead, aquatic and arthropod players also match tags through their stand-in types (see [Identity Flags](Passives#identity-flags)).
   - `category` / `not_category`: (String) Mob category: `monster`, `creature`, `ambient`, `water_creature`, `misc`.
   - `mob_type`: (String) `undead`, `aquatic`, `illager`, `arthropod`. Undead, aquatic and arthropod players match too.
 - `creraces:in_block`: Any block the entity's body touches is `block` (ID, `#tag`, or a list of them), e.g. caught in a cobweb.
@@ -116,7 +113,7 @@ These read the event that triggered the running trait (see [[Traits]]). Outside 
 
 - `creraces:damage_type`: The damage of an `on_hurt`, `on_death`, `on_hit` or `damage_multiplier` is `damage_type` (ID or `#tag`, e.g. `#minecraft:is_fire`).
 - `creraces:damage_source`: What dealt the event's damage is `entity_type` (ID or `#tag`): the projectile or attacker that hit, or with `direct: false` whoever caused it, such as an arrow's shooter.
-- `creraces:event_item`: The item of an `on_item_pickup`, `on_item_use`, `on_block_break` (the tool), `on_interacted_with` (what the other player holds) or `item_interaction`, or the food a `food_multiplier` is checked for, passes the item filter (see [[#entity-state]]).
+- `creraces:event_item`: The item of an `on_item_pickup`, `on_item_use`, `on_block_break` (the tool), `on_interacted_with` (what the other player holds) or `item_interaction`, or the food a `food_multiplier` is checked for, passes the item filter (see [Entity State](#entity-state)).
 - `creraces:event_ability`: The ability of an `on_ability_use` is `ability`.
 
 ---
